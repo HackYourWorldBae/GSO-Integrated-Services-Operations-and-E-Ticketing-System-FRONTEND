@@ -60,9 +60,7 @@ before suites 01/03 go fully green:
 
 ## Helpers
 
-- `probe.js` — read-only login/role smoke check
 - `cleanup.js <RUN_TAG>` — cancels active tagged tickets of an aborted run
-- `finish-leftovers.js` — one-off close-out script (historical runs)
 
 ## Files
 

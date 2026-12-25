@@ -29,7 +29,7 @@ watch(isComfortView, (newValue) => {
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(STORAGE_KEY, String(newValue));
-    } catch {}
+    } catch { /* storage unavailable */ }
 
     if (newValue) {
       document.documentElement.classList.add('comfort-view');

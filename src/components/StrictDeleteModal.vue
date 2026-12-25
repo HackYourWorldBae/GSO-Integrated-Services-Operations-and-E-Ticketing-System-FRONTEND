@@ -100,7 +100,7 @@ const handleFinalDelete = () => {
       >
         <!-- Backdrop -->
         <div
-          class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"
+          class="fixed inset-0 bg-slate-950/75 transition-opacity"
           @click="!isLoading && emit('close')"
         ></div>
 

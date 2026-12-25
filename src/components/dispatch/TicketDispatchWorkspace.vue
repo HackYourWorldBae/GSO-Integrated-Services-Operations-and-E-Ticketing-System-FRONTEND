@@ -19,490 +19,40 @@
       </button>
     </div>
 
-    <!-- ═══ Selected Ticket Target Banner ═══ -->
-    <div
-      v-if="selectedTicket && !isBorrowingSelected"
-      class="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl md:rounded-[2.5rem] bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 text-white shadow-xl relative overflow-hidden border border-emerald-500/30 animate-scale-up space-y-4 sm:space-y-6"
-    >
-      <div class="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
+    <template v-if="selectedTicket">
+      <DispatchScheduleCard
+        :selected-ticket="selectedTicket"
+        :is-borrowing-selected="isBorrowingSelected"
+        :is-receiving-collab-dispatch="isReceivingCollabDispatch"
+        :requesting-unit-code="requestingUnitCode"
+        :receiving-schedule-date="receivingScheduleDate"
+        :receiving-working-days="receivingWorkingDays"
+        :formatted-date-display="formattedDateDisplay"
+        :working-days="workingDays"
+        :clear-selected-ticket="clearSelectedTicket"
+        :handle-working-days-blur="handleWorkingDaysBlur"
+        :handle-working-days-input="handleWorkingDaysInput"
+        :open-collaboration-modal="openCollaborationModal"
+        :open-date-picker="openDatePicker"
+        :open-ticket-scope-modal="openTicketScopeModal"
+        :set-working-days="setWorkingDays"
+        @update:working-days="workingDays = $event"
+      />
+      <DispatchMaterialsEditor
+        :assessment-labor-only="assessmentLaborOnly"
+        :assessment-materials="assessmentMaterials"
+        :available-assessment-materials="availableAssessmentMaterials"
+        :is-receiving-collab-dispatch="isReceivingCollabDispatch"
+        :is-saving-assessment="isSavingAssessment"
+        :total-assessment-cost="totalAssessmentCost"
+        :valid-assessment-materials-count="validAssessmentMaterialsCount"
+        :add-assessment-material-row="addAssessmentMaterialRow"
+        :remove-assessment-material-row="removeAssessmentMaterialRow"
+        :save-initial-assessment-directly="saveInitialAssessmentDirectly"
+        @update:assessment-labor-only="assessmentLaborOnly = $event"
+      />
+    </template>
 
-      <!-- Top Row: Ticket Overview & Action Buttons -->
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 border-b border-white/10">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 sm:gap-3 mb-2 flex-wrap">
-            <span class="text-xs sm:text-sm font-black text-emerald-400 bg-white/10 px-2.5 sm:px-3 py-1 rounded-full border border-white/10">
-              #{{ selectedTicket.id }}
-            </span>
-            <span
-              v-if="selectedTicket.is_emergency"
-              class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black uppercase tracking-wider animate-pulse"
-            >
-              Emergency
-            </span>
-            <span v-if="selectedTicket.requester" class="text-xs text-slate-300 font-medium truncate">
-              Requested by <strong class="text-white">{{ selectedTicket.requester }}</strong>
-            </span>
-          </div>
-          <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight break-words">
-            {{ selectedTicket.type || selectedTicket.title || 'Facilities Service Request' }}
-          </h3>
-          <p class="text-slate-300 font-medium text-xs sm:text-sm mt-1 flex items-center gap-2 flex-wrap">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="break-words">{{ selectedTicket.location || selectedTicket.college_building || 'Campus Facility' }}</span>
-            <span v-if="selectedTicket.office_room">({{ selectedTicket.office_room }})</span>
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap w-full md:w-auto">
-          <button
-            type="button"
-            @click="openCollaborationModal"
-            class="flex-1 sm:flex-none px-3.5 sm:px-4 py-2.5 min-h-[44px] bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 hover:text-white text-xs font-black rounded-xl transition-all border border-indigo-500/30 cursor-pointer touch-manipulation flex items-center gap-1.5 justify-center shadow-xs"
-            title="Request collaboration with other university units"
-          >
-            <svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span class="truncate">Unit Collaboration</span>
-          </button>
-          <button
-            type="button"
-            @click="openTicketScopeModal"
-            class="flex-1 sm:flex-none px-3.5 sm:px-4 py-2.5 min-h-[44px] bg-white/10 hover:bg-white/20 text-white text-xs font-black rounded-xl transition-all border border-white/10 cursor-pointer touch-manipulation flex items-center justify-center truncate"
-          >
-            Review Details
-          </button>
-          <button
-            type="button"
-            @click="clearSelectedTicket"
-            class="p-2.5 min-h-[44px] min-w-[44px] bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 hover:text-white rounded-xl transition-colors border border-rose-500/30 cursor-pointer touch-manipulation flex items-center justify-center shrink-0"
-            title="Deselect ticket"
-          >
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Scheduling & Turnaround Configuration Controls -->
-      <!-- Hidden for incoming collab dispatches: the requesting unit owns the schedule -->
-      <div v-if="!isReceivingCollabDispatch" data-tour="dispatch-schedule-controls" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-2">
-        <!-- Implementation Date Picker Card -->
-        <div
-          @click="openDatePicker"
-          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-3.5 bg-white/5 p-3.5 sm:p-4 rounded-2xl border border-white/10 hover:border-emerald-400/50 hover:bg-white/[0.08] transition-all cursor-pointer group select-none min-h-[44px]"
-        >
-          <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 shrink-0 border border-emerald-400/30 group-hover:scale-105 transition-transform">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div class="flex flex-col min-w-0">
-              <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest cursor-pointer">
-                Implementation Date <span class="text-rose-400">*</span>
-              </span>
-              <p class="text-sm sm:text-base md:text-lg font-black text-white group-hover:text-emerald-300 transition-colors truncate mt-0.5">
-                {{ formattedDateDisplay }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Clickable Calendar Trigger Button -->
-          <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-            <input
-              ref="datePickerInput"
-              type="text"
-              class="sr-only pointer-events-none"
-              tabindex="-1"
-              aria-hidden="true"
-            />
-            <div
-              ref="changeButtonRef"
-              class="px-3.5 py-2 min-h-[38px] rounded-xl bg-emerald-600 group-hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all touch-manipulation cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span>Change</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Target Working Days Card (Strict 1-31 Days Limit) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white/5 p-3.5 sm:p-4 rounded-2xl border border-white/10 hover:border-emerald-400/40 transition-all">
-          <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 shrink-0 border border-emerald-400/30">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="flex flex-col min-w-0">
-              <label for="sched-days" class="text-[10px] font-black text-slate-300 uppercase tracking-widest cursor-pointer flex items-center gap-1.5 flex-wrap">
-                <span>Target Working Days</span>
-                <span class="text-rose-400">*</span>
-                <span class="text-[9px] px-1.5 py-0.5 text-emerald-300 bg-emerald-500/20 rounded font-black tracking-normal border border-emerald-500/30">MAX 31 DAYS</span>
-              </label>
-
-            </div>
-          </div>
-
-          <!-- Emphasized Number with Steppers Clamped Strictly to 1..31 -->
-          <div class="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-xl border border-white/10 shrink-0 self-end sm:self-auto">
-            <button
-              type="button"
-              @click="setWorkingDays(Math.max(1, Number(workingDays || 1) - 1))"
-              :disabled="Number(workingDays) <= 1"
-              class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white flex items-center justify-center font-black text-xl transition-all cursor-pointer active:scale-95 select-none touch-manipulation"
-              title="Decrease days"
-            >
-              −
-            </button>
-            <input
-              id="sched-days"
-              type="number"
-              min="1"
-              max="31"
-              step="1"
-              v-model.number="workingDays"
-              @input="handleWorkingDaysInput"
-              @blur="handleWorkingDaysBlur"
-              class="w-12 sm:w-16 text-center bg-transparent text-xl sm:text-3xl font-black text-white outline-none font-mono selection:bg-emerald-500"
-            />
-            <button
-              type="button"
-              @click="setWorkingDays(Math.min(31, Number(workingDays || 0) + 1))"
-              :disabled="Number(workingDays) >= 31"
-              class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed text-white flex items-center justify-center font-black text-xl transition-all cursor-pointer active:scale-95 shadow-xs select-none touch-manipulation"
-              title="Increase days"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      </div>
-      <div v-else class="relative z-10 pt-2">
-        <!-- Receiving-end notice: schedule & materials belong to the requesting unit -->
-        <div class="bg-indigo-500/10 border border-indigo-400/30 rounded-2xl p-4 space-y-3">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-sm font-black text-white">Joint Ticket from {{ requestingUnitCode }}</h4>
-              <p class="text-[11px] text-slate-300 font-medium mt-0.5 leading-relaxed">
-                Schedule and materials were set up by the requesting unit — read-only for your unit.
-                Just assign your personnel below; they will follow the joint schedule.
-              </p>
-            </div>
-          </div>
-          <!-- Read-only joint schedule set by the requesting unit -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-3">
-              <div class="w-9 h-9 bg-indigo-500/20 rounded-lg flex items-center justify-center text-indigo-300 shrink-0 border border-indigo-400/30">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Work Date (set by {{ requestingUnitCode }})</span>
-                <p class="text-sm sm:text-base font-black text-white truncate mt-0.5">{{ receivingScheduleDate || 'To be scheduled' }}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-3">
-              <div class="w-9 h-9 bg-indigo-500/20 rounded-lg flex items-center justify-center text-indigo-300 shrink-0 border border-indigo-400/30">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Target Duration (set by {{ requestingUnitCode }})</span>
-                <p class="text-sm sm:text-base font-black text-white truncate mt-0.5">
-                  {{ receivingWorkingDays ? receivingWorkingDays + (receivingWorkingDays === 1 ? ' working day' : ' working days') : 'To be scheduled' }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 3: Initial Material Assessment & Labor-Only Scope -->
-      <!-- Hidden for incoming collab dispatches: the requesting unit owns the materials -->
-      <div v-if="!isReceivingCollabDispatch" class="relative z-10 pt-2 border-t border-white/10">
-        <div class="bg-white/5 rounded-2xl border border-white/10 p-4 sm:p-5 space-y-4">
-          
-          <!-- Section Header & Quick Scope Indicator -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 flex items-center justify-center font-black shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
-              </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 data-tour="dispatch-materials" class="text-sm sm:text-base font-black text-white">Initial Material Assessment</h4>
-                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Pre-Job Requirement
-                  </span>
-                </div>
-
-              </div>
-            </div>
-
-            <!-- Labor Only Toggle Switch -->
-            <label class="flex items-center justify-between sm:justify-start gap-2.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 transition-all cursor-pointer select-none shrink-0 touch-manipulation w-full sm:w-auto">
-              <input
-                type="checkbox"
-                v-model="assessmentLaborOnly"
-                class="w-4 h-4 text-emerald-500 rounded border-white/20 focus:ring-emerald-400 cursor-pointer"
-              />
-              <span class="text-xs font-bold text-white">Labor Only Service (No Materials)</span>
-            </label>
-          </div>
-
-          <!-- When Labor Only is Checked -->
-          <div v-if="assessmentLaborOnly" class="p-4 rounded-xl bg-white/[0.04] border border-dashed border-white/20 text-center space-y-1">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-black border border-sky-500/30">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              <span>Designated as Pure Labor Service</span>
-            </div>
-            <p class="text-xs text-slate-300 font-medium">No material items required. This initial assessment will remain in place through completion without blocking liquidation.</p>
-          </div>
-
-          <!-- When Materials are Required -->
-          <div v-else class="space-y-3">
-            <div class="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                @click="addAssessmentMaterialRow"
-                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer touch-manipulation active:scale-95"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-                </svg>
-                <span>Add Item</span>
-              </button>
-            </div>
-
-            <!-- Mobile Card Layout (< 640px) -->
-            <div class="space-y-3 sm:hidden">
-              <div
-                v-for="(item, idx) in assessmentMaterials"
-                :key="`m-${idx}`"
-                class="p-3.5 rounded-xl bg-slate-900/80 border border-white/10 space-y-2.5"
-              >
-                <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span class="text-xs font-black text-slate-300">Item #{{ idx + 1 }}</span>
-                  <button
-                    type="button"
-                    @click="removeAssessmentMaterialRow(idx)"
-                    :disabled="assessmentMaterials.length === 1"
-                    class="p-1 text-slate-400 hover:text-rose-400 disabled:opacity-20 cursor-pointer transition-colors rounded"
-                    title="Remove item"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
-
-                <div class="space-y-1">
-                  <label class="text-[11px] font-bold text-white block">Material / Item Description</label>
-                  <input
-                    v-model="item.material_name"
-                    type="text"
-                    list="assessment-material-suggestions-mobile"
-                    placeholder="e.g., PVC Pipe, 18W Bulb, Cement"
-                    class="w-full px-2.5 py-2 bg-white/10 border border-white/15 rounded-lg text-xs font-semibold text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                  />
-                  <datalist id="assessment-material-suggestions-mobile">
-                    <option v-for="name in availableAssessmentMaterials" :key="name" :value="name" />
-                  </datalist>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                  <div class="space-y-1">
-                    <label class="text-[11px] font-bold text-white block text-center">Qty</label>
-                    <input
-                      v-model.number="item.quantity"
-                      type="number"
-                      min="0.1"
-                      step="any"
-                      class="w-full px-2 py-1.5 bg-white/10 border border-white/15 rounded-lg text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                    />
-                  </div>
-                  <div class="space-y-1">
-                    <label class="text-[11px] font-bold text-white block text-center">Unit</label>
-                    <select
-                      v-model="item.unit_measurement"
-                      class="w-full px-1.5 py-1.5 bg-slate-800 border border-white/15 rounded-lg text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all cursor-pointer text-center"
-                    >
-                      <option value="pcs">pcs</option>
-                      <option value="meters">meters</option>
-                      <option value="liters">liters</option>
-                      <option value="kg">kg</option>
-                      <option value="rolls">rolls</option>
-                      <option value="sets">sets</option>
-                      <option value="bags">bags</option>
-                      <option value="cans">cans</option>
-                      <option value="pairs">pairs</option>
-                      <option value="boxes">boxes</option>
-                      <option value="units">units</option>
-                      <option value="sheets">sheets</option>
-                      <option value="gallons">gallons</option>
-                      <option value="lengths">lengths</option>
-                    </select>
-                  </div>
-                  <div class="space-y-1">
-                    <label class="text-[11px] font-bold text-white block text-right">Price (₱)</label>
-                    <input
-                      v-model.number="item.unit_price"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      class="w-full px-2 py-1.5 bg-white/10 border border-white/15 rounded-lg text-xs font-bold text-white text-right focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between pt-1 border-t border-white/5 text-xs">
-                  <span class="text-[11px] text-slate-400 font-medium">Subtotal:</span>
-                  <span class="font-black text-emerald-300 tabular-nums">
-                    ₱{{ Number((item.quantity || 0) * (item.unit_price || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Desktop / Tablet Table (>= 640px) -->
-            <div class="border border-white/10 rounded-xl overflow-x-auto custom-scrollbar bg-slate-900/60 hidden sm:block">
-              <table class="w-full min-w-[620px] text-left text-xs border-collapse">
-                <thead>
-                  <tr class="bg-white/5 border-b border-white/10 text-[11px] font-bold">
-                    <th class="py-2.5 px-3 w-8 text-center text-white">#</th>
-                    <th class="py-2.5 px-3 text-white">Material / Item Description</th>
-                    <th class="py-2.5 px-3 w-20 text-white">Qty</th>
-                    <th class="py-2.5 px-3 w-28 text-white">Unit</th>
-                    <th class="py-2.5 px-3 w-28 text-right text-white">Est. Price (₱)</th>
-                    <th class="py-2.5 px-3 w-28 text-right text-white">Total (₱)</th>
-                    <th class="py-2.5 px-2 w-10 text-center"></th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-white/5">
-                  <tr v-for="(item, idx) in assessmentMaterials" :key="idx" class="hover:bg-white/[0.03] transition-colors">
-                    <td class="py-2 px-3 text-center font-bold text-slate-400">{{ idx + 1 }}</td>
-                    <td class="py-2 px-3">
-                      <input
-                        v-model="item.material_name"
-                        type="text"
-                        list="assessment-material-suggestions"
-                        placeholder="e.g., PVC Pipe, 18W Bulb, Cement"
-                        class="w-full px-2.5 py-1.5 bg-white/10 border border-white/15 rounded-lg text-xs font-semibold text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                      />
-                      <datalist id="assessment-material-suggestions">
-                        <option v-for="name in availableAssessmentMaterials" :key="name" :value="name" />
-                      </datalist>
-                    </td>
-                    <td class="py-2 px-3">
-                      <input
-                        v-model.number="item.quantity"
-                        type="number"
-                        min="0.1"
-                        step="any"
-                        class="w-full px-2 py-1.5 bg-white/10 border border-white/15 rounded-lg text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                      />
-                    </td>
-                    <td class="py-2 px-3">
-                      <select
-                        v-model="item.unit_measurement"
-                        class="w-full px-2 py-1.5 bg-slate-800 border border-white/15 rounded-lg text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all cursor-pointer"
-                      >
-                        <option value="pcs">pcs</option>
-                        <option value="meters">meters</option>
-                        <option value="liters">liters</option>
-                        <option value="kg">kg</option>
-                        <option value="rolls">rolls</option>
-                        <option value="sets">sets</option>
-                        <option value="bags">bags</option>
-                        <option value="cans">cans</option>
-                        <option value="pairs">pairs</option>
-                        <option value="boxes">boxes</option>
-                        <option value="units">units</option>
-                        <option value="sheets">sheets</option>
-                        <option value="gallons">gallons</option>
-                        <option value="lengths">lengths</option>
-                      </select>
-                    </td>
-                    <td class="py-2 px-3 text-right">
-                      <input
-                        v-model.number="item.unit_price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="0.00"
-                        class="w-full px-2 py-1.5 bg-white/10 border border-white/15 rounded-lg text-xs font-bold text-white text-right focus:outline-none focus:ring-1 focus:ring-emerald-400 transition-all"
-                      />
-                    </td>
-                    <td class="py-2 px-3 text-right font-black text-emerald-300">
-                      ₱{{ Number((item.quantity || 0) * (item.unit_price || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-                    </td>
-                    <td class="py-2 px-2 text-center">
-                      <button
-                        type="button"
-                        @click="removeAssessmentMaterialRow(idx)"
-                        :disabled="assessmentMaterials.length === 1"
-                        class="p-1 text-slate-400 hover:text-rose-400 disabled:opacity-20 cursor-pointer transition-colors"
-                        title="Remove row"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr class="bg-white/5 border-t border-white/10 font-black">
-                    <td colspan="4" class="py-2.5 px-3 text-right uppercase tracking-widest text-[10px] text-slate-300">
-                      Total Estimated Cost:
-                    </td>
-                    <td colspan="2" class="py-2.5 px-3 text-right text-sm text-emerald-300 font-black">
-                      ₱{{ totalAssessmentCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-                    </td>
-                    <td></td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs pt-1">
-              <span class="text-slate-400">
-                {{ validAssessmentMaterialsCount }} item(s) • Total: <strong class="text-emerald-300">₱{{ totalAssessmentCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong>
-              </span>
-              <button
-                type="button"
-                @click="saveInitialAssessmentDirectly"
-                :disabled="isSavingAssessment"
-                class="w-full sm:w-auto px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all border border-white/15 cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <svg v-if="isSavingAssessment" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <span>{{ isSavingAssessment ? 'Saving...' : 'Save Assessment' }}</span>
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
 
     <!-- ═══ 2B. Empty Target State (When No Ticket Selected) ═══ -->
     <div
@@ -690,455 +240,39 @@
       </div>
     </div>
 
-    <!-- ═══ 4. Available Personnel Section (job requests only; borrowing uses inventory) ═══ -->
-    <div v-if="!isBorrowingSelected" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs p-4 sm:p-6 space-y-4 sm:space-y-6">
-      
-      <!-- Section Header & Legend -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
-        <div>
-          <h3 data-tour="dispatch-staff-roster" class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5">
-            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
-            Available Personnel
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Select personnel below to assign them to the active target request.
-          </p>
-        </div>
 
-        <!-- Action Toolbar: Refresh -->
-        <div class="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            @click="refreshData"
-            :disabled="loadingTickets"
-            class="px-3.5 py-2 min-h-[38px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer active:scale-95 disabled:opacity-50 flex items-center gap-1.5 shadow-2xs touch-manipulation"
-            title="Refresh workforce roster and queue"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-3.5 w-3.5"
-              :class="{ 'animate-spin': loadingTickets }"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>{{ loadingTickets ? 'Refreshing...' : 'Refresh Roster' }}</span>
-          </button>
-        </div>
-      </div>
+    <DispatchRosterPanel
+      :is-borrowing-selected="isBorrowingSelected"
+      :selected-ticket="selectedTicket"
+      :tickets="tickets"
+      :loading-tickets="loadingTickets"
+      :unit-code="unitCode"
+      :store="store"
+      :filtered-personnel="filteredPersonnel"
+      :service-matched-workers-count="serviceMatchedWorkersCount"
+      :auto-filter-by-service="autoFilterByService"
+      :personnel-category-filter="personnelCategoryFilter"
+      :personnel-search="personnelSearch"
+      :assign-worker-to-ticket="assignWorkerToTicket"
+      :get-initials="getInitials"
+      :is-service-matching-category="isServiceMatchingCategory"
+      :is-worker-assigned="isWorkerAssigned"
+      :refresh-data="refreshData"
+      :remove-assignment="removeAssignment"
+      @update:personnel-search="personnelSearch = $event"
+      @update:auto-filter-by-service="autoFilterByService = $event"
+      @update:personnel-category-filter="personnelCategoryFilter = $event"
+    />
 
-      <!-- Search & Specialty Category Filter Bar -->
-      <div class="space-y-3">
-        <!-- 🎯 Smart Service Auto-Filter Banner -->
-        <div
-          v-if="selectedTicket && targetService"
-          class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-teal-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-600 text-white">
-                  Specialty Auto-Filter
-                </span>
-                <span class="text-xs font-black text-slate-900 truncate">
-                  {{ targetService }}
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-500 font-medium truncate mt-0.5">
-                <template v-if="serviceMatchedWorkersCount > 0">
-                  Filtering <strong class="text-emerald-700 font-bold">{{ serviceMatchedWorkersCount }}</strong> worker{{ serviceMatchedWorkersCount !== 1 ? 's' : '' }} specialized for this service
-                </template>
-                <template v-else>
-                  No workers currently configured with this exact specialty. Showing all roster.
-                </template>
-              </p>
-            </div>
-          </div>
-
-          <!-- Filter Mode Switcher -->
-          <div class="flex items-center gap-1.5 shrink-0 bg-white/80 p-1 rounded-xl border border-slate-200/80 w-full sm:w-auto">
-            <button
-              type="button"
-              @click="autoFilterByService = true; personnelCategoryFilter = 'all'"
-              :class="['flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer touch-manipulation text-center', autoFilterByService ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900']"
-            >
-              Matched Specialists ({{ serviceMatchedWorkersCount }})
-            </button>
-            <button
-              type="button"
-              @click="autoFilterByService = false; personnelCategoryFilter = 'all'"
-              :class="['flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer touch-manipulation text-center', !autoFilterByService && personnelCategoryFilter === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900']"
-            >
-              Show All Workers ({{ props.store?.personnel?.length || 0 }})
-            </button>
-          </div>
-        </div>
-
-        <div class="relative w-full max-w-md">
-          <input
-            v-model="personnelSearch"
-            type="text"
-            placeholder="Search personnel by name or profession..."
-            class="w-full pl-9 pr-4 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-base sm:text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 bg-slate-50/60 transition-all placeholder:text-slate-400"
-          />
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-
-        <!-- Specialty Category Chips -->
-        <div v-if="store.categories && store.categories.length > 0" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pt-1 text-xs pb-1 -mx-1 px-1">
-          <button
-            type="button"
-            @click="autoFilterByService = false; personnelCategoryFilter = 'all'"
-            :class="['px-3 py-1.5 min-h-[36px] flex items-center rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap touch-manipulation', !autoFilterByService && personnelCategoryFilter === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200']"
-          >
-            All Specialties
-          </button>
-          <button
-            v-for="cat in store.categories"
-            :key="cat.id"
-            type="button"
-            @click="autoFilterByService = false; personnelCategoryFilter = cat.name"
-            :class="[
-              'px-3 py-1.5 min-h-[36px] flex items-center gap-1.5 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap touch-manipulation',
-              !autoFilterByService && personnelCategoryFilter === cat.name
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-              selectedTicket && isServiceMatchingCategory(cat, targetService) ? 'ring-2 ring-emerald-500/50 font-black' : ''
-            ]"
-          >
-            <span>{{ cat.name }}</span>
-            <span
-              v-if="selectedTicket && isServiceMatchingCategory(cat, targetService)"
-              class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
-              title="Supports requested service"
-            ></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Personnel Cards Grid -->
-      <div v-if="filteredPersonnel.length === 0" class="py-16 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-3">
-        <p>No personnel found matching the specified filters.</p>
-        <div v-if="autoFilterByService && selectedTicket" class="pt-1">
-          <button
-            type="button"
-            @click="autoFilterByService = false; personnelCategoryFilter = 'all'"
-            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-black transition-all cursor-pointer shadow-xs inline-flex items-center gap-1.5"
-          >
-            <span>Show All Available Workers</span>
-          </button>
-        </div>
-      </div>
-
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
-        <div
-          v-for="worker in filteredPersonnel"
-          :key="worker.id"
-          class="p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3.5 bg-white shadow-xs"
-          :class="[
-            isWorkerAssigned(worker.id)
-              ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/10'
-              : 'border-slate-200/90 hover:border-slate-300'
-          ]"
-        >
-          <!-- Worker Info: Status, Full Name, Specialty -->
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-black text-xs shrink-0 border border-slate-200">
-                {{ getInitials(worker.name) }}
-              </div>
-              <div class="min-w-0">
-                <h4 class="text-xs font-black text-slate-900 truncate leading-tight">{{ worker.name }}</h4>
-                <span class="text-[11px] font-bold text-slate-500 truncate block mt-0.5">
-                  {{ worker.specialty || worker.role || 'General Staff' }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Status Badge -->
-            <span
-              :class="[
-                'px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 border',
-                worker.status === 'Available'
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : worker.status === 'Working'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-              ]"
-            >
-              {{ worker.status }}
-            </span>
-          </div>
-
-          <!-- Worker Card Actions -->
-          <div class="pt-2 border-t border-slate-100 flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <!-- Assignment CTA -->
-            <button
-              v-if="selectedTicket && !isWorkerAssigned(worker.id) && worker.status !== 'On Leave'"
-              type="button"
-              @click="assignWorkerToTicket(worker)"
-              :class="[
-                'flex-1 py-2.5 px-3 min-h-[40px] rounded-xl text-xs font-black transition-all shadow-xs active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation',
-                isEmergency
-                  ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              ]"
-            >
-              <svg v-if="isEmergency" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>{{ isEmergency ? 'Preempt & Assign' : 'Assign to Ticket' }}</span>
-            </button>
-
-            <!-- Already Assigned Indicator -->
-            <button
-              v-else-if="selectedTicket && isWorkerAssigned(worker.id)"
-              type="button"
-              @click="removeAssignment({ workerId: worker.id, workerName: worker.name })"
-              class="flex-1 py-2.5 px-3 min-h-[40px] rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black border border-emerald-300 hover:bg-rose-100 hover:text-rose-800 hover:border-rose-300 transition-colors flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
-              title="Click to remove from assignment"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-              </svg>
-              <span>Assigned (Remove)</span>
-            </button>
-
-            <!-- Disabled if On Leave -->
-            <div
-              v-else-if="worker.status === 'On Leave'"
-              class="flex-1 py-2.5 px-3 min-h-[40px] rounded-xl bg-slate-100 text-slate-400 text-xs font-bold text-center flex items-center justify-center border border-slate-200 cursor-not-allowed"
-            >
-              On Leave (Unavailable)
-            </div>
-
-            <!-- Prompt to select ticket first if none is active -->
-            <router-link
-              v-else
-              :to="unitCode.toUpperCase() === 'SSU' ? '/admin/ssu/collab-tickets?tab=approved' : `/admin/${unitCode.toLowerCase()}/approved-tickets`"
-              class="flex-1 py-2.5 px-3 min-h-[40px] rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold text-center transition-colors cursor-pointer flex items-center justify-center"
-            >
-              Select Ticket to Assign
-            </router-link>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══ 5. Full Ticket Details Modal (Matching Approved Tickets Layout) ═══ -->
-    <Teleport to="body">
-      <div
-        v-if="showScopeModal && selectedTicket"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
-        @click.self="showScopeModal = false"
-      >
-        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 animate-scale-up flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-hidden my-auto">
-          
-          <!-- Fixed Modal Header -->
-          <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">
-            <div>
-              <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
-                <span
-                  :class="[
-                    'font-mono text-base sm:text-lg font-black px-3.5 py-1 rounded-xl border',
-                    unitCode.toUpperCase() === 'LEAU' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'
-                  ]"
-                >
-                  #{{ selectedTicket.id }}
-                </span>
-                <span
-                  v-if="selectedTicket.is_emergency"
-                  class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-black uppercase tracking-wider"
-                >
-                  Emergency
-                </span>
-                <span class="text-xs sm:text-sm font-bold text-slate-400">
-                  Submitted on {{ selectedTicket.submittedAt || selectedTicket.date || 'N/A' }}
-                </span>
-              </div>
-              <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Full Ticket Information</h3>
-            </div>
-            <button
-              type="button"
-              @click="showScopeModal = false"
-              class="text-slate-400 hover:text-slate-700 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors cursor-pointer shrink-0 touch-manipulation"
-              title="Close modal"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Scrollable Modal Body -->
-          <div class="p-5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 custom-scrollbar text-xs flex-1">
-            <!-- Requester & Location Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <!-- Requester Profile -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Requester Profile</span>
-                <p class="text-base sm:text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.requester }}</p>
-                <p class="text-xs sm:text-sm text-slate-600 font-semibold flex items-center gap-2">
-                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                  </svg>
-                  <span class="truncate">{{ selectedTicket.email || 'No institutional email' }}</span>
-                </p>
-                <a
-                  v-if="selectedTicket.contact_number && selectedTicket.contact_number !== 'N/A'"
-                  :href="`tel:${selectedTicket.contact_number}`"
-                  class="inline-flex items-center gap-2 mt-1 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors group w-fit"
-                >
-                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                  </svg>
-                  <span class="text-base sm:text-lg font-black font-mono tracking-wide text-emerald-800 group-hover:text-emerald-900">{{ selectedTicket.contact_number }}</span>
-                </a>
-                <p v-else class="text-xs text-slate-400 font-semibold flex items-center gap-2 mt-1">
-                  <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                  </svg>
-                  <span>No contact number on file</span>
-                </p>
-              </div>
-
-              <!-- Designated Location -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Designated Location</span>
-                <p class="text-base sm:text-lg font-black text-slate-900 leading-tight">
-                  {{ selectedTicket.location || selectedTicket.college_building || 'Main Campus' }}
-                </p>
-                <p class="text-xs sm:text-sm text-slate-500 font-semibold flex items-center gap-2">
-                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                  </svg>
-                  <span>Campus Facility / Building</span>
-                </p>
-                <div v-if="selectedTicket.office_room && selectedTicket.office_room !== 'N/A'" class="pt-0.5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-slate-800">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 20V6a2 2 0 00-2-2H8a2 2 0 00-2 2v14 M2 20h20 M14 12v.01" />
-                    </svg>
-                    <span class="text-xs font-bold text-slate-500">Room / Office:</span>
-                    <span class="text-sm sm:text-base font-black text-slate-900 tracking-tight">{{ selectedTicket.office_room }}</span>
-                  </div>
-                </div>
-                <p v-else class="text-xs text-slate-400 font-semibold flex items-center gap-2 mt-1">
-                  <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                  </svg>
-                  <span>No specific room designated</span>
-                </p>
-              </div>
-            </div>
-
-            <!-- Borrowing Request Particulars -->
-            <BorrowingDetailsSection
-              v-if="isBorrowingService(selectedTicket)"
-              :ticket="selectedTicket"
-            />
-
-            <!-- Service & Job Particulars (Non-borrowing requests) -->
-            <div v-else class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Job Particular &amp; Nature of Work</span>
-                <span
-                  :class="[
-                    'px-3 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border',
-                    unitCode.toUpperCase() === 'LEAU' ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                  ]"
-                >
-                  {{ selectedTicket.service || selectedTicket.type }}
-                </span>
-              </div>
-              <p class="text-base sm:text-lg text-slate-900 leading-relaxed font-medium whitespace-pre-wrap bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-                {{ selectedTicket.job_description || selectedTicket.description || 'No detailed scope notes provided by client.' }}
-              </p>
-            </div>
-
-            <!-- Attachments & Proof Documents -->
-            <div class="space-y-2.5">
-              <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                <span
-                  :class="[
-                    'w-2 h-3 rounded-full',
-                    unitCode.toUpperCase() === 'LEAU' ? 'bg-amber-600' : 'bg-emerald-600'
-                  ]"
-                ></span>
-                Attached images and documents ({{ (selectedTicket.attachments || []).length }})
-              </span>
-
-              <div v-if="!selectedTicket.attachments || selectedTicket.attachments.length === 0" class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-400 text-xs">
-                No files or images attached to this ticket.
-              </div>
-
-              <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div
-                  v-for="(file, idx) in selectedTicket.attachments"
-                  :key="idx"
-                  @click="downloadAttachment(file)"
-                  :class="[
-                    'flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200 cursor-pointer transition-all shadow-2xs group',
-                    unitCode.toUpperCase() === 'LEAU' ? 'hover:border-amber-500 hover:bg-amber-50/40' : 'hover:border-emerald-500 hover:bg-emerald-50/40'
-                  ]"
-                >
-                  <div class="flex items-center gap-2.5 truncate">
-                    <div
-                      :class="[
-                        'w-8 h-8 rounded-xl flex items-center justify-center shrink-0',
-                        unitCode.toUpperCase() === 'LEAU' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
-                      ]"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-                      </svg>
-                    </div>
-                    <span class="text-xs font-bold text-slate-800 truncate group-hover:text-slate-900">{{ file.file_name || 'Attachment' }}</span>
-                  </div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 group-hover:text-slate-700 shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Fixed Modal Footer Actions -->
-          <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <button
-              type="button"
-              @click="openCollaborationModal"
-              class="px-4 py-2.5 min-h-[40px] rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-xs font-black transition-colors cursor-pointer touch-manipulation flex items-center justify-center gap-1.5"
-            >
-              <svg class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span>Unit Collaboration</span>
-            </button>
-            <button
-              type="button"
-              @click="showScopeModal = false"
-              class="w-full sm:w-auto px-5 py-2.5 min-h-[40px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer shadow-2xs touch-manipulation flex items-center justify-center"
-            >
-              Close Full Info
-            </button>
-          </div>
-
-        </div>
-      </div>
-    </Teleport>
+    <DispatchTicketDetailsModal
+      :show-scope-modal="showScopeModal"
+      :selected-ticket="selectedTicket"
+      :unit-code="unitCode"
+      :is-borrowing-service="isBorrowingService"
+      :download-attachment="downloadAttachment"
+      :open-collaboration-modal="openCollaborationModal"
+      @close="showScopeModal = false"
+    />
 
     <!-- Cross-Unit Collaboration Modal -->
     <CrossUnitCollaborationModal
@@ -1155,7 +289,9 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import api from '@/api/client';
+import { fetchTicket, fetchDispatchQueue as fetchDispatchQueueApi, saveTicketMaterials } from '@/api/tickets';
+import { assignWorker } from '@/api/dispatch';
+import { fetchAttachmentBlob } from '@/api/attachments';
 import { toast } from 'vue3-toastify';
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.css';
@@ -1163,8 +299,11 @@ import 'flatpickr/dist/themes/dark.css';
 import { ALL_MATERIAL_NAMES, getDefaultUnit } from '@/constants/materials';
 import { useOperationsHubStore } from '@/stores/operationsHub';
 import { isBorrowingService } from '@/utils/borrowing';
-import BorrowingDetailsSection from '@/components/dispatch/BorrowingDetailsSection.vue';
 import CrossUnitCollaborationModal from '@/components/dispatch/CrossUnitCollaborationModal.vue';
+import DispatchScheduleCard from './assign/DispatchScheduleCard.vue';
+import DispatchMaterialsEditor from './assign/DispatchMaterialsEditor.vue';
+import DispatchRosterPanel from './assign/DispatchRosterPanel.vue';
+import DispatchTicketDetailsModal from './assign/DispatchTicketDetailsModal.vue';
 
 const operationsHubStore = useOperationsHubStore();
 
@@ -1179,7 +318,7 @@ const openCollaborationModal = () => {
 const handleCollaborationUpdated = async () => {
   if (selectedTicket.value?.id) {
     try {
-      const res = await api.get(`tickets/${selectedTicket.value.id}`);
+      const res = await fetchTicket(selectedTicket.value.id);
       const t = res.data?.data?.ticket;
       if (t) {
         selectedTicket.value = {
@@ -1394,7 +533,7 @@ const saveInitialAssessmentDirectly = async () => {
       stage: 'assessment',
       materials: payloadMaterials,
     };
-    await api.post(`tickets/${selectedTicket.value.id}/materials`, payload);
+    await saveTicketMaterials(selectedTicket.value.id, payload);
     toast.success(`Initial material assessment saved for #${selectedTicket.value.id}!`);
     selectedTicket.value.is_labor_only = assessmentLaborOnly.value ? 1 : 0;
     selectedTicket.value.materials = payloadMaterials;
@@ -1904,13 +1043,13 @@ const dispatchAll = async () => {
         payload.is_labor_only = assessmentLaborOnly.value ? 1 : 0;
         payload.materials = (i === 0) ? payloadMaterials : [];
       }
-      await api.post('dispatch/assign', payload);
+      await assignWorker(payload);
     }
 
     // Auto-generate official Job Order document and attach to ticket with latest assignment details (FGMU only)
     try {
       if (props.unitCode?.toUpperCase() === 'FGMU') {
-        const ticketRes = await api.get(`tickets/${selectedTicket.value.id}`);
+        const ticketRes = await fetchTicket(selectedTicket.value.id);
         const freshTicket = ticketRes.data?.data?.ticket || ticketRes.data?.data;
         if (freshTicket) {
           const { attachFgmuJobRequestForm } = await import('@/utils/fgmuDocxGenerator');
@@ -1953,10 +1092,11 @@ const openTicketScopeModal = () => {
 
 const downloadAttachment = async (att) => {
   try {
-    const response = await api.get(`attachments/${att.id}`, { responseType: 'blob' });
+    const response = await fetchAttachmentBlob(att.id);
     const url = window.URL.createObjectURL(new Blob([response.data], { type: att.file_type || 'application/octet-stream' }));
     if (att.file_type && att.file_type.startsWith('image/')) {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } else {
       const link = document.createElement('a');
       link.href = url;
@@ -1964,6 +1104,7 @@ const downloadAttachment = async (att) => {
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
   } catch (error) {
     console.error('Failed to download attachment', error);
@@ -1980,7 +1121,7 @@ const fetchDispatchQueue = async () => {
       const collabRes = await fetchCollabTickets({ direction: 'incoming', stage: 'approved' });
       rawData = collabRes.data?.data?.tickets || [];
     } else {
-      const res = await api.get(`tickets/dispatch/${props.unitCode}`);
+      const res = await fetchDispatchQueueApi(props.unitCode);
       rawData = res.data?.data?.tickets || res.data?.data || [];
     }
     if (Array.isArray(rawData)) {
@@ -2055,7 +1196,7 @@ const checkRouteQueryTicket = async () => {
     // If not found in queue, fetch individual ticket directly
     try {
       const cleanParam = String(ticketParam).trim().replace(/^#/, '');
-      const res = await api.get(`tickets/${cleanParam}`);
+      const res = await fetchTicket(cleanParam);
       const t = res.data?.data?.ticket;
       if (t) {
         if (isBorrowingService(t)) {

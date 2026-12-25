@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="isOpen" class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 pointer-events-auto overflow-y-auto">
-        <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity" @click="$emit('close')"></div>
+        <div class="fixed inset-0 bg-slate-950/75 transition-opacity" @click="$emit('close')"></div>
 
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 relative z-10 animate-modal-pop border border-slate-100 max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-y-auto custom-scrollbar my-auto">
           <!-- Header -->
@@ -147,7 +147,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import api from '@/api/client';
+import { saveTicketNotation } from '@/api/tickets';
 
 const props = defineProps({
   isOpen: { type: Boolean, required: true },
@@ -222,7 +222,7 @@ const handleSubmit = async () => {
 
   try {
     const payload = { notation: notationText.value.trim() };
-    const res = await api.patch(`tickets/${props.ticket.id}/notation`, payload);
+    const res = await saveTicketNotation(props.ticket.id, payload);
     emit('saved', {
       ticketId: props.ticket.id,
       notation: notationText.value.trim(),

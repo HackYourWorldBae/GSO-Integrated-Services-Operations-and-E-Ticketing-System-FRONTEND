@@ -157,7 +157,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   unitCode: {
@@ -225,7 +224,11 @@ const totalReviews = computed(() => {
   return props.ratings?.total_feedbacks ?? 0;
 });
 
-const renderCharts = () => {
+const renderCharts = async () => {
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph') return;
+  const anim = getChartAnimationConfig();
+
   // 1. Timeliness Doughnut
   if (timelinessCanvas.value) {
     if (timelinessChart) {
@@ -250,6 +253,7 @@ const renderCharts = () => {
         }]
       },
       options: {
+        animation: anim,
         responsive: true,
         maintainAspectRatio: false,
         cutout: '60%',
@@ -284,6 +288,7 @@ const renderCharts = () => {
         }]
       },
       options: {
+        animation: anim,
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
@@ -304,6 +309,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderCharts();
     });
+  } else {
+    if (timelinessChart) { timelinessChart.destroy(); timelinessChart = null; }
+    if (dimensionsChart) { dimensionsChart.destroy(); dimensionsChart = null; }
   }
 });
 
@@ -313,7 +321,7 @@ watch(() => [props.healthStats, props.ratings], () => {
       renderCharts();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

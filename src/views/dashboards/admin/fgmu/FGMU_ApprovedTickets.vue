@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ApprovedTicketsWorkspace from '@/components/dispatch/ApprovedTicketsWorkspace.vue';
 import { useFgmuPersonnelStore } from '@/stores/fgmuPersonnel';
 

@@ -120,7 +120,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   incidentHeatmap: {
@@ -195,7 +194,7 @@ const getCategoryExplanation = (cat) => {
   return 'Security log report filed for investigation and supervisory action.';
 };
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
@@ -205,6 +204,9 @@ const renderChart = () => {
 
   const items = categoryItems.value;
   if (!items.length) return;
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   chartInstance = new Chart(chartCanvas.value, {
     type: 'doughnut',
@@ -219,6 +221,7 @@ const renderChart = () => {
       }]
     },
     options: {
+      animation: getChartAnimationConfig(),
       responsive: true,
       maintainAspectRatio: false,
       cutout: '65%',
@@ -252,6 +255,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -261,7 +267,7 @@ watch(() => props.incidentHeatmap, () => {
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

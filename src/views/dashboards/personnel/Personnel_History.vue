@@ -11,8 +11,8 @@
 
         <!-- History Hero Banner -->
         <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 p-5 sm:p-7 text-white shadow-xl border border-slate-800">
-          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-sky-500/10 blur-2xl pointer-events-none"></div>
-          <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-teal-500/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%);"></div>
+          <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(20,184,166,0.14) 0%, transparent 70%);"></div>
 
           <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="min-w-0">
@@ -22,7 +22,7 @@
             </div>
 
             <!-- Completed Counter Pill on Banner -->
-            <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 shrink-0 self-start md:self-auto shadow-xs">
+            <div class="flex items-center gap-2.5 bg-white/10 px-4 py-2.5 rounded-2xl border border-white/10 shrink-0 self-start md:self-auto shadow-xs">
               <div class="text-right">
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-300 block">Total Completed</span>
                 <span class="text-base font-black text-white leading-none">
@@ -416,7 +416,7 @@
       <Teleport to="body">
         <div
           v-if="selectedTicket"
-          class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+          class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         >
           <div
             class="pointer-events-auto bg-white rounded-3xl w-full max-w-2xl p-5 sm:p-7 shadow-2xl border border-slate-300 animate-scale-up my-auto max-h-[92vh] overflow-y-auto custom-scrollbar space-y-5"
@@ -579,15 +579,12 @@
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { usePersonnelDashboardStore } from '@/stores/personnelDashboard';
-import { useAuthStore } from '@/stores/auth';
 import { toast } from 'vue3-toastify';
 
 const route = useRoute();
 const store = usePersonnelDashboardStore();
-const authStore = useAuthStore();
-
 const searchQuery = ref('');
 const unitFilter = ref('all');
 const yearFilter = ref('all');
@@ -595,9 +592,9 @@ const crewTypeFilter = ref('all'); // 'all' | 'solo' | 'team'
 const sortBy = ref('completed_desc'); // 'completed_desc' | 'completed_asc' | 'ticket_id'
 const selectedTicket = ref(null);
 
-// Pagination State
+// Server-side Pagination State (B2: keeps 4GB RAM usage low as history grows)
 const currentPage = ref(1);
-const perPage = ref(10);
+const perPage = ref(25);
 
 const isHighlighted = (ticket) => {
   const target = route.query.ticket || route.query.ticketId || route.query.highlight;
@@ -644,12 +641,30 @@ watch(() => [route.query.ticket, route.query.ticketId, route.query.highlight, ro
 const loadHistory = async () => {
   try {
     const qPid = route.query.personnel_id ? String(route.query.personnel_id).trim() : null;
-    await store.fetchDashboard(qPid);
+    await store.fetchHistory({
+      personnelId: qPid,
+      page: currentPage.value,
+      per_page: perPage.value,
+      search: searchQuery.value,
+    });
     await checkRouteTicket();
   } catch (_) {
     // Handled by store.errorMessage
   }
 };
+
+let historySearchTimer = null;
+watch(searchQuery, () => {
+  currentPage.value = 1;
+  if (historySearchTimer) clearTimeout(historySearchTimer);
+  historySearchTimer = setTimeout(() => {
+    loadHistory();
+  }, 300);
+});
+
+watch(currentPage, () => {
+  loadHistory();
+});
 
 onMounted(async () => {
   await loadHistory();
@@ -740,18 +755,17 @@ const filteredCompletedJobs = computed(() => {
   });
 });
 
-// Pagination Computeds
+// Server-side Pagination Computeds
 const totalPages = computed(() => {
-  return Math.ceil(filteredCompletedJobs.value.length / perPage.value) || 1;
+  return store.totalPages || 1;
 });
 
 const paginatedCompletedJobs = computed(() => {
-  const start = (currentPage.value - 1) * perPage.value;
-  return filteredCompletedJobs.value.slice(start, start + perPage.value);
+  return filteredCompletedJobs.value;
 });
 
 const paginationRange = computed(() => {
-  const total = filteredCompletedJobs.value.length;
+  const total = store.filteredTotal || filteredCompletedJobs.value.length;
   if (total === 0) return { start: 0, end: 0 };
   const start = (currentPage.value - 1) * perPage.value + 1;
   const end = Math.min(currentPage.value * perPage.value, total);

@@ -1,9 +1,5 @@
 <template>
   <MainLayout>
-    <!-- Sidebar Navigation Slot -->
-    <template #sidebar-links>
-      <DirectorSidebar />
-    </template>
 
     <template #header-title>
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
@@ -491,15 +487,14 @@
 </template>
 
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import DirectorSidebar from './DirectorSidebar.vue';
+import { onMounted, ref, shallowRef, computed, watch } from 'vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { debounce } from '@/utils/debounce';
 import { toast } from 'vue3-toastify';
-import api from '@/api/client';
+import { fetchAnalytics } from '@/api/director';
 
 // State
-const executiveAnalytics = ref(null);
+const executiveAnalytics = shallowRef(null);
 const isLoading = ref(false);
 const isGeneratingMaterialsPdf = ref(false);
 const searchQuery = ref('');
@@ -691,7 +686,7 @@ const fetchExecutiveAnalytics = async () => {
       params.quarter = selectedQuarter.value;
     }
 
-    const res = await api.get('director/analytics', { params });
+    const res = await fetchAnalytics({ params });
     if (res.data?.data) {
       executiveAnalytics.value = res.data.data;
     }

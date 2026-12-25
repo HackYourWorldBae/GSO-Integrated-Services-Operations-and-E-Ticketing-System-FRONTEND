@@ -8,7 +8,7 @@ import 'flatpickr/dist/flatpickr.css';
 const formsStore = useFormsStore();
 const authStore  = useAuthStore();
 
-const props = defineProps({
+defineProps({
   services: {
     type: Array,
     required: true

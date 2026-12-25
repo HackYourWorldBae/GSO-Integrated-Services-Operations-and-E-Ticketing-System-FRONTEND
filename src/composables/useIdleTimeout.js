@@ -79,6 +79,14 @@ export function useIdleTimeout() {
     });
   };
 
+  let currentPollMs = 5000;
+  const setIdleInterval = (ms) => {
+    if (checkIntervalId && currentPollMs === ms) return;
+    if (checkIntervalId) clearInterval(checkIntervalId);
+    currentPollMs = ms;
+    checkIntervalId = setInterval(checkIdleStatus, ms);
+  };
+
   const checkIdleStatus = () => {
     if (!authStore.isAuthenticated) {
       stopIdleTracking();
@@ -93,14 +101,18 @@ export function useIdleTimeout() {
       // 15 minutes expired
       logoutNow('inactivity');
     } else if (elapsed >= IDLE_LIMIT_MS) {
-      // In 60-second warning phase
+      // In 60-second warning phase — switch to 1s tick for crisp countdown
       isWarningVisible.value = true;
+      setIdleInterval(1000);
       const leftMs = totalLimitMs - elapsed;
       remainingSeconds.value = Math.max(0, Math.ceil(leftMs / 1000));
     } else {
-      // Still active
+      // Still active — use 5s interval to cut idle CPU wakeups by 80%
       if (isWarningVisible.value) {
         isWarningVisible.value = false;
+      }
+      if (currentPollMs !== 5000) {
+        setIdleInterval(5000);
       }
     }
   };
@@ -115,7 +127,7 @@ export function useIdleTimeout() {
     events.forEach(evt => window.addEventListener(evt, handleUserActivity, { passive: true }));
     window.addEventListener('storage', handleStorageChange);
 
-    checkIntervalId = setInterval(checkIdleStatus, 1000);
+    setIdleInterval(5000);
   };
 
   const stopIdleTracking = () => {

@@ -1,8 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <DirectorSidebar />
-    </template>
 
     <template #header-title>
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
@@ -218,13 +215,12 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref, computed } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import DirectorSidebar from './DirectorSidebar.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import CrossUnitPerformanceCard from '@/components/analytics/CrossUnitPerformanceCard.vue';
 import ServicesBreakdownCard from '@/components/analytics/ServicesBreakdownCard.vue';
 import UnitRatingsSummaryCard from '@/components/analytics/UnitRatingsSummaryCard.vue';
 import { toast } from 'vue3-toastify';
-import api from '@/api/client';
+import { fetchAnalytics } from '@/api/director';
 
 // View Mode (numbers vs graph)
 const globalViewMode = ref('numbers');
@@ -352,25 +348,6 @@ const changePeriod = (key) => {
   fetchExecutiveAnalytics();
 };
 
-const getUnresolvedCount = (unit) => {
-  if (!unit) return 0;
-  if (unit.unresolved !== undefined && unit.unresolved !== null) return unit.unresolved;
-  const total = Number(unit.total ?? 0);
-  const resolved = Number(unit.resolved ?? 0);
-  const declined = Number(unit.declined ?? 0);
-  return Math.max(0, total - (resolved + declined));
-};
-
-const getOverallUnresolvedCount = () => {
-  const summary = executiveAnalytics.value?.summary;
-  if (!summary) return 0;
-  if (summary.total_unresolved !== undefined && summary.total_unresolved !== null) return summary.total_unresolved;
-  const total = Number(summary.total_requests ?? 0);
-  const resolved = Number(summary.total_resolved ?? 0);
-  const declined = Number(summary.total_declined ?? 0);
-  return Math.max(0, total - (resolved + declined));
-};
-
 const getUnitCompletionHealth = (unitCode) => {
   const byUnit = executiveAnalytics.value?.units?.[unitCode]?.completion_health 
               || executiveAnalytics.value?.completion_health_by_unit?.[unitCode];
@@ -439,6 +416,7 @@ const fetchExecutiveAnalytics = async () => {
       period: selectedPeriod.value,
       year: selectedYear.value,
       unit: selectedUnitScope.value,
+      include_material_items: 0,
     };
     if (selectedPeriod.value === 'month') {
       params.month = selectedMonth.value;
@@ -446,7 +424,7 @@ const fetchExecutiveAnalytics = async () => {
       params.quarter = selectedQuarter.value;
     }
 
-    const res = await api.get('director/analytics', { params, signal: analyticsAbort.signal });
+    const res = await fetchAnalytics({ params, signal: analyticsAbort.signal });
     if (requestId !== analyticsRequestSeq || !isAlive) return;
     if (res.data?.data) {
       executiveAnalytics.value = res.data.data;

@@ -26,8 +26,12 @@ export const fetchAvailablePersonnel = (unitCode) =>
  * @param {string} personnelId
  * @param {'available' | 'on_leave'} status
  */
-export const updatePersonnelStatus = (personnelId, status) =>
-  apiClient.patch(`/personnel/${personnelId}/status`, { status });
+export const updatePersonnelStatus = (personnelId, statusOrPayload) => {
+  const body = (statusOrPayload && typeof statusOrPayload === 'object')
+    ? statusOrPayload
+    : { status: statusOrPayload };
+  return apiClient.patch(`/personnel/${personnelId}/status`, body);
+};
 
 /**
  * Create a new personnel record.
@@ -50,3 +54,42 @@ export const updatePersonnel = (personnelId, data) =>
  */
 export const deletePersonnel = (personnelId) =>
   apiClient.delete(`/personnel/${personnelId}`);
+
+/**
+ * Fetch personnel specialty categories for a unit.
+ * @param {string} unitCode - 'FGMU' | 'LEAU' | 'SSU'
+ */
+export const fetchPersonnelCategories = (unitCode) =>
+  apiClient.get(`/personnel/categories/${unitCode}`);
+
+/**
+ * Create a new personnel specialty category.
+ */
+export const createPersonnelCategory = (data) =>
+  apiClient.post('/personnel/categories', data);
+
+/**
+ * Update a personnel specialty category.
+ */
+export const updatePersonnelCategory = (categoryId, data) =>
+  apiClient.patch(`/personnel/categories/${categoryId}`, data);
+
+/**
+ * Delete a personnel specialty category.
+ */
+export const deletePersonnelCategory = (categoryId) =>
+  apiClient.delete(`/personnel/categories/${categoryId}`);
+
+/**
+ * Provision a worker portal login account for an existing personnel record.
+ */
+export const createPersonnelAccount = (personnelId, data) =>
+  apiClient.post(`/personnel/${personnelId}/create-account`, data);
+
+/**
+ * Fetch the assigned jobs dashboard for the authenticated worker (or scoped personnel_id).
+ */
+export const fetchPersonnelDashboard = (params) =>
+  params !== undefined
+    ? apiClient.get('/personnel/my-dashboard', { params })
+    : apiClient.get('/personnel/my-dashboard');

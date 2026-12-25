@@ -6,7 +6,7 @@
       v-if="selectedTicket"
       class="p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 text-white shadow-xl relative overflow-hidden border border-amber-500/30 animate-scale-up space-y-5 sm:space-y-6"
     >
-      <div class="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
+      <div class="absolute top-0 right-0 w-80 h-80 rounded-full pointer-events-none -mr-20 -mt-20" style="background: radial-gradient(circle, rgba(245,158,11,0.14) 0%, transparent 70%);"></div>
 
       <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-white/10">
         <div class="min-w-0">
@@ -65,7 +65,7 @@
       <!-- Borrower + assigned inventory summary -->
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-white/10">
         <!-- Organized Borrower Information Card -->
-        <div class="lg:col-span-7 bg-white/5 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/10 p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-7 bg-white/5 rounded-2xl sm:rounded-3xl border border-white/10 p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,7 +152,7 @@
         </div>
 
         <!-- Assigned Inventory Summary Card -->
-        <div class="lg:col-span-5 bg-white/5 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/10 p-5 sm:p-6 space-y-3 flex flex-col justify-between">
+        <div class="lg:col-span-5 bg-white/5 rounded-2xl sm:rounded-3xl border border-white/10 p-5 sm:p-6 space-y-3 flex flex-col justify-between">
           <div class="space-y-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-300 block">Assigned Inventory</span>
             <div v-if="borrowing?.assigned_inventory_id" class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
@@ -401,7 +401,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
-import api from '@/api/client';
+import { fetchDispatchQueue as fetchDispatchQueueApi, fetchTicket } from '@/api/tickets';
 import {
   getBorrowingByTicket,
   assignInventoryToBorrowing,
@@ -503,7 +503,7 @@ const formatBorrowingStatus = (s) => borrowingStatusLabel(s);
 const fetchDispatchQueue = async () => {
   try {
     const targetCode = (props.unitCode || 'LEAU').toUpperCase();
-    const res = await api.get(`tickets/dispatch/${targetCode}`);
+    const res = await fetchDispatchQueueApi(targetCode);
     const raw = res.data?.data?.tickets || res.data?.data || [];
     dispatchQueue.value = Array.isArray(raw) ? raw.filter(isBorrowingTicket) : [];
   } catch (e) {
@@ -587,7 +587,7 @@ const selectTicketById = async (ticketId) => {
   }
   if (!found) {
     try {
-      const res = await api.get(`tickets/${cleanId}`);
+      const res = await fetchTicket(cleanId);
       const t = res.data?.data?.ticket || res.data?.data;
       if (t) {
         found = {

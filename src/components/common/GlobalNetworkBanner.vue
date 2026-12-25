@@ -18,7 +18,7 @@ const manualRetry = async () => {
       <div
         v-if="shouldShowBanner"
         id="global-network-fault-banner"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold transition-all backdrop-blur-md border pointer-events-auto select-none"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold transition-all border pointer-events-auto select-none"
         :class="[
           !isOnline
             ? 'bg-rose-950/95 text-rose-100 border-rose-500/40 shadow-rose-950/50'
@@ -27,7 +27,7 @@ const manualRetry = async () => {
       >
         <!-- Offline pulsating dot -->
         <span v-if="!isOnline" class="flex h-2.5 w-2.5 relative shrink-0">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+          <span class=" absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
         </span>
         <!-- Restored steady dot -->

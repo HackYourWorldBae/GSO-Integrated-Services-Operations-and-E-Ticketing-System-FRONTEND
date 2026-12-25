@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-slate-900/60 backdrop-blur-xs animate-fade-in"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-slate-900/60 animate-fade-in"
       @click.self="handleClose"
     >
       <div
@@ -271,9 +271,9 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick, computed, onMounted } from 'vue';
+import { ref, watch, nextTick, computed } from 'vue';
 import { toast } from 'vue3-toastify';
-import api from '@/api/client';
+import { saveSignature } from '@/api/auth';
 import { useAuthStore } from '@/stores/auth';
 import { removeSignatureBackground, clearSignatureCache } from '@/utils/signatureUtils';
 
@@ -376,7 +376,7 @@ const startDrawing = (event) => {
     if (event.pointerId !== undefined && typeof canvas.setPointerCapture === 'function') {
       canvas.setPointerCapture(event.pointerId);
     }
-  } catch (err) {}
+  } catch (_err) { /* pointer capture unsupported */ }
 
   isDrawing.value = true;
   const pos = getCanvasPos(event);
@@ -462,7 +462,7 @@ const stopDrawing = (event) => {
       if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
       }
-    } catch (err) {}
+    } catch (_err) { /* pointer capture release unsupported */ }
   }
 
   // Single tap / dot support: draw a clean circle
@@ -627,7 +627,7 @@ const handleSaveSignature = async () => {
 const uploadSignaturePayload = async (dataUrl) => {
   isSaving.value = true;
   try {
-    const res = await api.post('/auth/signature', {
+    const res = await saveSignature({
       signature_base64: dataUrl,
     });
 

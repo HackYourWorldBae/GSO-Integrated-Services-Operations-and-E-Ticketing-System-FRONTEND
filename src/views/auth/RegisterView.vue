@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed, nextTick, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { register as apiRegister } from '@/api/auth';
 import { BSU_COLLEGES } from '@/constants/colleges';
@@ -46,11 +46,6 @@ const isDisclaimerTouched = ref(false);
 // Password criteria checks (8+ chars, capital letter, small letter, number)
 const passwordCriteria = computed(() => checkPasswordCriteria(form.value.password));
 const passwordStrengthScore = computed(() => calculatePasswordStrength(form.value.password));
-const isPasswordValid = computed(() => {
-  const c = passwordCriteria.value;
-  return c.hasLength && c.hasUppercase && c.hasLowercase && c.hasNumber;
-});
-
 const isConfirmPasswordTouched = computed(() => form.value.password_confirm.length > 0);
 const isPasswordMatch = computed(() => {
   return form.value.password && form.value.password_confirm && form.value.password === form.value.password_confirm;
@@ -402,6 +397,14 @@ const acceptDisclaimer = () => {
     delete fieldErrors.value.disclaimer;
   }
 };
+onBeforeUnmount(() => {
+  if (idCardPreview.value?.startsWith('blob:')) {
+    URL.revokeObjectURL(idCardPreview.value);
+  }
+  if (idSelfiePreview.value?.startsWith('blob:')) {
+    URL.revokeObjectURL(idSelfiePreview.value);
+  }
+});
 </script>
 
 <template>
@@ -410,7 +413,7 @@ const acceptDisclaimer = () => {
     <!-- Subtle Background -->
     <div class="fixed inset-0 z-0 overflow-hidden bg-slate-50 pointer-events-none">
       <img 
-        src="https://upload.wikimedia.org/wikipedia/commons/e/e8/Benguet_State_University_Main_Gate.jpg" 
+        src="/auth-campus-bg.svg" 
         alt="" 
         class="w-full h-full object-cover opacity-10 filter grayscale"
       />
@@ -429,7 +432,7 @@ const acceptDisclaimer = () => {
     </router-link>
 
     <!-- Main Registration Card -->
-    <div class="relative z-10 w-full max-w-xl my-4 sm:my-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-xl shadow-2xl transition-all duration-300 overflow-hidden">
+    <div class="relative z-10 w-full max-w-xl my-4 sm:my-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 shadow-2xl transition-all duration-300 overflow-hidden">
       
       <!-- Mobile University Branding -->
       <router-link to="/" class="sm:hidden flex items-center gap-2.5 p-4 pb-0">

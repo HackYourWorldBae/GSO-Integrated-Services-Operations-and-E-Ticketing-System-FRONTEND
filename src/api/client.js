@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { sanitizeObject, getSecurityHeaders } from '@/utils/security';
+import { getSecurityHeaders } from '@/utils/security';
 import { recordNetworkActivity } from '@/utils/networkMonitor';
 
 // ============================================================================
@@ -8,8 +8,9 @@ import { recordNetworkActivity } from '@/utils/networkMonitor';
 // This is the single Axios instance used by all api/* module files.
 // It automatically:
 //   1. Manages secure in-memory JWT Bearer tokens and HttpOnly cookie sessions.
-//   2. Sanitizes outgoing JSON payloads against XSS injection.
-//   3. Adds security headers (X-Requested-With, X-Content-Type-Options).
+//   2. Adds security headers (X-Requested-With, X-Content-Type-Options).
+//   3. Cancels stale in-flight GET/HEAD requests on route change without
+//      aborting mutations (POST/PUT/PATCH/DELETE).
 //   4. Dispatches a global 'auth:unauthorized' event on 401 so the router
 //      can cleanly redirect to login without circular dependencies.
 // ============================================================================
@@ -70,14 +71,16 @@ export const isCancelError = (error) => {
 // ----------------------------------------------------------------------------
 apiClient.interceptors.request.use(
   (config) => {
-    // 0. Attach an AbortController so fast tab switches can cancel this request.
-    //    Callers may still pass their own `signal` — we respect it and track it too.
-    if (!config.signal) {
+    // 0. Attach an AbortController ONLY for idempotent GET/HEAD reads so fast
+    //    tab switches never abort in-flight mutations (POST/PUT/PATCH/DELETE).
+    const method = (config.method || 'get').toLowerCase();
+    const isReadOnly = method === 'get' || method === 'head';
+    if (isReadOnly && config.cancelable !== false && !config.signal) {
       const controller = new AbortController();
       config.signal = controller.signal;
       config.__abortController = controller;
       pendingControllers.add(controller);
-    } else if (config.__abortController) {
+    } else if (isReadOnly && config.__abortController) {
       pendingControllers.add(config.__abortController);
     }
 
@@ -94,7 +97,8 @@ apiClient.interceptors.request.use(
       }
     }
 
-    // 3. Sanitize outgoing JSON payloads (skip FormData — file uploads handled separately)
+    // 3. Let browser set multipart boundary for FormData uploads (never mutate
+    //    JSON payloads like passwords or API keys client-side).
     if (config.data instanceof FormData) {
       if (config.headers && typeof config.headers.delete === 'function') {
         config.headers.delete('Content-Type');
@@ -103,8 +107,6 @@ apiClient.interceptors.request.use(
         delete config.headers['Content-Type'];
         delete config.headers['content-type'];
       }
-    } else if (config.data && typeof config.data === 'object') {
-      config.data = sanitizeObject(config.data);
     }
 
     return config;
@@ -142,10 +144,8 @@ apiClient.interceptors.response.use(
     const isNetworkError = !error.response || error.code === 'ECONNABORTED' || error.message?.includes('Network Error');
 
     if (isNetworkError && typeof window !== 'undefined') {
-      // Inform the network monitor of a suspected drop
-      window.dispatchEvent(new CustomEvent('network:suspected-drop', { detail: error }));
-
       // Fault tolerance: Auto-retry idempotent GET requests up to 2 times
+      // before reporting a suspected network drop to the monitor.
       const isGet = (config?.method || 'get').toLowerCase() === 'get';
       const retryCount = config?.__retryCount || 0;
       const MAX_RETRIES = 2;
@@ -173,6 +173,9 @@ apiClient.interceptors.response.use(
         }
         return apiClient(config);
       }
+
+      // Retries exhausted (or non-GET request failed) — now notify networkMonitor
+      window.dispatchEvent(new CustomEvent('network:suspected-drop', { detail: error }));
     }
 
     // 2. Authentication & Authorization Lifecycle Handling

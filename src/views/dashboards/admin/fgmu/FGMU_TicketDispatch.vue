@@ -30,11 +30,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import TicketDispatchWorkspace from '@/components/dispatch/TicketDispatchWorkspace.vue';
 import BorrowingDispatchWorkspace from '@/components/dispatch/BorrowingDispatchWorkspace.vue';
 import { useFgmuPersonnelStore } from '@/stores/fgmuPersonnel';
-import api from '@/api/client';
+import { fetchTicket, fetchDispatchQueue } from '@/api/tickets';
 import { isBorrowingService } from '@/utils/borrowing';
 
 const fgmuStore = useFgmuPersonnelStore();
@@ -56,12 +56,12 @@ const resolveTicketType = async (ticketId) => {
   checkingType.value = true;
   try {
     const cleanId = String(ticketId).trim().replace(/^#/, '');
-    const res = await api.get(`tickets/${cleanId}`);
+    const res = await fetchTicket(cleanId);
     const t = res.data?.data?.ticket || res.data?.data;
     dispatchMode.value = isBorrowingService(t) ? 'borrowing' : 'job';
   } catch {
     try {
-      const res = await api.get('tickets/dispatch/FGMU');
+      const res = await fetchDispatchQueue('FGMU');
       const raw = res.data?.data?.tickets || res.data?.data || [];
       const target = String(ticketId).toLowerCase().trim().replace(/^#/, '');
       const found = Array.isArray(raw)

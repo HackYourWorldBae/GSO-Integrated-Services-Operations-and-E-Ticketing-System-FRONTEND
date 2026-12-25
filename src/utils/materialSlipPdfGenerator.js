@@ -421,7 +421,10 @@ export const downloadMaterialSlipPdf = async (ticket) => {
 export const openMaterialSlipPdfInNewTab = async (ticket) => {
   const blob = await generateMaterialSlipPdfBlob(ticket);
   const blobUrl = URL.createObjectURL(blob);
-  const win = window.open(blobUrl, '_blank');
+  const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  if (win) {
+    win.opener = null;
+  }
   if (!win) {
     const link = document.createElement('a');
     link.href = blobUrl;
@@ -430,4 +433,5 @@ export const openMaterialSlipPdfInNewTab = async (ticket) => {
     link.click();
     link.remove();
   }
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 };

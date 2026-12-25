@@ -32,6 +32,7 @@ const Director_FGMU = () => import('../views/dashboards/director/Director_FGMU.v
 const Director_LEAU = () => import('../views/dashboards/director/Director_LEAU.vue');
 const Director_SSU = () => import('../views/dashboards/director/Director_SSU.vue');
 const FormsView = () => import('../views/FormsView.vue');
+const Main_Dashboard_Layout = () => import('../layouts/Main_Dashboard_Layout.vue');
 
 const FGMU_DispatchedTickets = () => import('../views/dashboards/admin/fgmu/FGMU_DispatchedTickets.vue');
 const LEAU_DispatchedTickets = () => import('../views/dashboards/admin/leau/LEAU_DispatchedTickets.vue');
@@ -112,6 +113,12 @@ const router = createRouter({
       component: ServicesListView,
       meta: { requiresAuth: true, permission: 'tickets.create', roles: ['student', 'employee', 'admin', 'director'] }
     },
+    // Persistent Authenticated Dashboard Shell (F1: prevents remounting sidebar/header/modals on navigation)
+    {
+      path: '/_portal',
+      component: Main_Dashboard_Layout,
+      meta: { requiresAuth: true },
+      children: [
     {
       path: '/user/dashboard',
       name: 'user-dashboard',
@@ -419,7 +426,7 @@ const router = createRouter({
     },
     {
       path: '/admin/ssu/queues/incidents',
-      alias: ['/admin/ssu/incident-queues', '/director/ssu/queues', '/director/queues/ssu'],
+      alias: ['/admin/ssu/incident-queues'],
       name: 'ssu-incident-queues',
       component: SSU_IncidentTicketQueues,
       meta: { requiresAuth: true, roles: ['admin', 'director', 'superadmin'], unit: 'SSU', permission: 'tickets.view_all' }
@@ -467,7 +474,7 @@ const router = createRouter({
     },
     {
       path: '/admin/settings',
-      redirect: to => {
+      redirect: _to => {
         let unit = 'fgmu';
         try {
           const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem('auth') : null) ||
@@ -480,7 +487,7 @@ const router = createRouter({
             else if (uId === 3) unit = 'ssu';
             else if (user.unit_code) unit = String(user.unit_code).toLowerCase();
           }
-        } catch {}
+        } catch { /* storage unavailable or malformed */ }
         return `/admin/${unit}/settings`;
       }
     },
@@ -683,6 +690,8 @@ const router = createRouter({
       path: '/dispatcher/leau/project-archives',
       redirect: '/admin/leau/archives'
     },
+      ]
+    },
 
     // Service Intake Forms
     {
@@ -730,35 +739,35 @@ export const checkRouteAccess = (to, from, next) => {
     }
   }
 
+  const authStore = useAuthStore();
   let user = null;
   let role = null;
   let unit = '';
+  const unitMap = { 1: 'FGMU', 2: 'LEAU', 3: 'SSU' };
 
-  try {
-    const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem('auth') : null) ||
-                (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('auth') : null);
-    if (raw) {
-      const stored = JSON.parse(raw);
-      user  = stored?.user  || stored?.state?.user  || null;
-      role  = stored?.role  || stored?.state?.role  || user?.role || null;
-      const unitMap = { 1: 'FGMU', 2: 'LEAU', 3: 'SSU' };
-      unit  = String(user?.unit_code || user?.unit || unitMap[user?.unit_id] || '').toUpperCase();
-    }
-  } catch {
-    if (typeof localStorage !== 'undefined') localStorage.removeItem('auth');
-    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('auth');
-  }
-
-  // Fallback to Pinia auth store if user was not in sessionStorage directly
-  if (!user) {
+  if (authStore.sessionVerified) {
+    user = authStore.user || null;
+    role = authStore.role || user?.role || null;
+    unit = String(user?.unit_code || user?.unit || unitMap[user?.unit_id] || '').toUpperCase();
+  } else {
     try {
-      const authStore = useAuthStore();
+      const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem('auth') : null) ||
+                  (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('auth') : null);
+      if (raw) {
+        const stored = JSON.parse(raw);
+        user  = stored?.user  || stored?.state?.user  || null;
+        role  = stored?.role  || stored?.state?.role  || user?.role || null;
+        unit  = String(user?.unit_code || user?.unit || unitMap[user?.unit_id] || '').toUpperCase();
+      }
+    } catch {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('auth');
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('auth');
+    }
+
+    if (!user) {
       user = authStore.user || null;
       role = authStore.role || user?.role || null;
-      const unitMap = { 1: 'FGMU', 2: 'LEAU', 3: 'SSU' };
       unit = String(user?.unit_code || user?.unit || unitMap[user?.unit_id] || '').toUpperCase();
-    } catch {
-      // Pinia might not be initialized yet
     }
   }
 
@@ -933,7 +942,39 @@ export const checkRouteAccess = (to, from, next) => {
   next();
 };
 
-router.beforeEach(checkRouteAccess);
+router.beforeEach(async (to, from, next) => {
+  // M3: Verify persisted auth state with backend ONCE on boot before trusting localStorage
+  if (typeof window !== 'undefined' && !window.__gso_session_superseded) {
+    const authStore = useAuthStore();
+    if (!authStore.sessionVerified) {
+      let hasPersistedSession = Boolean(authStore.user && authStore.role);
+      if (!hasPersistedSession) {
+        try {
+          const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem('auth') : null) ||
+                      (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('auth') : null);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            hasPersistedSession = Boolean(parsed?.user || parsed?.state?.user);
+          }
+        } catch {
+          hasPersistedSession = false;
+        }
+      }
+
+      const isProtectedAttempt =
+        Boolean(to.meta?.requiresAuth) ||
+        ['admin', 'director', 'superadmin', 'user', 'services', 'dispatcher', 'personnel', 'worker'].some((seg) =>
+          to.path.toLowerCase().startsWith(`/${seg}`)
+        );
+
+      if (hasPersistedSession || isProtectedAttempt) {
+        await authStore.checkAuth();
+      }
+    }
+  }
+
+  return checkRouteAccess(to, from, next);
+});
 
 // Listen for Session Superseded (Single Session Per User Enforcement)
 if (typeof window !== 'undefined') {
@@ -1041,7 +1082,7 @@ if (typeof window !== 'undefined') {
       if (typeof authStore.stopSessionHeartbeat === 'function') {
         authStore.stopSessionHeartbeat();
       }
-    } catch {}
+    } catch { /* Pinia store may not be ready during early logout */ }
 
     if (router.currentRoute.value && router.currentRoute.value.name !== 'login') {
       router.push({ name: 'login' });

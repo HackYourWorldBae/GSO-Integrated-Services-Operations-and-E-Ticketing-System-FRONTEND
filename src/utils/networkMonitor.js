@@ -169,10 +169,16 @@ if (typeof window !== 'undefined') {
     handleConnectionLost();
   });
 
-  // 2. Instant suspected drop reported by API client (timeouts, network errors)
-  window.addEventListener('network:suspected-drop', () => {
-    console.warn('[NetworkMonitor] API client reported network error or timeout. Entering offline mode.');
-    handleConnectionLost();
+  // 2. Suspected drop reported by API client (respects FAILURE_THRESHOLD before entering offline mode)
+  window.addEventListener('network:suspected-drop', async () => {
+    consecutiveFailures++;
+    if (!navigator.onLine || consecutiveFailures >= FAILURE_THRESHOLD) {
+      console.warn(`[NetworkMonitor] Network error threshold reached (${consecutiveFailures}/${FAILURE_THRESHOLD}). Entering offline mode.`);
+      handleConnectionLost();
+    } else {
+      console.warn(`[NetworkMonitor] Suspected network drop (${consecutiveFailures}/${FAILURE_THRESHOLD}). Probing server health...`);
+      await checkServerHealth();
+    }
   });
 
   // 3. Browser online event

@@ -16,6 +16,6 @@
 </template>
 
 <script setup>
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ActiveTicketsWorkspace from '@/components/dispatch/ActiveTicketsWorkspace.vue';
 </script>

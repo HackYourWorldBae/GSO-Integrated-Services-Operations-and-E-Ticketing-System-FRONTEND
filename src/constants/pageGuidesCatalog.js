@@ -144,13 +144,6 @@ export const createUnitAdminDashboardGuide = (unitCode = 'fgmu') => {
 export const createUnitAdminMyRequestsGuide = (unitCode = 'fgmu') => {
   const u = unitCode.toLowerCase();
   const U = unitCode.toUpperCase();
-  const isSsu = u === 'ssu';
-  const isLeau = u === 'leau';
-  const unitName = isSsu
-    ? 'Safety & Security Services Unit'
-    : isLeau
-    ? 'Landscaping & Environmental Aesthetics Unit'
-    : 'Facilities & Grounds Management Unit';
 
   return {
     id: `admin-${u}-my-requests`,
@@ -532,8 +525,6 @@ export const createUnitAdminQueuesGuide = (unitCode = 'fgmu') => {
 export const createUnitAdminApprovedGuide = (unitCode = 'fgmu') => {
   const u = unitCode.toLowerCase();
   const U = unitCode.toUpperCase();
-  const isLeau = u === 'leau';
-
   return {
     id: `admin-${u}-approved`,
     name: 'Approved Tickets Queue',
@@ -794,8 +785,6 @@ export const createUnitAdminDispatchGuide = (unitCode = 'fgmu') => {
 export const createUnitAdminDispatchedGuide = (unitCode = 'fgmu') => {
   const u = unitCode.toLowerCase();
   const U = unitCode.toUpperCase();
-  const isLeau = u === 'leau';
-
   return {
     id: `admin-${u}-dispatched`,
     name: 'Scheduled Work Orders Queue',
@@ -913,8 +902,6 @@ export const createUnitAdminActiveGuide = (unitCode = 'fgmu') => {
   const u = unitCode.toLowerCase();
   const U = unitCode.toUpperCase();
   const isSsu = u === 'ssu';
-  const isLeau = u === 'leau';
-
   if (isSsu) {
     return {
       id: `admin-${u}-active`,
@@ -2659,7 +2646,7 @@ export const pageGuidesCatalog = {
           {
             label: 'Upload Archive / Dump',
             type: 'secondary',
-            desc: 'Uploads a .sql or .zip backup file from your local computer to restore database and files directly.',
+            desc: 'Uploads a signed, encrypted .gsobak system backup archive from your local computer to restore database and files directly.',
             result: 'Applies uploaded archive to live database.'
           }
         ],

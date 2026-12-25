@@ -46,7 +46,7 @@ export function hasOcularInspectionCompleted(ticket) {
 export function isTicketUnderInspection(ticket) {
   if (!ticket) return false;
   if (hasOcularInspectionCompleted(ticket)) return false;
-  if (Boolean(Number(ticket.is_under_inspection) === 1 || ticket.is_under_inspection === true)) return true;
+  if (Number(ticket.is_under_inspection) === 1 || ticket.is_under_inspection === true) return true;
   const statusLabel = String(ticket.status_label || '').toLowerCase();
   if (statusLabel === 'under inspection') return true;
   const notation = String(ticket.staff_notation || ticket.notation || '').toLowerCase();

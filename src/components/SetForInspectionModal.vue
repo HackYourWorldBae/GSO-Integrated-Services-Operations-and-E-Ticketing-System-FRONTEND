@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="isOpen" class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 pointer-events-auto overflow-y-auto">
-        <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity" @click="$emit('close')"></div>
+        <div class="fixed inset-0 bg-slate-950/75 transition-opacity" @click="$emit('close')"></div>
 
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl p-5 sm:p-7 relative z-10 animate-modal-pop border border-slate-100 max-h-[calc(100dvh-2rem)] sm:max-h-[90vh] overflow-y-auto custom-scrollbar my-auto">
           <!-- Header -->
@@ -156,7 +156,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { toast } from 'vue3-toastify';
-import apiClient from '@/api/client';
+import { saveTicketNotation } from '@/api/tickets';
 import { setTicketForInspection } from '@/api/tickets';
 import { useAuthStore } from '@/stores/auth';
 
@@ -248,7 +248,7 @@ const handleSubmit = async () => {
     } catch (endpointErr) {
       console.warn('Dedicated set-inspection endpoint returned error, falling back to notation update:', endpointErr);
       // Fallback: update staff notation
-      await apiClient.patch(`/tickets/${ticketId}/notation`, {
+      await saveTicketNotation(ticketId, {
         notation,
         staff_notation: notation,
       });

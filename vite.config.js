@@ -42,14 +42,15 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('pdfmake')) return 'vendor-pdfmake';
-              if (id.includes('docx-preview') || id.includes('docxtemplater') || id.includes('pizzip')) return 'vendor-docx';
-              if (id.includes('html2pdf.js')) return 'vendor-html2pdf';
-              if (id.includes('chart.js')) return 'vendor-charts';
-              if (id.includes('sweetalert2')) return 'vendor-sweetalert2';
-              if (id.includes('flatpickr')) return 'vendor-flatpickr';
-              if (id.includes('vue') || id.includes('pinia') || id.includes('vue-router')) return 'vendor-core';
-              if (id.includes('axios') || id.includes('vuelidate') || id.includes('vue3-toastify')) return 'vendor-utils';
+              const normalized = id.replace(/\\/g, '/');
+              if (normalized.includes('/pdfmake/')) return 'vendor-pdfmake';
+              if (normalized.includes('/docx-preview/') || normalized.includes('/docxtemplater/') || normalized.includes('/pizzip/')) return 'vendor-docx';
+              if (normalized.includes('/chart.js/')) return 'vendor-charts';
+              if (normalized.includes('/sweetalert2/')) return 'vendor-sweetalert2';
+              if (normalized.includes('/flatpickr/')) return 'vendor-flatpickr';
+              if (normalized.includes('/v-onboarding/') || normalized.includes('/@popperjs/')) return 'vendor-tour';
+              if (normalized.includes('/axios/') || normalized.includes('/@vuelidate/') || normalized.includes('/vue3-toastify/') || normalized.includes('/dompurify/')) return 'vendor-utils';
+              if (/\/node_modules\/(vue|@vue|pinia|pinia-plugin-persistedstate|vue-router)\//.test(normalized)) return 'vendor-core';
               return 'vendor';
             }
           }

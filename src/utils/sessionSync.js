@@ -38,7 +38,7 @@ function getBroadcastChannel() {
 
 export function _resetChannelForTesting() {
   if (broadcastChannel && typeof broadcastChannel.close === 'function') {
-    try { broadcastChannel.close(); } catch {}
+    try { broadcastChannel.close(); } catch { /* channel already closed */ }
   }
   broadcastChannel = null;
   lastProcessedTimestamp = 0;

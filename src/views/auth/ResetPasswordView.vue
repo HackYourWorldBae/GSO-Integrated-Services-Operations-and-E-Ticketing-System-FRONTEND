@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
     <!-- Ambient Background Lighting -->
-    <div class="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-600/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-0 right-1/4 w-96 h-96 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(16,185,129,0.14) 0%, transparent 70%);"></div>
+    <div class="absolute bottom-0 left-1/4 w-96 h-96 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(5,150,105,0.10) 0%, transparent 70%);"></div>
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4">
       <!-- Header -->
@@ -20,7 +20,7 @@
       </div>
 
       <!-- Main Container -->
-      <div class="bg-white/95 backdrop-blur-md py-8 px-6 sm:px-10 shadow-2xl shadow-slate-950/50 rounded-2xl sm:rounded-3xl border border-slate-700/30">
+      <div class="bg-white/95 py-8 px-6 sm:px-10 shadow-2xl shadow-slate-950/50 rounded-2xl sm:rounded-3xl border border-slate-700/30">
         <!-- 1. Verifying Token State -->
         <div v-if="isVerifying" class="py-8 text-center space-y-4">
           <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
@@ -175,7 +175,7 @@ import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { verifyResetToken, resetPassword } from '@/api/auth';
 import { toast } from 'vue3-toastify';
-import Swal from 'sweetalert2';
+import { fireSwal } from '@/utils/swal';
 
 const route = useRoute();
 const router = useRouter();
@@ -243,7 +243,7 @@ const handleResetPassword = async () => {
       password_confirm: confirmPassword.value,
     });
 
-    await Swal.fire({
+    await fireSwal({
       icon: 'success',
       title: 'Password Updated!',
       text: 'Your account password has been successfully reset. You can now log in with your new credentials.',

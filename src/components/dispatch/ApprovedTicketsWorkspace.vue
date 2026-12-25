@@ -561,7 +561,7 @@
     <Teleport to="body">
       <div
         v-if="selectedTicketForModal"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="selectedTicketForModal = null"
       >
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 animate-scale-up flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-hidden my-auto">
@@ -767,7 +767,8 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import api from '@/api/client';
+import { fetchDispatchQueue, fetchTicket } from '@/api/tickets';
+import { fetchAttachmentBlob } from '@/api/attachments';
 import { isBorrowingService, borrowingDispatchLink } from '@/utils/borrowing';
 import { fetchCollabTickets } from '@/api/collaborations';
 import CollabTicketsWorkspace from '@/components/dispatch/CollabTicketsWorkspace.vue';
@@ -1006,7 +1007,7 @@ const formatDate = (val) => {
 const fetchApprovedTickets = async () => {
   loading.value = true;
   try {
-    const res = await api.get(`tickets/dispatch/${props.unitCode}`);
+    const res = await fetchDispatchQueue(props.unitCode);
     const rawData = res.data?.data?.tickets || res.data?.data || [];
     if (Array.isArray(rawData)) {
       tickets.value = rawData.map(t => {
@@ -1056,7 +1057,7 @@ const openDetailsModal = async (ticket) => {
 
   if ((isBorrowingTicket(ticket) || isBorrowingService(ticket)) && (!ticket.borrowing || !ticket.borrowing.item_name_requested)) {
     try {
-      const res = await api.get(`tickets/${ticket.id}`);
+      const res = await fetchTicket(ticket.id);
       const freshTicket = res.data?.data?.ticket || res.data?.data;
       if (freshTicket && selectedTicketForModal.value && String(selectedTicketForModal.value.id) === String(ticket.id)) {
         selectedTicketForModal.value = {
@@ -1073,10 +1074,11 @@ const openDetailsModal = async (ticket) => {
 
 const downloadAttachment = async (att) => {
   try {
-    const response = await api.get(`attachments/${att.id}`, { responseType: 'blob' });
+    const response = await fetchAttachmentBlob(att.id);
     const url = window.URL.createObjectURL(new Blob([response.data], { type: att.file_type || 'application/octet-stream' }));
     if (att.file_type && att.file_type.startsWith('image/')) {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } else {
       const link = document.createElement('a');
       link.href = url;
@@ -1084,6 +1086,7 @@ const downloadAttachment = async (att) => {
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
   } catch (error) {
     console.error('Failed to download attachment', error);

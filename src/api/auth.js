@@ -144,9 +144,38 @@ export const verify2faSetupOtp = (payload) =>
 
 /**
  * Disable Two-Factor Authentication on the authenticated user's account.
+ * @param {string} currentPassword - Current account password for re-authentication.
  */
-export const disable2fa = () =>
-  apiClient.post('/auth/2fa/disable');
+export const disable2fa = (currentPassword = '') =>
+  apiClient.post('/auth/2fa/disable', { current_password: currentPassword });
+
+/**
+ * Upload an authenticated user's avatar image.
+ * @param {FormData} formData
+ */
+export const uploadAvatar = (formData) =>
+  apiClient.post('/auth/avatar', formData);
+
+/**
+ * Save or replace the current user's official digital signature.
+ * @param {FormData|Object} payload
+ */
+export const saveSignature = (payload) =>
+  apiClient.post('/auth/signature', payload);
+
+/**
+ * Delete the current user's official digital signature.
+ */
+export const deleteSignature = () =>
+  apiClient.delete('/auth/signature');
+
+/**
+ * Fetch official document signatures for a given unit (used in PDF/DOCX generators).
+ * @param {string} unit
+ */
+export const fetchDocumentSignatures = (unit) =>
+  apiClient.get('/auth/document-signatures', { params: { unit } });
+
 
 
 

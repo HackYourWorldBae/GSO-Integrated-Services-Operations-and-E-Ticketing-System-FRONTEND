@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveLocationForUser, getRoomsForBuilding, ADMIN_SUPPORT_BUILDINGS } from '@/constants/locations';
+import { resolveLocationForUser, getRoomsForBuilding } from '@/constants/locations';
 
 describe('Locations & Building Auto-fill Utility', () => {
   it('resolves exact match for Support / Administrative buildings', () => {

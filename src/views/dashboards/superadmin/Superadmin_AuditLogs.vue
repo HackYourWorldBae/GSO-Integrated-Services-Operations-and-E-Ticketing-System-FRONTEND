@@ -317,7 +317,7 @@
       <Teleport to="body">
         <div
           v-if="selectedLog"
-          class="fixed inset-0 z-[150] overflow-y-auto bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 pointer-events-auto"
+          class="fixed inset-0 z-[150] overflow-y-auto bg-slate-950/75 flex items-center justify-center p-3 sm:p-6 pointer-events-auto"
           @click.self="closeLogDetails"
         >
           <div class="my-auto bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 sm:p-6 animate-scale-up space-y-5 max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-y-auto custom-scrollbar pointer-events-auto">
@@ -398,13 +398,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import { ref, shallowRef, computed, onMounted, onUnmounted } from 'vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { fetchAuditLogs } from '@/api/superadmin';
 import { toast } from 'vue3-toastify';
 
 const loading = ref(false);
-const logs = ref([]);
+const logs = shallowRef([]);
 const selectedLog = ref(null);
 
 const openLogDetails = (log) => {

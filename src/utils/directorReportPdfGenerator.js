@@ -121,8 +121,6 @@ const buildDirectorReportDocDefinition = (data, logoDataUrl) => {
   const periodLabel = filter.label || 'Consolidated Operations';
   const reportType = filter.report_type || 'Operations';
   const generatedAt = data.generated_at || formatReportDate(new Date());
-  const directorName = data.director_name || 'Office of the University Director';
-
   // Institutional Header Setup
   const headerColumns = [];
   if (logoDataUrl) {

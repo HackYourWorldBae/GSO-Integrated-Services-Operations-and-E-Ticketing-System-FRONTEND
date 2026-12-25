@@ -1,37 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <router-link to="/user/dashboard" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <span class="text">Dashboard</span>
-      </router-link>
-      <router-link to="/user/tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-        </svg>
-        <span class="text">My Tickets</span>
-      </router-link>
-      <div class="mt-8 mb-4 px-4">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">Archived Tickets</p>
-      </div>
-      <router-link to="/user/completed-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-        </svg>
-        <span class="text">Completed Tickets</span>
-      </router-link>
-      
-      <div class="my-4 border-t border-white/5 mx-2"></div>
-      
-      <router-link to="/user/edit-profile" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span class="text">Account Settings</span>
-      </router-link>
-    </template>
 
     <template #header-title>
       <h2 class="text-xl font-bold text-slate-900 tracking-tight truncate">
@@ -406,296 +374,70 @@
       <ConfirmModal
         :isOpen="isDisableMfaModalOpen"
         title="Disable Two-Factor Authentication"
-        message="Are you sure you want to turn off Two-Factor Authentication? Your account will only be protected by your password when logging in."
+        message="Enter your current password to turn off Two-Factor Authentication. Your account will only be protected by your password when logging in."
         confirmText="Disable 2FA"
         cancelText="Keep Enabled"
         type="warning"
         :isLoading="isDisablingMfa"
         @confirm="handleConfirmDisableMfa"
-        @cancel="isDisableMfaModalOpen = false"
-      />
+        @cancel="isDisableMfaModalOpen = false; disableMfaPassword = ''"
+      >
+        <div class="mt-3 text-left">
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Current Password</label>
+          <input
+            v-model="disableMfaPassword"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your current password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white"
+          />
+        </div>
+      </ConfirmModal>
     </template>
   </MainLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import api from '@/api/client';
-import { toast } from 'vue3-toastify';
-import { STANDARD_NAME_EXTENSIONS } from '@/constants/nameExtensions';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import MfaSetupModal from '@/components/common/MfaSetupModal.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
-import { send2faSetupOtp, disable2fa } from '@/api/auth';
+import { STANDARD_NAME_EXTENSIONS } from '@/constants/nameExtensions';
+import { useAccountSettings } from '@/composables/useAccountSettings';
 
 const authStore = useAuthStore();
-const avatarInputRef = ref(null);
-const avatarPreviewUrl = ref(null);
 
 const isPersonnel = computed(() => {
   const r = (authStore.user?.role || authStore.role || '').toLowerCase();
   return r === 'worker' || r === 'personnel';
 });
 
-const form = ref({
-  firstName: '',
-  lastName: '',
-  nameExtensionSelection: '',
-  customExtension: '',
-  email: '',
-  emailNotificationsEnabled: false,
-  isMfaEnabled: false,
-  oldPassword: '',
-  password: '',
-  confirmPassword: '',
+const {
+  form,
+  isSaving,
+  showOldPassword,
+  showNewPassword,
+  showConfirmPassword,
+  avatarInputRef,
+  avatarPreviewUrl,
+  triggerAvatarUpload,
+  handleAvatarFileChange,
+  isMfaModalOpen,
+  isDisableMfaModalOpen,
+  disableMfaPassword,
+  mfaSetupToken,
+  mfaMaskedEmail,
+  mfaExpiresIn,
+  isInitiatingMfa,
+  isDisablingMfa,
+  handleToggleMfa,
+  handleMfaVerified,
+  handleConfirmDisableMfa,
+  handleSave,
+} = useAccountSettings(authStore, {
+  getSuccessMessage: () => (isPersonnel.value ? 'Worker account updated successfully!' : 'Profile updated successfully!'),
 });
-
-const showOldPassword = ref(false);
-const showNewPassword = ref(false);
-const showConfirmPassword = ref(false);
-const isSaving = ref(false);
-
-// 2FA Setup & Security Controls
-const isMfaModalOpen        = ref(false);
-const mfaSetupToken         = ref('');
-const mfaMaskedEmail        = ref('');
-const mfaExpiresIn          = ref(600);
-const isInitiatingMfa       = ref(false);
-const isDisableMfaModalOpen = ref(false);
-const isDisablingMfa        = ref(false);
-
-const handleToggleMfa = async () => {
-  if (isInitiatingMfa.value || isDisablingMfa.value) return;
-
-  if (form.value.isMfaEnabled) {
-    isDisableMfaModalOpen.value = true;
-  } else {
-    const emailToVerify = form.value.email?.trim() || authStore.user?.email;
-    if (!emailToVerify || !emailToVerify.includes('@')) {
-      toast.error('A valid email address is required to enable Two-Factor Authentication.');
-      return;
-    }
-
-    isInitiatingMfa.value = true;
-    try {
-      const res = await send2faSetupOtp();
-      const data = res.data?.data || {};
-      mfaSetupToken.value  = data.temp_token || '';
-      mfaMaskedEmail.value = data.masked_email || emailToVerify;
-      mfaExpiresIn.value   = data.expires_in || 600;
-      isMfaModalOpen.value = true;
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to dispatch 2FA setup verification code.';
-      toast.error(msg);
-    } finally {
-      isInitiatingMfa.value = false;
-    }
-  }
-};
-
-const handleMfaVerified = (data) => {
-  form.value.isMfaEnabled = true;
-  if (data?.user) {
-    if (typeof authStore.setUser === 'function') {
-      authStore.setUser({ ...(authStore.user || {}), ...data.user, is_mfa_enabled: 1 });
-    } else {
-      authStore.user = { ...authStore.user, ...data.user, is_mfa_enabled: 1 };
-    }
-  } else if (authStore.user) {
-    authStore.user.is_mfa_enabled = 1;
-  }
-  isMfaModalOpen.value = false;
-  toast.success('Two-Factor Authentication has been successfully enabled on your account!');
-};
-
-const handleConfirmDisableMfa = async () => {
-  isDisablingMfa.value = true;
-  try {
-    const res = await disable2fa();
-    form.value.isMfaEnabled = false;
-    const updatedUser = res.data?.data?.user;
-    if (updatedUser) {
-      if (typeof authStore.setUser === 'function') {
-        authStore.setUser({ ...(authStore.user || {}), ...updatedUser, is_mfa_enabled: 0 });
-      } else {
-        authStore.user = { ...authStore.user, ...updatedUser, is_mfa_enabled: 0 };
-      }
-    } else if (authStore.user) {
-      authStore.user.is_mfa_enabled = 0;
-    }
-    isDisableMfaModalOpen.value = false;
-    toast.success('Two-Factor Authentication has been disabled.');
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to disable Two-Factor Authentication.';
-    toast.error(msg);
-  } finally {
-    isDisablingMfa.value = false;
-  }
-};
-
-const populateFormData = (user) => {
-  if (!user) return;
-  form.value.firstName = user.first_name || '';
-  form.value.lastName  = user.last_name  || '';
-  const ext = (user.name_extension || '').trim();
-  if (STANDARD_NAME_EXTENSIONS.includes(ext) || ext === '') {
-    form.value.nameExtensionSelection = ext;
-    form.value.customExtension = '';
-  } else {
-    form.value.nameExtensionSelection = 'OTHER';
-    form.value.customExtension = ext;
-  }
-  form.value.email = (isPersonnel.value ? (user.username || user.email) : user.email) || '';
-  form.value.emailNotificationsEnabled = Boolean(user.email_notifications_enabled === 1 || user.email_notifications_enabled === '1' || user.email_notifications_enabled === true);
-  form.value.isMfaEnabled = Boolean(user.is_mfa_enabled === 1 || user.is_mfa_enabled === '1' || user.is_mfa_enabled === true);
-  if (user.avatar_path) {
-    const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
-    avatarPreviewUrl.value = `${apiBase}/auth/avatar/${user.id}?t=${Date.now()}`;
-  }
-};
-
-onMounted(() => {
-  populateFormData(authStore.user);
-});
-
-watch(() => authStore.user, (user) => {
-  if (user && !form.value.firstName && !form.value.email) {
-    populateFormData(user);
-  }
-});
-
-const triggerAvatarUpload = () => {
-  avatarInputRef.value?.click();
-};
-
-const handleAvatarFileChange = async (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    toast.error('Only JPG, PNG, and WebP images are allowed.');
-    return;
-  }
-  if (file.size > 3 * 1024 * 1024) {
-    toast.error('Image size must be less than 3MB.');
-    return;
-  }
-
-  const blobUrl = URL.createObjectURL(file);
-  avatarPreviewUrl.value = blobUrl;
-  authStore.setAvatarBlobPreview(blobUrl);
-
-  try {
-    const formData = new FormData();
-    formData.append('avatar', file);
-    const res = await api.post('/auth/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    if (res.data?.data?.user) {
-      authStore.updateAvatar(res.data.data.user);
-      toast.success('Profile avatar updated successfully!');
-    }
-  } catch (err) {
-    authStore.setAvatarBlobPreview(null);
-    console.error('Failed to upload avatar:', err);
-    toast.error(err.response?.data?.message || 'Failed to upload avatar image.');
-  }
-};
-
-const handleSave = async () => {
-  if (form.value.password || form.value.confirmPassword || form.value.oldPassword) {
-    if (!form.value.oldPassword) {
-      toast.error('Please enter your current password to set a new password.');
-      return;
-    }
-    if (!form.value.password) {
-      toast.error('Please enter your new password.');
-      return;
-    }
-    if (form.value.password.length < 8) {
-      toast.error('New password must be at least 8 characters long.');
-      return;
-    }
-    if (form.value.password !== form.value.confirmPassword) {
-      toast.error('New password and confirm password do not match.');
-      return;
-    }
-    if (form.value.password === form.value.oldPassword) {
-      toast.error('New password must be different from your current password.');
-      return;
-    }
-  }
-
-  const currentIdentifier = (isPersonnel.value
-    ? (authStore.user?.username || authStore.user?.email || '')
-    : (authStore.user?.email || '')).trim().toLowerCase();
-  const enteredIdentifier = (form.value.email || '').trim();
-  const identifierChanged = enteredIdentifier.toLowerCase() !== currentIdentifier;
-
-  if (isPersonnel.value) {
-    if (!enteredIdentifier) {
-      toast.error('Please enter a username.');
-      return;
-    }
-    if (enteredIdentifier.length < 3 || enteredIdentifier.length > 50 || !/^[a-zA-Z0-9._-]+$/.test(enteredIdentifier)) {
-      toast.error('Username must be 3-50 characters long and contain only letters, numbers, dots, hyphens, or underscores.');
-      return;
-    }
-  } else {
-    if (identifierChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredIdentifier)) {
-      toast.error('Please enter a valid email address.');
-      return;
-    }
-  }
-
-  isSaving.value = true;
-  try {
-    const finalExtension = form.value.nameExtensionSelection === 'OTHER'
-      ? form.value.customExtension.trim()
-      : form.value.nameExtensionSelection.trim();
-
-    const payload = {
-      first_name: form.value.firstName,
-      last_name:  form.value.lastName,
-      name_extension: finalExtension || null,
-      email_notifications_enabled: form.value.emailNotificationsEnabled ? 1 : 0,
-      is_mfa_enabled: form.value.isMfaEnabled ? 1 : 0,
-    };
-    if (identifierChanged) {
-      if (isPersonnel.value) {
-        payload.username = enteredIdentifier;
-        payload.email    = enteredIdentifier;
-      } else {
-        payload.email    = enteredIdentifier.toLowerCase();
-      }
-    }
-    const result = await authStore.updateProfile(payload);
-    
-    if (form.value.password) {
-      await api.post('/auth/change-password', {
-        current_password: form.value.oldPassword,
-        old_password: form.value.oldPassword,
-        new_password: form.value.password,
-        confirm_password: form.value.confirmPassword,
-        new_password_confirm: form.value.confirmPassword,
-      });
-      form.value.oldPassword = '';
-      form.value.password = '';
-      form.value.confirmPassword = '';
-    }
-
-    if (result.success) {
-      toast.success(isPersonnel.value ? 'Worker account updated successfully!' : 'Profile updated successfully!');
-    } else {
-      toast.error(result.message || 'Failed to update profile.');
-    }
-  } catch (err) {
-    toast.error(err.response?.data?.message || 'Failed to update profile.');
-  } finally {
-    isSaving.value = false;
-  }
-};
 </script>
 
 <style scoped>

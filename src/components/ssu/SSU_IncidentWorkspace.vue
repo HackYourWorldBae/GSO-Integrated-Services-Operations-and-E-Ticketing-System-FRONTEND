@@ -13,7 +13,7 @@
               activeQueue === 'submitted' ? 'bg-gradient-to-r from-amber-600 to-amber-500' : 'bg-gradient-to-r from-violet-700 to-indigo-600'
             ]"
           >
-            <span class="w-2 h-2 rounded-full bg-white" :class="{ 'animate-ping': activeQueue === 'investigating' }"></span>
+            <span class="w-2 h-2 rounded-full bg-white" :class="{ '': activeQueue === 'investigating' }"></span>
             <span>{{ activeQueue === 'submitted' ? 'Submitted Incident Reports' : 'Under Investigation Cases' }}</span>
             <span class="ml-1.5 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-black leading-none min-w-[24px] text-center shadow-xs bg-white text-slate-950">
               {{ currentQueueTickets.length }}
@@ -485,7 +485,7 @@
     <Teleport to="body">
       <div
         v-if="notationModal.isOpen"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="closeNotationModal"
       >
         <div class="pointer-events-auto bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 my-auto animate-scale-up">
@@ -544,7 +544,7 @@
     <Teleport to="body">
       <div
         v-if="resolveModal.isOpen"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="closeResolveModal"
       >
         <div class="pointer-events-auto bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 my-auto animate-scale-up text-center">
@@ -589,7 +589,7 @@
     <Teleport to="body">
       <div
         v-if="dismissModal.isOpen"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="closeDismissModal"
       >
         <div class="pointer-events-auto bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 my-auto animate-scale-up">
@@ -646,7 +646,7 @@
     <Teleport to="body">
       <div
         v-if="detailsModal.isOpen"
-        class="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="closeDetailsModal"
       >
         <div class="pointer-events-auto bg-white w-full sm:rounded-3xl sm:max-w-2xl shadow-2xl border border-slate-100 animate-scale-up max-h-screen sm:max-h-[88vh] flex flex-col my-auto">
@@ -892,7 +892,7 @@
     <Teleport to="body">
       <div
         v-if="confirmInvestigateModal.isOpen"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
         @click.self="closeInvestigateModal"
       >
         <div class="pointer-events-auto bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 animate-scale-up text-center my-auto">
@@ -941,9 +941,17 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { toast } from 'vue3-toastify';
-import api from '@/api/client';
+import {
+  fetchPendingQueue,
+  fetchInvestigatingQueue,
+  investigateTicket,
+  saveTicketNotation,
+  resolveTicket,
+  declineTicket,
+} from '@/api/tickets';
+import { fetchAttachmentBlob } from '@/api/attachments';
 import { debounce } from '@/utils/debounce';
 import { useAuthStore } from '@/stores/auth';
 
@@ -960,7 +968,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:activeQueue']);
 
-const router = useRouter();
 const route  = useRoute();
 const authStore = useAuthStore();
 
@@ -1137,7 +1144,7 @@ const confirmInvestigate = async () => {
   if (!confirmInvestigateModal.ticket) return;
   confirmInvestigateModal.isLoading = true;
   try {
-    await api.patch(`tickets/${confirmInvestigateModal.ticket.id}/investigate`);
+    await investigateTicket(confirmInvestigateModal.ticket.id);
     toast.success(`Incident ${confirmInvestigateModal.ticket.ticketId} is now Under Investigation.`);
     closeInvestigateModal();
     await fetchQueues();
@@ -1164,7 +1171,7 @@ const submitNotation = async () => {
   if (!notationModal.text.trim() || !notationModal.ticket) return;
   isSubmitting.value = true;
   try {
-    await api.patch(`tickets/${notationModal.ticket.id}/notation`, { notation: notationModal.text.trim() });
+    await saveTicketNotation(notationModal.ticket.id, { notation: notationModal.text.trim() });
     toast.success(`Recommendation recorded for ${notationModal.ticket.ticketId}.`);
     closeNotationModal();
     await fetchQueues();
@@ -1194,7 +1201,7 @@ const confirmResolve = async () => {
   if (!resolveModal.ticket) return;
   isSubmitting.value = true;
   try {
-    await api.patch(`tickets/${resolveModal.ticket.id}/resolve`);
+    await resolveTicket(resolveModal.ticket.id);
     toast.success(`Incident ${resolveModal.ticket.ticketId} resolved and archived.`);
     closeResolveModal();
     await fetchQueues();
@@ -1221,7 +1228,7 @@ const submitDismiss = async () => {
   if (!dismissModal.reason.trim() || !dismissModal.ticket) return;
   isSubmitting.value = true;
   try {
-    await api.patch(`tickets/${dismissModal.ticket.id}/decline`, { decline_reason: dismissModal.reason.trim() });
+    await declineTicket(dismissModal.ticket.id, dismissModal.reason.trim());
     toast.info(`Incident report ${dismissModal.ticket.ticketId} dismissed.`);
     closeDismissModal();
     await fetchQueues();
@@ -1244,10 +1251,11 @@ const closeDetailsModal = () => {
 
 const openAttachment = async (att) => {
   try {
-    const response = await api.get(`attachments/${att.id}`, { responseType: 'blob' });
+    const response = await fetchAttachmentBlob(att.id);
     const url = window.URL.createObjectURL(new Blob([response.data], { type: att.file_type || 'application/octet-stream' }));
     if (att.file_type && att.file_type.startsWith('image/')) {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } else {
       const link = document.createElement('a');
       link.href = url;
@@ -1255,6 +1263,7 @@ const openAttachment = async (att) => {
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
   } catch (error) {
     console.error('Failed to download attachment', error);
@@ -1268,8 +1277,8 @@ const fetchQueues = async () => {
   loading.value = true;
   try {
     const [pendingRes, investigatingRes] = await Promise.all([
-      api.get('tickets/queue/SSU'),
-      api.get('tickets/investigating/SSU'),
+      fetchPendingQueue('SSU'),
+      fetchInvestigatingQueue('SSU'),
     ]);
 
     const pendingRaw       = (pendingRes.data?.data?.tickets || []).filter(t => t.service_type === 'Incident Report');
@@ -1341,10 +1350,14 @@ watch(
 // ── Polling & Lifecycle ────────────────────────────────────────────────────
 let pollingTimer = null;
 
+let lastFocusRefreshAt = 0;
 const handleFocus = () => {
   if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+    const now = Date.now();
+    if (now - lastFocusRefreshAt < 3000) return;
     const isInteracting = notationModal.isOpen || resolveModal.isOpen || dismissModal.isOpen || detailsModal.isOpen || confirmInvestigateModal.isOpen;
     if (!isInteracting) {
+      lastFocusRefreshAt = now;
       fetchQueues();
     }
   }
@@ -1359,7 +1372,7 @@ onMounted(() => {
     if (!isInteracting) {
       fetchQueues();
     }
-  }, 35000);
+  }, 45000);
 
   window.addEventListener('focus', handleFocus);
   document.addEventListener('visibilitychange', handleFocus);

@@ -5,7 +5,7 @@
       <div 
         v-if="isMobileSidebarOpen" 
         @click="isMobileSidebarOpen = false" 
-        class="fixed inset-0 bg-slate-900/40 z-40 md:hidden backdrop-blur-sm"
+        class="fixed inset-0 bg-slate-900/50 z-40 md:hidden"
       ></div>
     </Transition>
 
@@ -42,8 +42,6 @@
       
       <!-- Navigation Sections -->
       <div 
-        ref="sidebarNavContainer"
-        @scroll.passive="handleSidebarScroll"
         class="flex-1 overflow-y-auto custom-scrollbar pt-6 pb-20 min-w-[288px]"
       >
         <div class="sidebar-nav px-3" id="tour-sidebar-nav" @click="handleNavClick">
@@ -54,7 +52,7 @@
     </aside>
 
     <!-- Main Content wrapper -->
-    <div class="flex-1 flex flex-col w-full h-[100dvh] overflow-hidden relative" style="transform: translateZ(0);">
+    <div class="flex-1 flex flex-col w-full h-[100dvh] overflow-hidden relative">
 
       <!-- Superadmin Emergency Maintenance Active Global Banner -->
       <Transition name="slide-down">
@@ -63,8 +61,8 @@
           class="bg-gradient-to-r from-rose-700 via-rose-800 to-rose-900 text-white px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg z-50 shrink-0 border-b border-rose-500/40"
         >
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase bg-rose-500 text-white shadow-xs shrink-0 animate-pulse">
-              <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase bg-rose-500 text-white shadow-xs shrink-0">
+              <span class="w-2 h-2 rounded-full bg-white"></span>
               Maintenance Mode Active
             </span>
             <div class="truncate text-xs sm:text-sm font-bold text-rose-50">
@@ -80,7 +78,7 @@
               type="button"
               @click="handleGlobalDeactivateMaintenance"
               :disabled="isDeactivatingGlobalMaintenance"
-              class="px-3.5 py-1.5 min-h-[32px] sm:min-h-[36px] bg-white hover:bg-rose-50 text-rose-900 active:scale-95 rounded-xl font-black text-xs shadow-xs hover:shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3.5 py-1.5 min-h-[32px] sm:min-h-[36px] bg-white hover:bg-rose-50 text-rose-900 active:scale-95 rounded-xl font-black text-xs shadow-xs hover:shadow transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg v-if="!isDeactivatingGlobalMaintenance" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -103,7 +101,7 @@
         >
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase bg-amber-400 text-amber-950 shadow-xs shrink-0">
-              <span class="w-2 h-2 rounded-full bg-amber-950 animate-pulse"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-950"></span>
               Acting Unit Head
             </span>
             <div class="truncate text-xs sm:text-sm font-bold text-amber-50">
@@ -119,7 +117,7 @@
               type="button"
               @click="handleRevertToDirector"
               :disabled="isRevertingRole"
-              class="px-3.5 py-1.5 min-h-[32px] sm:min-h-[36px] bg-white hover:bg-amber-50 text-amber-950 active:scale-95 rounded-xl font-black text-xs shadow-xs hover:shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3.5 py-1.5 min-h-[32px] sm:min-h-[36px] bg-white hover:bg-amber-50 text-amber-950 active:scale-95 rounded-xl font-black text-xs shadow-xs hover:shadow transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg v-if="!isRevertingRole" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -140,7 +138,7 @@
           <!-- Sidebar Toggle Button (Desktop & Mobile) -->
           <button 
             @click="handleToggle" 
-            class="p-2 sm:p-2.5 rounded-xl bg-slate-100/80 border border-slate-300 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all focus:outline-none shadow-xs active:scale-95 shrink-0 min-w-[38px] min-h-[38px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
+            class="p-2 sm:p-2.5 rounded-xl bg-slate-100/80 border border-slate-300 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors focus:outline-none shadow-xs active:scale-95 shrink-0 min-w-[38px] min-h-[38px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
             title="Toggle Sidebar"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-500" :class="{ 'rotate-180': !isSidebarOpen }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -148,11 +146,10 @@
             </svg>
           </button>
           
-          <!-- Page Title -->
+          <!-- Page Title (teleported by active child DashboardPageShell) -->
           <div id="tour-page-header" data-tour="admin-page-header" class="flex items-center min-w-0 flex-1 overflow-hidden">
-            <slot name="header-title">
-              <h2 class="text-base sm:text-2xl font-black text-slate-900 tracking-tight truncate">Dashboard Overview</h2>
-            </slot>
+            <div id="layout-header-title-slot" class="contents"></div>
+            <h2 v-if="headerTitleCount === 0" class="text-base sm:text-2xl font-black text-slate-900 tracking-tight truncate">Dashboard Overview</h2>
           </div>
         </div>
 
@@ -167,7 +164,7 @@
               aria-label="Comfort View"
               :aria-pressed="isComfortView"
               :class="[
-                'relative p-2 sm:px-3 sm:py-2 rounded-xl transition-all border min-w-[36px] min-h-[36px] sm:min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer font-bold text-xs sm:text-sm select-none',
+                'relative p-2 sm:px-3 sm:py-2 rounded-xl transition-colors border min-w-[36px] min-h-[36px] sm:min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer font-bold text-xs sm:text-sm select-none',
                 isComfortView
                   ? 'bg-emerald-700 text-white border-emerald-800 shadow-md ring-2 ring-emerald-500/50'
                   : 'bg-slate-100 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 border-slate-300'
@@ -180,7 +177,7 @@
               <span class="hidden sm:inline">{{ isComfortView ? 'Comfort View ON' : 'Comfort View' }}</span>
               <span v-if="isComfortView" class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse hidden sm:inline-block"></span>
               <span v-if="isComfortView" class="absolute -top-0.5 -right-0.5 sm:hidden flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
               </span>
             </button>
@@ -191,7 +188,7 @@
               id="tour-sound-btn"
               @click="toggleSound"
               :title="soundActive ? 'Notification sound enabled (Click to mute)' : 'Notification sound muted (Click to unmute)'"
-              class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-all focus:outline-none border border-slate-300 min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
+              class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors focus:outline-none border border-slate-300 min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
             >
               <!-- Sound On -->
               <svg v-if="soundActive" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 sm:h-5 sm:w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -210,7 +207,7 @@
               id="tour-guide-btn"
               @click="openTutorialModal()"
               title="System User Manual & Interactive Walkthrough"
-              class="relative p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-all focus:outline-none border border-slate-300 min-w-[36px] min-h-[36px] sm:min-h-[44px] flex items-center gap-1.5 cursor-pointer font-bold text-xs sm:text-sm select-none"
+              class="relative p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors focus:outline-none border border-slate-300 min-w-[36px] min-h-[36px] sm:min-h-[44px] flex items-center gap-1.5 cursor-pointer font-bold text-xs sm:text-sm select-none"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 sm:h-5 sm:w-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -223,7 +220,7 @@
               <button 
                 id="tour-notifications-btn"
                 @click="toggleNotification" 
-                class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-all focus:outline-none group border border-slate-300 min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
+                class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors focus:outline-none group border border-slate-300 min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
                 :title="unreadNotificationCount > 0 ? `${unreadNotificationCount} unread notification${unreadNotificationCount > 1 ? 's' : ''}` : 'Notifications'"
                 aria-label="Notifications"
               >
@@ -242,7 +239,7 @@
               <!-- Mobile Backdrop -->
               <div 
                 v-if="isNotificationOpen" 
-                class="fixed inset-0 bg-slate-900/30 backdrop-blur-2xs z-40 sm:hidden" 
+                class="fixed inset-0 bg-slate-900/40 z-40 sm:hidden" 
                 @click.stop="isNotificationOpen = false"
               ></div>
 
@@ -277,7 +274,7 @@
                     </div>
                     <div v-for="notif in notifications" :key="notif.id" 
                          @click="handleNotificationClick(notif)"
-                         :class="['p-4 sm:p-5 border-b border-slate-100 transition-all cursor-pointer group relative hover:bg-emerald-50/40', notif.is_read == 0 ? 'bg-blue-50/30' : 'bg-white opacity-70 hover:opacity-100']">
+                         :class="['p-4 sm:p-5 border-b border-slate-100 transition-colors cursor-pointer group relative hover:bg-emerald-50/40', notif.is_read == 0 ? 'bg-blue-50/30' : 'bg-white opacity-70 hover:opacity-100']">
                       
                       <!-- Unread Indicator Dot -->
                       <div v-if="notif.is_read == 0" class="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></div>
@@ -323,7 +320,7 @@
               <button 
                 id="tour-profile-menu"
                 @click="toggleDropdown" 
-                class="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 pr-1.5 sm:pr-3 rounded-xl bg-slate-100 border border-slate-300 hover:border-emerald-500/60 text-slate-900 transition-all select-none min-h-[36px] sm:min-h-[44px] cursor-pointer"
+                class="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 pr-1.5 sm:pr-3 rounded-xl bg-slate-100 border border-slate-300 hover:border-emerald-500/60 text-slate-900 transition-colors select-none min-h-[36px] sm:min-h-[44px] cursor-pointer"
               >
                 <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl overflow-hidden bg-emerald-500/10 text-emerald-700 flex items-center justify-center font-black text-xs sm:text-sm shrink-0 border border-emerald-500/20">
                   <img 
@@ -384,23 +381,19 @@
       </header>
 
       <!-- Main Scrollable Area -->
-      <main id="tour-main-workspace" class="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-6 md:p-10 pb-safe relative">
-        <!-- NOTE: large fixed blur orbs intentionally removed — full-viewport
-             backdrop blurs force expensive repaints on every tab switch/scroll
-             and were a major source of sidebar-switch jank. -->
-         
+      <main ref="mainScrollContainer" id="tour-main-workspace" class="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-6 md:p-10 pb-safe relative">
         <div class="relative z-10 w-full max-w-7xl mx-auto">
           <!-- Universal Breadcrumbs -->
           <AppBreadcrumbs />
 
           <slot name="main-content">
-            <slot />
+            <router-view />
           </slot>
         </div>
       </main>
 
-      <!-- Modal Overlay Slot -->
-      <div class="absolute inset-0 z-[60] pointer-events-none overflow-hidden">
+      <!-- Modal Overlay Slot (teleported by active child DashboardPageShell) -->
+      <div id="layout-modal-overlay-slot" class="absolute inset-0 z-[60] pointer-events-none overflow-hidden">
         <slot name="modal-overlay"></slot>
       </div>
 
@@ -415,37 +408,66 @@
         @cancel="closeConfirmModal"
       />
 
-      <!-- System In-Website Manual & Interactive Tutorial Modal -->
-      <SystemTutorialModal />
+      <!-- System In-Website Manual & Interactive Tutorial Modal (lazy-loaded on demand) -->
+      <SystemTutorialModal v-if="isTutorialModalOpen" />
 
-      <!-- Interactive Onboarding Spotlight Tour Overlay (v-onboarding) -->
-      <InteractiveTourOverlay />
+      <!-- Interactive Onboarding Spotlight Tour Overlay (v-onboarding, lazy-loaded on demand) -->
+      <InteractiveTourOverlay v-if="isTourActive" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick, provide, defineAsyncComponent } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useNotificationsStore } from '@/stores/notifications';
+import { fireSwal } from '@/utils/swal';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import AppSidebar from '@/components/navigation/AppSidebar.vue';
 import AppBreadcrumbs from '@/components/navigation/AppBreadcrumbs.vue';
-import api from '@/api/client';
 import { useNetworkStatus } from '@/utils/networkMonitor';
-import { playNotificationSound, isSoundEnabled, toggleSoundEnabled } from '@/utils/sound';
+import { isSoundEnabled, toggleSoundEnabled } from '@/utils/sound';
 import { useAccessibility } from '@/composables/useAccessibility';
-import SystemTutorialModal from '@/components/common/SystemTutorialModal.vue';
-import InteractiveTourOverlay from '@/components/common/InteractiveTourOverlay.vue';
 import { useTutorial } from '@/composables/useTutorial';
+
+const SystemTutorialModal = defineAsyncComponent(() => import('@/components/common/SystemTutorialModal.vue'));
+const InteractiveTourOverlay = defineAsyncComponent(() => import('@/components/common/InteractiveTourOverlay.vue'));
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const notificationsStore = useNotificationsStore();
 const userName = computed(() => authStore.fullName || 'User');
 const userRole = computed(() => authStore.capitalizedRole);
 const { isComfortView, toggleComfortView } = useAccessibility();
-const { openTutorialModal } = useTutorial();
+const { openTutorialModal, isTutorialModalOpen, isTourActive } = useTutorial();
+
+// Persistent Layout Context for child DashboardPageShell instances
+const persistentLayoutReady = ref(false);
+const headerTitleCount = ref(0);
+const mainScrollContainer = ref(null);
+
+provide('inPersistentLayout', true);
+provide('persistentLayoutReady', persistentLayoutReady);
+provide('registerHeaderTitle', () => {
+  headerTitleCount.value += 1;
+  return () => {
+    headerTitleCount.value = Math.max(0, headerTitleCount.value - 1);
+  };
+});
+
+// Reset workspace scroll & close open popovers on navigation (replaces full layout remount behavior)
+watch(() => route.path, () => {
+  isDropdownOpen.value = false;
+  isNotificationOpen.value = false;
+  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    isMobileSidebarOpen.value = false;
+  }
+  if (mainScrollContainer.value) {
+    mainScrollContainer.value.scrollTop = 0;
+  }
+});
 
 const accountSettingsRoute = computed(() => {
   const role = (authStore.role || userRole.value || '').toLowerCase();
@@ -483,25 +505,6 @@ watch(isSidebarOpen, (val) => {
 
 // Prevent CSS transform/width animation on initial route mount so sidebar stays stationary
 const isLayoutMounted = ref(false);
-const sidebarNavContainer = ref(null);
-const SIDEBAR_SCROLL_KEY = 'gso_portal_sidebar_scroll_top';
-
-const handleSidebarScroll = (e) => {
-  if (e?.target) {
-    sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(e.target.scrollTop));
-  }
-};
-
-const restoreSidebarScroll = () => {
-  if (!sidebarNavContainer.value) return;
-  const saved = sessionStorage.getItem(SIDEBAR_SCROLL_KEY);
-  if (saved !== null) {
-    const parsed = parseInt(saved, 10);
-    if (!isNaN(parsed) && parsed > 0) {
-      sidebarNavContainer.value.scrollTop = parsed;
-    }
-  }
-};
 
 // Acting Unit Head Mode Reversion
 const isRevertingRole = ref(false);
@@ -532,8 +535,7 @@ const isSuperAdmin = computed(() => {
 
 const isDeactivatingGlobalMaintenance = ref(false);
 const handleGlobalDeactivateMaintenance = async () => {
-  const { default: Swal } = await import('sweetalert2');
-  const result = await Swal.fire({
+  const result = await fireSwal({
     title: 'Deactivate Maintenance Mode?',
     text: 'Regular users across all roles will immediately be allowed to sign back in.',
     icon: 'question',
@@ -551,7 +553,7 @@ const handleGlobalDeactivateMaintenance = async () => {
       const res = await updateMaintenanceStatus({ active: false });
       if (res.data?.status) {
         authStore.setMaintenanceStatus(false);
-        await Swal.fire({
+        await fireSwal({
           icon: 'success',
           title: 'Maintenance Deactivated',
           text: 'Normal operations restored. Regular users can now sign in.',
@@ -560,7 +562,7 @@ const handleGlobalDeactivateMaintenance = async () => {
         });
       }
     } catch (err) {
-      await Swal.fire({
+      await fireSwal({
         icon: 'error',
         title: 'Action Failed',
         text: err.response?.data?.message || 'Failed to deactivate maintenance mode.',
@@ -617,42 +619,10 @@ const toggleSound = () => {
   soundActive.value = toggleSoundEnabled();
 };
 
-const notifications = ref([]);
-const unreadNotificationCount = ref(0);
-let isFetchingNotifications = false;
-let notificationsAbort = null;
-let hasInitialNotifsLoaded = false;
+const notifications = computed(() => notificationsStore.notifications);
+const unreadNotificationCount = computed(() => notificationsStore.unreadCount);
 
-const fetchNotifications = async () => {
-  // Guard: never stack overlapping notification polls during fast tab switches
-  if (isFetchingNotifications) return;
-  isFetchingNotifications = true;
-  try {
-    notificationsAbort?.abort('Superseded by newer notification fetch');
-  } catch { /* noop */ }
-  notificationsAbort = new AbortController();
-  try {
-    const prevCount = unreadNotificationCount.value;
-    const response = await api.get('notifications', { signal: notificationsAbort.signal });
-    if (response.data?.data) {
-      notifications.value = response.data.data.notifications || [];
-      const newCount = response.data.data.unread_count || 0;
-      unreadNotificationCount.value = newCount;
-
-      // Play chime when new unread notifications arrive after initial layout mount
-      if (hasInitialNotifsLoaded && newCount > prevCount) {
-        playNotificationSound();
-      }
-      hasInitialNotifsLoaded = true;
-    }
-  } catch (error) {
-    // Silently ignore cancellations from rapid navigation
-    if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError' || error?.name === 'AbortError') return;
-    console.error('Failed to fetch notifications:', error);
-  } finally {
-    isFetchingNotifications = false;
-  }
-};
+const fetchNotifications = () => notificationsStore.fetchNotifications();
 
 // Synchronize document tab title with unread notifications count
 watch(unreadNotificationCount, (count) => {
@@ -664,37 +634,8 @@ watch(unreadNotificationCount, (count) => {
   }
 }, { immediate: true });
 
-const markAsRead = async (id) => {
-  try {
-    await api.post(`notifications/read/${id}`);
-    fetchNotifications();
-  } catch (error) {
-    console.error('Failed to mark notification as read:', error);
-  }
-};
-
-const markAllAsRead = async () => {
-  try {
-    unreadNotificationCount.value = 0;
-    notifications.value.forEach((n) => { n.is_read = 1; });
-    await api.post('notifications/read-all');
-    fetchNotifications();
-  } catch (error) {
-    console.error('Failed to mark all as read:', error);
-    fetchNotifications();
-  }
-};
-
-const clearReadNotifications = async () => {
-  try {
-    notifications.value = notifications.value.filter((n) => n.is_read == 0);
-    await api.delete('notifications/clear');
-    fetchNotifications();
-  } catch (error) {
-    console.error('Failed to clear notifications:', error);
-    fetchNotifications();
-  }
-};
+const markAllAsRead = () => notificationsStore.markAllAsRead();
+const clearReadNotifications = () => notificationsStore.clearRead();
 
 const formatNotificationTitle = (title) => {
   if (!title) return '';
@@ -719,21 +660,13 @@ const isRegistrationNotification = (notif) => {
 };
 
 const handleNotificationClick = async (notif) => {
-  // 1. Optimistically mark as read
-  if (notif.is_read == 0) {
-    notif.is_read = 1;
-    unreadNotificationCount.value = Math.max(0, unreadNotificationCount.value - 1);
-    try {
-      await api.post(`notifications/read/${notif.id}`);
-    } catch (e) {
-      console.error('Failed to mark read:', e);
-    }
-  }
+  // 1. Optimistically mark as read via Pinia store
+  await notificationsStore.markRead(notif);
 
   // 2. Close notification dropdown
   isNotificationOpen.value = false;
 
-  const role = (authStore.user?.role || localStorage.getItem('user_role') || '').toLowerCase();
+  const role = (authStore.role || authStore.user?.role || '').toLowerCase();
   const rawTitle = notif.title || '';
   const rawMessage = notif.message || '';
   const fullText = `${rawTitle} ${rawMessage}`.toLowerCase();
@@ -870,7 +803,7 @@ const handleNotificationClick = async (notif) => {
   if (role === 'worker' || role === 'personnel') {
     targetPath = (isCancelled || isCompleted) ? '/personnel/history' : '/personnel/dashboard';
   } else if (role === 'admin' || role === 'staff') {
-    const adminUnit = (authStore.user?.unit_code || localStorage.getItem('user_unit') || unitCode || 'fgmu').toLowerCase();
+    const adminUnit = (authStore.user?.unit_code || unitCode || 'fgmu').toLowerCase();
 
     if (isCancelled || (isCompleted && !fullText.includes('rate') && !fullText.includes('evaluation'))) {
       targetPath = `/admin/${adminUnit}/archives`;
@@ -1025,22 +958,19 @@ const handleOutsideClick = (event) => {
   }
 };
 
-let notificationInterval = null;
 let removeRouterHook = null;
 
 onMounted(() => {
-  restoreSidebarScroll();
+  persistentLayoutReady.value = true;
   nextTick(() => {
-    restoreSidebarScroll();
     requestAnimationFrame(() => {
-      restoreSidebarScroll();
       isLayoutMounted.value = true;
     });
   });
 
   const currentUser = authStore.user || (() => {
     try {
-      const raw = sessionStorage.getItem('auth');
+      const raw = localStorage.getItem('auth') || sessionStorage.getItem('auth');
       return raw ? JSON.parse(raw)?.user : null;
     } catch { return null; }
   })();
@@ -1054,7 +984,7 @@ onMounted(() => {
     authStore._setAuth(currentUser, currentUser.role);
   }
 
-  // Probe maintenance status for Superadmin so global banner syncs immediately
+  // Probe maintenance status for Superadmin once per layout session
   if (isSuperAdmin.value) {
     import('@/api/superadmin').then(({ fetchMaintenanceStatus }) => {
       fetchMaintenanceStatus().then((res) => {
@@ -1066,11 +996,8 @@ onMounted(() => {
     });
   }
 
-  fetchNotifications();
-  notificationInterval = setInterval(() => {
-    if (document.hidden) return;
-    fetchNotifications();
-  }, 40000);
+  // Single persistent 60s visibility-aware notifications poller
+  notificationsStore.startPolling();
 
   // Fault Tolerance: Automatically re-sync notifications when network restores
   unregisterReconnected = onReconnected(() => {
@@ -1087,14 +1014,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  persistentLayoutReady.value = false;
   document.removeEventListener('click', handleOutsideClick);
-  if (notificationInterval) clearInterval(notificationInterval);
+  notificationsStore.stopPolling();
   if (removeRouterHook) removeRouterHook();
   if (unregisterReconnected) unregisterReconnected();
-  try {
-    notificationsAbort?.abort('Layout unmounted');
-  } catch { /* noop */ }
-  isFetchingNotifications = false;
   document.title = 'GSO E-Ticketing';
 });
 

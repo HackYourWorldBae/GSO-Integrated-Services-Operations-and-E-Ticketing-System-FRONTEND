@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="isOpen" class="fixed inset-0 z-[150] flex items-center justify-center p-4 pointer-events-auto overflow-y-auto">
-      <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity" @click="$emit('close')"></div>
+      <div class="fixed inset-0 bg-slate-950/75 transition-opacity" @click="$emit('close')"></div>
 
       <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 relative z-10 animate-modal-pop border border-slate-100 max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-y-auto my-auto">
         <!-- Header -->
@@ -244,7 +244,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import api from '@/api/client';
+import { updatePersonnelStatus } from '@/api/personnel';
 import { addWorkingDays, formatDateToYmd } from '@/utils/workCalendar';
 
 const props = defineProps({
@@ -346,7 +346,7 @@ const handleSubmit = async () => {
       payload.extended_completion_date = formatDateToYmd(calculatedNewDate.value);
     }
 
-    const res = await api.patch(`personnel/${props.worker.id}/status`, payload);
+    const res = await updatePersonnelStatus(props.worker.id, payload);
     emit('updated', res.data?.data || payload);
     emit('close');
   } catch (err) {

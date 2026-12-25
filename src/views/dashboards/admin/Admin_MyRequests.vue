@@ -491,7 +491,7 @@
           <Transition name="modal">
             <div
               v-if="selectedTicket"
-              class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
+              class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 overflow-y-auto"
               @click.self="closeTimeline"
             >
               <div class="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-scale-up">
@@ -709,7 +709,7 @@
           <Transition name="modal">
             <div
               v-if="showCancelModal"
-              class="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+              class="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-slate-950/60"
               @click.self="showCancelModal = false"
             >
               <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-2xl space-y-4">
@@ -773,14 +773,14 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import { useRoute } from 'vue-router';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import DocumentViewerModal from '@/components/DocumentViewerModal.vue';
 import RequestorMaterialsChecklist from '@/components/RequestorMaterialsChecklist.vue';
 import { parseDateLocal } from '@/utils/workCalendar';
-import { useAuthStore } from '@/stores/auth';
 import { useNetworkStatus } from '@/utils/networkMonitor';
-import api from '@/api/client';
+import { fetchMyRequests, cancelTicket } from '@/api/tickets';
+import { submitFeedback } from '@/api/feedback';
 import { toast } from 'vue3-toastify';
 import {
   isBorrowingService,
@@ -790,17 +790,10 @@ import {
   getBorrowingStatusLabel,
 } from '@/utils/borrowing';
 import { hasOcularInspectionCompleted, isTicketUnderInspection } from '@/utils/requiredMaterials';
-import { isDocxFile, isPdfFile, handleAttachmentClick } from '@/utils/attachmentHelper';
+import { handleAttachmentClick } from '@/utils/attachmentHelper';
 
 const route = useRoute();
-const router = useRouter();
-const authStore = useAuthStore();
 const { onReconnected } = useNetworkStatus();
-
-// Unit context
-const unitCode = computed(() => {
-  return (route.meta?.unit || authStore.user?.unit_code || 'FGMU').toUpperCase();
-});
 
 // Tickets data state
 const tickets = ref([]);
@@ -915,7 +908,7 @@ const fetchTickets = async () => {
   ticketsAbort = new AbortController();
 
   try {
-    const res = await api.get('tickets/my-requests', { signal: ticketsAbort.signal });
+    const res = await fetchMyRequests({ signal: ticketsAbort.signal });
     const list = res.data?.data?.tickets || [];
     tickets.value = list.map(mapTicketData);
 
@@ -1258,7 +1251,7 @@ const closeTicketWithFeedback = async (ticket) => {
       if (nr.lackSkills) payload.delay_reasons.push('lackSkills');
     }
 
-    await api.post('feedback', payload);
+    await submitFeedback(payload);
 
     ticket.isClosed = true;
     ticket.status = 'closed';
@@ -1308,7 +1301,7 @@ const executeCancelTicket = async () => {
   isCancelling.value = true;
   try {
     const ticketId = ticketToCancel.value.ticketId || ticketToCancel.value.id;
-    await api.patch(`tickets/${ticketId}/cancel`, {
+    await cancelTicket(ticketId, {
       reason: cancellationReason.value || 'Cancelled by requestor'
     });
     toast.success('Your service request has been cancelled.');
@@ -1434,7 +1427,7 @@ onMounted(() => {
   pollingInterval = setInterval(() => {
     if (document.hidden) return;
     fetchTickets();
-  }, 30000);
+  }, 60000);
 
   unregisterReconnected = onReconnected(() => {
     fetchTickets();

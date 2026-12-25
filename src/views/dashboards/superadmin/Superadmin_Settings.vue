@@ -441,7 +441,7 @@
                   </button>
                 </div>
                 <p class="text-[11px] text-slate-400 font-medium ml-1">
-                  Obtain your API key from <a href="https://resend.com/api-keys" target="_blank" class="text-emerald-600 hover:underline font-bold">resend.com/api-keys</a>. Must begin with <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">re_</code>.
+                  Obtain your API key from <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline font-bold">resend.com/api-keys</a>. Must begin with <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">re_</code>.
                 </p>
               </div>
 
@@ -494,7 +494,7 @@
                 <h4 class="text-xs font-black text-white uppercase tracking-wider">Resend Delivery Guidelines</h4>
                 <p class="text-xs text-slate-400 leading-relaxed font-medium">
                   <strong>Trial Mode:</strong> Resend allows sending emails from <code class="text-emerald-400">onboarding@resend.dev</code> exclusively to the email address registered with your Resend account.<br />
-                  <strong>Production Deployment:</strong> To deliver to any student or university staff recipient, add and verify your campus domain in the <a href="https://resend.com/domains" target="_blank" class="text-emerald-400 underline font-bold">Resend Domains dashboard</a>.
+                  <strong>Production Deployment:</strong> To deliver to any student or university staff recipient, add and verify your campus domain in the <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-bold">Resend Domains dashboard</a>.
                 </p>
               </div>
             </div>
@@ -535,14 +535,25 @@
         <ConfirmModal
           :isOpen="isDisableMfaModalOpen"
           title="Disable Two-Factor Authentication"
-          message="Are you sure you want to turn off Two-Factor Authentication? Your account will only be protected by your password when logging in."
+          message="Enter your current password to turn off Two-Factor Authentication. Your account will only be protected by your password when logging in."
           confirmText="Disable 2FA"
           cancelText="Keep Enabled"
           type="warning"
           :isLoading="isDisablingMfa"
           @confirm="handleConfirmDisableMfa"
-          @cancel="isDisableMfaModalOpen = false"
-        />
+          @cancel="isDisableMfaModalOpen = false; disableMfaPassword = ''"
+        >
+          <div class="mt-3 text-left">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Current Password</label>
+            <input
+              v-model="disableMfaPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter your current password"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white"
+            />
+          </div>
+        </ConfirmModal>
       </div>
     </template>
   </MainLayout>
@@ -551,128 +562,50 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import api from '@/api/client';
-import { getResendConfig, updateResendConfig, testResendEmail } from '@/api/settings';
-import { send2faSetupOtp, disable2fa } from '@/api/auth';
-import { toast } from 'vue3-toastify';
-import Swal from 'sweetalert2';
-import { STANDARD_NAME_EXTENSIONS } from '@/constants/nameExtensions';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import MfaSetupModal from '@/components/common/MfaSetupModal.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
+import { fireSwal } from '@/utils/swal';
+import { getResendConfig, updateResendConfig, testResendEmail } from '@/api/settings';
+import { toast } from 'vue3-toastify';
+import { STANDARD_NAME_EXTENSIONS } from '@/constants/nameExtensions';
+import { useAccountSettings } from '@/composables/useAccountSettings';
 
 const authStore = useAuthStore();
-const avatarInputRef = ref(null);
-const avatarPreviewUrl = ref(null);
 
-const form = ref({
-  firstName: '',
-  lastName: '',
-  nameExtensionSelection: '',
-  customExtension: '',
-  email: '',
-  emailNotificationsEnabled: false,
-  isMfaEnabled: false,
-  oldPassword: '',
-  password: '',
-  confirmPassword: '',
+const {
+  form,
+  isSaving,
+  showOldPassword,
+  showNewPassword,
+  showConfirmPassword,
+  avatarInputRef,
+  avatarPreviewUrl,
+  triggerAvatarUpload,
+  handleAvatarFileChange,
+  isMfaModalOpen,
+  isDisableMfaModalOpen,
+  disableMfaPassword,
+  mfaSetupToken,
+  mfaMaskedEmail,
+  mfaExpiresIn,
+  isInitiatingMfa,
+  isDisablingMfa,
+  handleToggleMfa,
+  handleMfaVerified,
+  handleConfirmDisableMfa,
+  handleSave,
+} = useAccountSettings(authStore, {
+  getSuccessMessage: () => 'System Admin profile updated successfully!',
 });
-
-const showOldPassword = ref(false);
-const showNewPassword = ref(false);
-const showConfirmPassword = ref(false);
-const isSaving = ref(false);
-
-// 2FA Setup & Security Controls
-const isMfaModalOpen        = ref(false);
-const mfaSetupToken         = ref('');
-const mfaMaskedEmail        = ref('');
-const mfaExpiresIn          = ref(600);
-const isInitiatingMfa       = ref(false);
-const isDisableMfaModalOpen = ref(false);
-const isDisablingMfa        = ref(false);
-
-const handleToggleMfa = async () => {
-  if (isInitiatingMfa.value || isDisablingMfa.value) return;
-
-  if (form.value.isMfaEnabled) {
-    isDisableMfaModalOpen.value = true;
-  } else {
-    const emailToVerify = form.value.email?.trim() || authStore.user?.email;
-    if (!emailToVerify || !emailToVerify.includes('@')) {
-      toast.error('A valid email address is required to enable Two-Factor Authentication.');
-      return;
-    }
-
-    isInitiatingMfa.value = true;
-    try {
-      const res = await send2faSetupOtp();
-      const data = res.data?.data || {};
-      mfaSetupToken.value  = data.temp_token || '';
-      mfaMaskedEmail.value = data.masked_email || emailToVerify;
-      mfaExpiresIn.value   = data.expires_in || 600;
-      isMfaModalOpen.value = true;
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to dispatch 2FA setup verification code.';
-      toast.error(msg);
-    } finally {
-      isInitiatingMfa.value = false;
-    }
-  }
-};
-
-const handleMfaVerified = (data) => {
-  form.value.isMfaEnabled = true;
-  if (data?.user) {
-    if (typeof authStore.setUser === 'function') {
-      authStore.setUser({ ...(authStore.user || {}), ...data.user, is_mfa_enabled: 1 });
-    } else {
-      authStore.user = { ...authStore.user, ...data.user, is_mfa_enabled: 1 };
-    }
-  } else if (authStore.user) {
-    authStore.user.is_mfa_enabled = 1;
-  }
-  isMfaModalOpen.value = false;
-  toast.success('Two-Factor Authentication has been successfully enabled on your account!');
-};
-
-const handleConfirmDisableMfa = async () => {
-  isDisablingMfa.value = true;
-  try {
-    const res = await disable2fa();
-    form.value.isMfaEnabled = false;
-    const updatedUser = res.data?.data?.user;
-    if (updatedUser) {
-      if (typeof authStore.setUser === 'function') {
-        authStore.setUser({ ...(authStore.user || {}), ...updatedUser, is_mfa_enabled: 0 });
-      } else {
-        authStore.user = { ...authStore.user, ...updatedUser, is_mfa_enabled: 0 };
-      }
-    } else if (authStore.user) {
-      authStore.user.is_mfa_enabled = 0;
-    }
-    isDisableMfaModalOpen.value = false;
-    toast.success('Two-Factor Authentication has been disabled.');
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to disable Two-Factor Authentication.';
-    toast.error(msg);
-  } finally {
-    isDisablingMfa.value = false;
-  }
-};
 
 // Resend Configuration State
-const resendState = ref({
-  isConfigured: false,
-  maskedKey: '',
-});
-
+const resendState = ref({ isConfigured: false, maskedKey: '' });
 const resendForm = ref({
   apiKey: '',
   fromEmail: 'GSO E-Ticketing <onboarding@resend.dev>',
   notificationsEnabled: true,
 });
-
 const showResendKey = ref(false);
 const isSavingResend = ref(false);
 const isTestingEmail = ref(false);
@@ -682,10 +615,8 @@ const loadResendConfig = async () => {
     const res = await getResendConfig();
     const data = res.data?.data || {};
     resendState.value.isConfigured = !!data.is_configured;
-    resendState.value.maskedKey    = data.masked_api_key || '';
-    if (data.from_email) {
-      resendForm.value.fromEmail = data.from_email;
-    }
+    resendState.value.maskedKey = data.masked_api_key || '';
+    if (data.from_email) resendForm.value.fromEmail = data.from_email;
     if (typeof data.notifications_enabled !== 'undefined') {
       resendForm.value.notificationsEnabled = !!data.notifications_enabled;
     }
@@ -695,164 +626,26 @@ const loadResendConfig = async () => {
 };
 
 onMounted(() => {
-  const user = authStore.user;
-  if (user) {
-    form.value.firstName = user.first_name || '';
-    form.value.lastName  = user.last_name  || '';
-    const ext = (user.name_extension || '').trim();
-    if (STANDARD_NAME_EXTENSIONS.includes(ext) || ext === '') {
-      form.value.nameExtensionSelection = ext;
-      form.value.customExtension = '';
-    } else {
-      form.value.nameExtensionSelection = 'OTHER';
-      form.value.customExtension = ext;
-    }
-    form.value.email     = user.email      || '';
-    form.value.emailNotificationsEnabled = Boolean(user.email_notifications_enabled === 1 || user.email_notifications_enabled === '1' || user.email_notifications_enabled === true);
-    form.value.isMfaEnabled = Boolean(user.is_mfa_enabled === 1 || user.is_mfa_enabled === '1' || user.is_mfa_enabled === true);
-    if (user.avatar_path) {
-      const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
-      avatarPreviewUrl.value = `${apiBase}/auth/avatar/${user.id}?t=${Date.now()}`;
-    }
-  }
-
   loadResendConfig();
 });
-
-const triggerAvatarUpload = () => {
-  avatarInputRef.value?.click();
-};
-
-const handleAvatarFileChange = async (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    toast.error('Only JPG, PNG, and WebP images are allowed.');
-    return;
-  }
-  if (file.size > 3 * 1024 * 1024) {
-    toast.error('Image size must be less than 3MB.');
-    return;
-  }
-
-  const blobUrl = URL.createObjectURL(file);
-  avatarPreviewUrl.value = blobUrl;
-  authStore.setAvatarBlobPreview(blobUrl);
-
-  try {
-    const formData = new FormData();
-    formData.append('avatar', file);
-    const res = await api.post('/auth/avatar', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    if (res.data?.data?.user) {
-      authStore.updateAvatar(res.data.data.user);
-      toast.success('System Admin avatar updated successfully!');
-    }
-  } catch (err) {
-    authStore.setAvatarBlobPreview(null);
-    console.error('Failed to upload avatar:', err);
-    toast.error(err.response?.data?.message || 'Failed to upload avatar image.');
-  }
-};
-
-const handleSave = async () => {
-  if (form.value.password || form.value.confirmPassword || form.value.oldPassword) {
-    if (!form.value.oldPassword) {
-      toast.error('Please enter your current password to set a new password.');
-      return;
-    }
-    if (!form.value.password) {
-      toast.error('Please enter your new password.');
-      return;
-    }
-    if (form.value.password.length < 8) {
-      toast.error('New password must be at least 8 characters long.');
-      return;
-    }
-    if (form.value.password !== form.value.confirmPassword) {
-      toast.error('New password and confirm password do not match.');
-      return;
-    }
-    if (form.value.password === form.value.oldPassword) {
-      toast.error('New password must be different from your current password.');
-      return;
-    }
-  }
-
-  const emailChanged = (form.value.email || '').trim().toLowerCase() !== (authStore.user?.email || '').trim().toLowerCase();
-  if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((form.value.email || '').trim())) {
-    toast.error('Please enter a valid email address.');
-    return;
-  }
-
-  isSaving.value = true;
-  try {
-    const finalExtension = form.value.nameExtensionSelection === 'OTHER'
-      ? form.value.customExtension.trim()
-      : form.value.nameExtensionSelection.trim();
-
-    const payload = {
-      first_name: form.value.firstName,
-      last_name:  form.value.lastName,
-      name_extension: finalExtension || null,
-      email_notifications_enabled: form.value.emailNotificationsEnabled ? 1 : 0,
-      is_mfa_enabled: form.value.isMfaEnabled ? 1 : 0,
-    };
-    if (emailChanged) {
-      payload.email = form.value.email.trim().toLowerCase();
-    }
-    const result = await authStore.updateProfile(payload);
-    
-    if (form.value.password) {
-      await api.post('/auth/change-password', {
-        current_password: form.value.oldPassword,
-        old_password: form.value.oldPassword,
-        new_password: form.value.password,
-        confirm_password: form.value.confirmPassword,
-        new_password_confirm: form.value.confirmPassword,
-      });
-      form.value.oldPassword = '';
-      form.value.password = '';
-      form.value.confirmPassword = '';
-    }
-
-    if (result.success) {
-      toast.success('System Admin profile updated successfully!');
-    } else {
-      toast.error(result.message || 'Failed to update profile.');
-    }
-  } catch (err) {
-    toast.error(err.response?.data?.message || 'Failed to update profile.');
-  } finally {
-    isSaving.value = false;
-  }
-};
 
 const handleSaveResend = async () => {
   if (resendForm.value.apiKey && !resendForm.value.apiKey.startsWith('re_')) {
     toast.error('Resend API Key must begin with "re_".');
     return;
   }
-
   isSavingResend.value = true;
   try {
     const payload = {
       from_email: resendForm.value.fromEmail,
       notifications_enabled: resendForm.value.notificationsEnabled,
     };
-    if (resendForm.value.apiKey) {
-      payload.api_key = resendForm.value.apiKey.trim();
-    }
-
+    if (resendForm.value.apiKey) payload.api_key = resendForm.value.apiKey.trim();
     const res = await updateResendConfig(payload);
     const data = res.data?.data || {};
-
     resendState.value.isConfigured = !!data.is_configured;
-    resendState.value.maskedKey    = data.masked_api_key || '';
-    resendForm.value.apiKey        = ''; // clear raw key input after save
-
+    resendState.value.maskedKey = data.masked_api_key || '';
+    resendForm.value.apiKey = '';
     toast.success('Resend email settings saved successfully!');
   } catch (err) {
     toast.error(err.response?.data?.message || 'Failed to save Resend settings.');
@@ -863,8 +656,7 @@ const handleSaveResend = async () => {
 
 const openTestEmailPrompt = async () => {
   const defaultEmail = authStore.user?.email || '';
-
-  const { value: email } = await Swal.fire({
+  const { value: email } = await fireSwal({
     title: 'Send Test Email',
     text: 'Enter the destination email address to verify Resend delivery.',
     input: 'email',
@@ -874,30 +666,23 @@ const openTestEmailPrompt = async () => {
     confirmButtonText: 'Send Test',
     confirmButtonColor: '#059669',
     cancelButtonColor: '#64748b',
-    inputValidator: (value) => {
-      if (!value) {
-        return 'Please enter a valid email address.';
-      }
-    },
+    inputValidator: (value) => (!value ? 'Please enter a valid email address.' : undefined),
   });
-
   if (!email) return;
-
   isTestingEmail.value = true;
   try {
-    const res = await testResendEmail(email);
-    await Swal.fire({
+    await testResendEmail(email);
+    await fireSwal({
       icon: 'success',
       title: 'Email Sent Successfully!',
       text: `Test email was dispatched to ${email}. Please check your inbox (and spam folder).`,
       confirmButtonColor: '#059669',
     });
   } catch (err) {
-    const errMsg = err.response?.data?.message || 'Failed to dispatch test email.';
-    await Swal.fire({
+    await fireSwal({
       icon: 'error',
       title: 'Email Delivery Failed',
-      text: errMsg,
+      text: err.response?.data?.message || 'Failed to dispatch test email.',
       confirmButtonColor: '#e11d48',
     });
   } finally {

@@ -47,8 +47,6 @@ const breadcrumbs = computed(() => {
     crumbs.push({ label: isWorker ? 'Personnel' : 'Requestor', to: isWorker ? '/personnel/dashboard' : '/user/dashboard' });
   } else if (path.startsWith('/services')) {
     crumbs.push({ label: 'Service Catalog', to: '/services' });
-  } else if (path.startsWith('/projects')) {
-    crumbs.push({ label: 'Scheduled Projects', to: '/projects' });
   }
 
   // Level 2: Specific Functional View

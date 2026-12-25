@@ -58,7 +58,7 @@ export const restoreFromUpload = (formData) =>
   });
 
 /**
- * Download a local backup .sql or .zip file.
+ * Download a local encrypted, signed backup (.gsobak) archive.
  * Route: GET /api/v1/superadmin/backups/{id}/download
  * @param {number|string} backupId
  */
@@ -109,11 +109,11 @@ export const updateGoogleDriveConfig = (payload) => {
 
 /**
  * Generate Google OAuth 2.0 Authorization URL for personal Google Drive backup.
- * Route: GET /api/v1/superadmin/backups/gdrive-oauth-url
- * @param {Object} [params] - { client_id, client_secret, folder_id }
+ * Route: POST /api/v1/superadmin/backups/gdrive-oauth-url
+ * @param {Object} [payload] - { client_id, client_secret, folder_id }
  */
-export const getGoogleOAuthUrl = (params = {}) =>
-  apiClient.get('/superadmin/backups/gdrive-oauth-url', { params });
+export const getGoogleOAuthUrl = (payload = {}) =>
+  apiClient.post('/superadmin/backups/gdrive-oauth-url', payload);
 
 /**
  * Fetch automated backup schedule configuration.

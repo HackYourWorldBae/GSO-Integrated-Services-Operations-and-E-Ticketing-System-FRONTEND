@@ -1,37 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <router-link to="/user/dashboard" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <span class="text">Dashboard</span>
-      </router-link>
-      <router-link to="/user/tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-        </svg>
-        <span class="text">My Tickets</span>
-      </router-link>
-      <div class="mt-8 mb-4 px-4">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">Archived Tickets</p>
-      </div>
-      <router-link to="/user/completed-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-        </svg>
-        <span class="text">Completed Tickets</span>
-      </router-link>
-
-      <div class="my-4 border-t border-white/5 mx-2"></div>
-
-      <router-link to="/user/edit-profile" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span class="text">Account Settings</span>
-      </router-link>
-    </template>
 
     <template #header-title>
       <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight truncate">
@@ -57,7 +25,7 @@
                 type="text"
                 v-model="searchQuery"
                 placeholder="Search by ID, service, or unit..."
-                class="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none min-h-[44px] shadow-2xs"
+                class="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors outline-none min-h-[44px] shadow-2xs"
               />
             </div>
 
@@ -68,7 +36,7 @@
                 :key="tab.value"
                 @click="statusFilter = tab.value"
                 :class="[
-                  'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all border min-h-[44px] flex items-center cursor-pointer shadow-2xs',
+                  'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-colors border min-h-[44px] flex items-center cursor-pointer shadow-2xs',
                   statusFilter === tab.value
                     ? tab.activeClass
                     : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400 hover:bg-slate-50'
@@ -77,7 +45,7 @@
                 {{ tab.label }}
                 <span
                   v-if="tab.count !== undefined"
-                  class="ml-2 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-black min-w-[24px] text-center transition-all shadow-xs"
+                  class="ml-2 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-black min-w-[24px] text-center transition-colors shadow-xs"
                   :class="statusFilter === tab.value ? (tab.activeBadgeClass || 'bg-white text-slate-950') : 'bg-slate-100 text-slate-800 border border-slate-300'"
                 >
                   {{ tab.count }}
@@ -89,7 +57,7 @@
             <button
               @click="handleManualRefreshTickets"
               :disabled="isRefreshingList"
-              class="p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
+              class="p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
               title="Refresh tickets list"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" :class="{ 'animate-spin text-emerald-600': isRefreshingList }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -102,7 +70,7 @@
               data-tour="user-btn-new-ticket"
               @click="handleNewRequestClick"
               :class="[
-                'flex items-center justify-center gap-2 px-5 py-3 font-black rounded-xl transition-all active:scale-95 text-sm sm:text-base whitespace-nowrap min-h-[44px] cursor-pointer shadow-sm',
+                'flex items-center justify-center gap-2 px-5 py-3 font-black rounded-xl transition-colors active:scale-95 text-sm sm:text-base whitespace-nowrap min-h-[44px] cursor-pointer shadow-sm',
                 awaitingRatingCount > 0
                   ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/25 ring-2 ring-amber-400/50'
                   : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
@@ -144,7 +112,7 @@
           <button
             type="button"
             @click="focusAwaitingRatingTicket"
-            class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer self-start sm:self-center"
+            class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer self-start sm:self-center"
           >
             <span>Rate Now</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -171,516 +139,35 @@
 
         <!-- ===================== TICKET CARDS ===================== -->
         <div v-else class="space-y-3.5">
-          <div
+          <UserTicketCard
             v-for="ticket in paginatedTickets"
             :key="ticket.id"
-            :id="ticket.ticketId"
-            data-tour="user-ticket-card"
-            :class="[
-              'group relative bg-white border rounded-2xl transition-all duration-300 hover:shadow-lg overflow-hidden',
-              highlightedTicket === ticket.ticketId
-                ? 'border-emerald-500 ring-4 ring-emerald-500/15 shadow-emerald-500/10'
-                : 'border-slate-300 hover:border-slate-400 hover:shadow-md'
-            ]"
-          >
-            <!-- Colored left border accent by status -->
-            <div class="absolute left-0 inset-y-0 w-1.5 rounded-l-2xl" :class="getStatusAccent(ticket.status)"></div>
-
-            <div class="pl-5 pr-5 py-5 sm:py-6">
-              <div class="flex flex-col md:flex-row md:items-start gap-4">
-
-                <!-- Main info -->
-                <div class="flex-1 min-w-0">
-                  <!-- Meta / Badges Row -->
-                  <div class="flex flex-wrap items-center gap-2 mb-2">
-                    <span class="px-2 py-0.5 rounded-md font-mono font-black text-xs text-slate-900 bg-slate-100 border border-slate-300 shadow-2xs">
-                      #{{ ticket.ticketId }}
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-black uppercase tracking-wider border border-slate-300">
-                      {{ ticket.unit }}
-                    </span>
-                    <span v-if="ticket.service && ticket.title && ticket.title !== ticket.service" class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 text-xs font-bold border border-slate-200">
-                      {{ ticket.service }}
-                    </span>
-
-                    <div class="ml-auto flex items-center gap-1.5 flex-wrap">
-                      <!-- Approval Delayed Badge -->
-                      <span v-if="ticket.is_approval_delayed" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wide border bg-amber-100 text-amber-900 border-amber-300 shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        Approval Delayed
-                      </span>
-                      <!-- Main Status Badge -->
-                      <span v-else :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wide border', getStatusBadge(ticket.status)]">
-                        <span class="w-2 h-2 rounded-full" :class="getStatusDot(ticket.status)"></span>
-                        {{ ticket.statusLabel }}
-                      </span>
-
-                      <!-- Recategorized Badge -->
-                      <span v-if="ticket.is_recategorized" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wide border bg-sky-50 text-sky-800 border-sky-300 shadow-2xs" title="Nature of work was adjusted by Administration">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                        </svg>
-                        Adjusted
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Title -->
-                  <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug mb-3" :title="ticket.title || ticket.service">
-                    {{ ticket.title || ticket.service }}
-                  </h3>
-
-                  <!-- Key Dates & Operational Timeline Row -->
-                  <div class="flex flex-wrap items-center gap-2 pt-1 text-xs sm:text-sm">
-                    <!-- Submitted Date -->
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium border border-slate-200/80">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span>{{ isIncidentTicket(ticket) ? 'Reported:' : 'Requested:' }} <strong class="text-slate-800 font-semibold">{{ ticket.date }}</strong></span>
-                    </span>
-
-                    <!-- Scheduled Date -->
-                    <span v-if="!isUnscheduledTicket(ticket) && ticket.implementationDate" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-medium border border-emerald-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
-                      </svg>
-                      <span>Scheduled: <strong class="text-emerald-900 font-bold">{{ ticket.implementationDate }}</strong></span>
-                    </span>
-
-                    <!-- Target Working Days & Extension -->
-                    <span v-if="!isUnscheduledTicket(ticket) && ticket.workingDays" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-medium border border-amber-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <span>Est. Duration: <strong class="text-amber-950 font-bold">{{ ticket.workingDays }} Day{{ ticket.workingDays > 1 ? 's' : '' }}</strong></span>
-                      <span v-if="ticket.extension_days > 0" class="ml-0.5 px-1.5 py-0.2 rounded text-[11px] font-black bg-amber-200 text-amber-900">
-                        +{{ ticket.extension_days }}d ext
-                      </span>
-                    </span>
-
-                    <!-- Target Completion Date -->
-                    <span v-if="!isUnscheduledTicket(ticket) && (ticket.effective_target_date || ticket.target_completion_date)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium border border-slate-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span>Target: <strong class="text-slate-900 font-bold">{{ formatDate(ticket.effective_target_date || ticket.target_completion_date) }}</strong></span>
-                    </span>
-                  </div>
-
-                  <!-- Unified Important Update Banner (Prioritized single callout to eliminate multi-card clutter) -->
-                  <!-- 1. Action Required: Rating & Evaluation for Completed tickets -->
-                  <div v-if="isFeedbackEligible(ticket)" class="mt-3.5 flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-amber-50 to-amber-100/60 border border-amber-300 rounded-xl shadow-2xs">
-                    <div class="flex items-center gap-3">
-                      <div class="w-8 h-8 rounded-lg bg-amber-200/80 flex items-center justify-center shrink-0 text-amber-800">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <p class="text-xs font-black uppercase tracking-wider text-amber-900">Action Required &bull; Service Completed</p>
-                        <p class="text-xs sm:text-sm text-amber-950 font-medium">Please tap <strong class="font-bold underline decoration-amber-400">Rate Service</strong> to submit your service evaluation and finalize this ticket.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 2. Cancellation / Decline reason -->
-                  <div v-else-if="ticket.declineReason && (ticket.status === 'cancelled' || String(ticket.statusLabel || '').toLowerCase().includes('cancel'))" class="mt-3.5 flex items-start gap-3 p-3 bg-slate-100 border border-slate-300 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <p class="text-[11px] font-black uppercase tracking-wider text-slate-600">Reason for Cancellation</p>
-                      <p class="text-xs sm:text-sm font-semibold text-slate-800">{{ ticket.declineReason }}</p>
-                    </div>
-                  </div>
-                  <div v-else-if="(ticket.status === 'declined' || ticket.status === 'rejected') && ticket.declineReason" class="mt-3.5 flex items-start gap-3 p-3 bg-rose-50 border border-rose-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <div>
-                      <p class="text-[11px] font-black uppercase tracking-wider text-rose-700">Reason for Decline</p>
-                      <p class="text-xs sm:text-sm font-semibold text-rose-900">{{ ticket.declineReason }}</p>
-                    </div>
-                  </div>
-
-                  <!-- 3. Approval Delay / Deferred Notice -->
-                  <div v-else-if="ticket.is_approval_delayed" class="mt-3.5 p-3 bg-amber-50/90 border border-amber-200 rounded-xl space-y-2">
-                    <div class="flex items-start gap-3">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div class="text-xs sm:text-sm">
-                        <p class="text-[11px] font-black uppercase tracking-wider text-amber-900">Approval Deferred in Queue</p>
-                        <p class="text-amber-950 font-medium">Temporarily deferred: <strong class="font-bold">{{ ticket.approval_delay_reason || 'Awaiting materials procurement or clearance' }}</strong>. Department will proceed once ready.</p>
-                      </div>
-                    </div>
-                    <div v-if="isOcularNotation(ticket.notation)" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-100/80 px-2.5 py-1 rounded-lg border border-sky-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                      </svg>
-                      <span>Site inspection findings communicated below</span>
-                    </div>
-                  </div>
-
-                  <!-- 4. Schedule Adjustment (Extension) Notice -->
-                  <div v-else-if="!isUnscheduledTicket(ticket) && ticket.is_extended && ticket.extension_days > 0" class="mt-3.5 flex items-start gap-3 p-3 bg-amber-50/80 border border-amber-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div class="text-xs sm:text-sm">
-                      <p class="text-[11px] font-black uppercase tracking-wider text-amber-900">Timeline Extended (+{{ ticket.extension_days }} Working Day{{ ticket.extension_days > 1 ? 's' : '' }})</p>
-                      <p class="text-amber-950 font-medium">
-                        Target completion moved to <strong>{{ formatDate(ticket.effective_target_date || ticket.target_completion_date) }}</strong>.
-                        <span v-if="ticket.extension_reason" class="italic text-amber-900 ml-1">"{{ ticket.extension_reason }}"</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <!-- 5. Work Nature Adjustment (Recategorized) Notice -->
-                  <div v-else-if="ticket.is_recategorized" class="mt-3.5 flex items-start gap-3 p-3 bg-sky-50 border border-sky-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-sky-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                    </svg>
-                    <div class="text-xs sm:text-sm">
-                      <p class="text-[11px] font-black uppercase tracking-wider text-sky-900">Service Category Adjusted</p>
-                      <p class="text-sky-950 font-medium">
-                        Administration updated nature of work from <span class="line-through text-slate-500">{{ ticket.original_service_type || 'previous service' }}</span> to <strong class="text-sky-900">{{ ticket.service }}</strong> to assign proper resources.
-                        <span v-if="ticket.recategorization_reason" class="italic text-sky-800 ml-1">"{{ ticket.recategorization_reason }}"</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex-shrink-0 flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto mt-3 md:mt-0">
-                  <!-- Progress indicator -->
-                  <div v-if="ticket.status !== 'declined' && ticket.status !== 'rejected'" class="hidden xl:flex items-center gap-1.5 mr-2">
-                    <div
-                      v-for="i in getSteps(ticket).length"
-                      :key="i"
-                      class="h-2 rounded-full transition-all duration-500"
-                      :class="[
-                        i === getSteps(ticket).length ? 'w-5' : 'w-2.5',
-                        ticket.currentStep >= i ? getStepFill(ticket.status) : 'bg-slate-200'
-                      ]"
-                    ></div>
-                    <span class="text-xs font-black text-slate-500 ml-1">{{ ticket.currentStep }}/{{ getSteps(ticket).length }}</span>
-                  </div>
-
-                  <!-- Cancel Request Button (Pending Only) -->
-                  <button
-                    data-tour="user-btn-cancel-request"
-                    v-if="ticket.status === 'pending'"
-                    @click="promptCancelTicket(ticket)"
-                    class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 font-black rounded-xl border border-rose-200 transition-all text-xs sm:text-sm active:scale-95 whitespace-nowrap min-h-[44px] cursor-pointer"
-                    :title="isIncidentTicket(ticket) ? 'Cancel this pending incident report' : 'Cancel this pending request'"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    {{ isIncidentTicket(ticket) ? 'Cancel Report' : 'Cancel Request' }}
-                  </button>
-
-                  <button
-                    data-tour="user-btn-track-progress"
-                    @click="openTimeline(ticket)"
-                    class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-black rounded-xl border border-slate-200 hover:border-emerald-200 transition-all text-xs sm:text-sm active:scale-95 whitespace-nowrap min-h-[44px] cursor-pointer"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                    Track Progress
-                  </button>
-
-                  <button
-                    data-tour="user-btn-rate-service"
-                    v-if="isFeedbackEligible(ticket) && !ticket.isClosed"
-                    @click="toggleRatingForm(ticket)"
-                    class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-black rounded-xl shadow-sm shadow-amber-500/25 transition-all text-xs sm:text-sm active:scale-95 whitespace-nowrap min-h-[44px] cursor-pointer"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                    </svg>
-                    {{ ratingTicketId === ticket.ticketId ? 'Close Evaluation' : 'Rate Service & Close' }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Ocular Materials Needed Checklist for Requestor -->
-              <RequestorMaterialsChecklist
-                :ticket="ticket"
-                :compact="true"
-                @confirmed="handleMaterialsConfirmed"
-              />
-            </div>
-
-            <!-- Expanded Ratings Form -->
-            <div v-if="ratingTicketId === ticket.ticketId" class="border-t-2 border-emerald-200/80 p-6 sm:p-8 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-white rounded-b-2xl space-y-6">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-emerald-200/60">
-                <div class="flex items-start gap-3.5">
-                  <div class="w-11 h-11 bg-emerald-600 rounded-2xl flex items-center justify-center shadow-md shadow-emerald-600/20 text-white shrink-0 mt-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <h4 class="font-black text-slate-900 text-lg sm:text-xl tracking-tight">Service Performance Evaluation</h4>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1">Please complete this evaluation to close and archive Ticket #{{ ticket.ticketId || ticket.id }}.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="space-y-6">
-                <!-- 1. Job Completion Status -->
-                <div class="bg-white p-5 sm:p-6 rounded-2xl border-2 border-slate-200/80 shadow-xs space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <label class="block text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide">
-                      1. Job Completion Status <span class="text-rose-500">*</span>
-                    </label>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Required</span>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label
-                      v-for="option in completionOptions"
-                      :key="option.value"
-                      :class="[
-                        'flex items-center gap-3.5 p-4 border-2 rounded-2xl cursor-pointer transition-all duration-150 select-none group',
-                        satisfactionForm.completionStatus === option.value
-                          ? option.activeClass
-                          : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/80 shadow-2xs hover:shadow-xs'
-                      ]"
-                    >
-                      <input type="radio" v-model="satisfactionForm.completionStatus" :value="option.value" class="hidden" />
-                      <div
-                        class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
-                        :class="satisfactionForm.completionStatus === option.value ? option.indicatorClass : 'border-slate-300 bg-white group-hover:border-slate-400'"
-                      >
-                        <div v-if="satisfactionForm.completionStatus === option.value" class="w-2.5 h-2.5 rounded-full bg-white"></div>
-                      </div>
-                      <span class="text-sm sm:text-base font-bold leading-snug min-w-0 break-words">{{ option.label }}</span>
-                    </label>
-                  </div>
-                </div>
-
-                <!-- 2. Service Quality Rating -->
-                <div
-                  v-if="satisfactionForm.completionStatus === 'early' || satisfactionForm.completionStatus === 'on-time' || satisfactionForm.completionStatus === 'beyond-time'"
-                  class="bg-white p-5 sm:p-7 rounded-2xl border-2 border-slate-200/80 shadow-xs space-y-5 animate-fade-in"
-                >
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
-                    <div>
-                      <label class="block text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide">
-                        2. Service Quality Rating <span class="text-rose-500">*</span>
-                      </label>
-                      <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Click a number from 1 to 5 for each criterion</p>
-                    </div>
-
-                    <!-- Rating Scale Legend Pills -->
-                    <div class="flex items-center gap-1.5 flex-wrap text-xs font-bold text-slate-600 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 shadow-2xs">
-                      <span class="text-rose-600 font-bold">1: Poor</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="text-amber-600 font-bold">2: Fair</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="text-blue-600 font-bold">3: Satisfactory</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="text-emerald-600 font-bold">4: Very Sat.</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="text-emerald-700 font-black">5: Outstanding</span>
-                    </div>
-                  </div>
-
-                  <!-- Rating Criteria Items -->
-                  <div class="space-y-4">
-                    <div
-                      v-for="(label, key) in ratingCriteria"
-                      :key="key"
-                      class="bg-slate-50/70 border-2 border-slate-200/80 hover:border-slate-300 rounded-2xl p-4 sm:p-5 transition-all shadow-2xs space-y-3"
-                    >
-                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <h5 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                            {{ label }}
-                          </h5>
-                          <p class="text-xs sm:text-sm text-slate-500 font-medium pl-4 mt-0.5">{{ getCriteriaDesc(key) }}</p>
-                        </div>
-
-                        <!-- Dynamic Feedback Score Badge -->
-                        <div v-if="satisfactionForm.ratings[key]" class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100/90 border border-amber-300 text-amber-900 rounded-xl text-xs sm:text-sm font-black shadow-xs self-start sm:self-auto animate-fade-in">
-                          <span class="text-amber-600 font-black">★</span>
-                          <span>Score: {{ satisfactionForm.ratings[key] }} / 5</span>
-                          <span class="text-amber-700 font-extrabold">({{ getRatingLabel(satisfactionForm.ratings[key]) }})</span>
-                        </div>
-                        <div v-else class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-3 py-1 rounded-xl self-start sm:self-auto">
-                          Please click 1 to 5 below
-                        </div>
-                      </div>
-
-                      <!-- Big, tactile, unmistakably clickable buttons -->
-                      <div class="grid grid-cols-5 gap-1.5 sm:gap-3 pt-1">
-                        <button
-                          v-for="star in 5"
-                          :key="star"
-                          type="button"
-                          @click="satisfactionForm.ratings[key] = star"
-                          :title="`${star} - ${getRatingLabel(star)}`"
-                          :class="[
-                            'min-h-[58px] sm:min-h-[68px] p-1 sm:p-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-150 cursor-pointer select-none group border-2',
-                            satisfactionForm.ratings[key] === star
-                              ? 'bg-gradient-to-br from-amber-400 to-amber-500 text-white font-black border-amber-500 shadow-md shadow-amber-500/35 scale-[1.02] ring-2 ring-amber-400 ring-offset-2'
-                              : 'bg-white hover:bg-amber-50 text-slate-800 hover:text-amber-900 font-black border-slate-300 hover:border-amber-400 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95'
-                          ]"
-                        >
-                          <div class="flex items-center gap-1">
-                            <span class="text-lg sm:text-2xl font-black leading-none group-hover:scale-110 transition-transform">
-                              {{ star }}
-                            </span>
-                            <span class="text-amber-400 text-sm sm:text-base leading-none" :class="satisfactionForm.ratings[key] === star ? 'text-white' : 'group-hover:text-amber-500'">★</span>
-                          </div>
-                          <span
-                            class="hidden sm:block text-[10px] sm:text-xs font-bold mt-1 leading-none text-center truncate max-w-full px-0.5"
-                            :class="satisfactionForm.ratings[key] === star ? 'text-amber-100 font-black' : 'text-slate-500 group-hover:text-amber-800'"
-                          >
-                            {{ getRatingLabel(star, true) }}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Beyond Time Reasons -->
-                <div v-if="satisfactionForm.completionStatus === 'beyond-time'" class="bg-white p-5 sm:p-6 rounded-2xl border-2 border-slate-200/80 space-y-3 animate-fade-in shadow-xs">
-                  <label class="block text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide mb-3">
-                    Reasons for beyond time completion
-                  </label>
-                  <div class="space-y-3">
-                    <CheckboxItem v-model="satisfactionForm.beyondTimeReasons.personnelAbsent" label="Personnel absent / on-leave" />
-                    <CheckboxItem v-model="satisfactionForm.beyondTimeReasons.extendedBreak" label="Extended break period" />
-                    <CheckboxItem v-model="satisfactionForm.beyondTimeReasons.additionalWork" label="Additional work requested" />
-                  </div>
-                </div>
-
-                <!-- Not Completed Reasons -->
-                <div v-if="satisfactionForm.completionStatus === 'not-completed'" class="bg-white p-5 sm:p-6 rounded-2xl border-2 border-slate-200/80 space-y-3 animate-fade-in shadow-xs">
-                  <label class="block text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide mb-3">
-                    Reasons for not completed / performed
-                  </label>
-                  <div class="space-y-3">
-                    <CheckboxItem v-model="satisfactionForm.notCompletedReasons.lackWorkingDays" label="Lack of working days" />
-                    <CheckboxItem v-model="satisfactionForm.notCompletedReasons.lackMaterials" label="Lack of materials / tools" />
-                    <CheckboxItem v-model="satisfactionForm.notCompletedReasons.lackSkills" label="Lack of skills" />
-                  </div>
-                </div>
-
-                <!-- Remarks -->
-                <div v-if="satisfactionForm.completionStatus" class="bg-white p-5 sm:p-6 rounded-2xl border-2 border-slate-200/80 shadow-xs space-y-2 animate-fade-in">
-                  <label class="block text-sm sm:text-base font-black text-slate-900 uppercase tracking-wide mb-1">
-                    Remarks / Commendations <span class="text-rose-500">*</span>
-                    <span class="text-xs font-bold text-rose-500 lowercase tracking-normal ml-1">(Required)</span>
-                  </label>
-                  <textarea
-                    v-model="satisfactionForm.remarks"
-                    rows="3"
-                    required
-                    class="w-full px-4 py-3 bg-slate-50/60 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white outline-none text-sm sm:text-base text-slate-800 transition-all resize-none placeholder:text-slate-400 font-medium"
-                    placeholder="Share your commendations, comments, or suggestions regarding the service (required)...">
-                  </textarea>
-                  <p v-if="!satisfactionForm.remarks || !satisfactionForm.remarks.trim()" class="text-xs text-rose-500 font-medium">
-                    Remarks are mandatory. Please provide your feedback to complete this evaluation.
-                  </p>
-                </div>
-
-                <!-- Submit Action Button -->
-                <button
-                  type="button"
-                  @click="closeTicket(ticket)"
-                  :disabled="!isFormValid || isSubmittingFeedback"
-                  :class="[
-                    'w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-3 transition-all duration-150 select-none cursor-pointer shadow-md',
-                    isFormValid && !isSubmittingFeedback
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:shadow-lg active:scale-[0.99]'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                  ]"
-                >
-                  <svg v-if="isSubmittingFeedback" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                  </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>{{ isSubmittingFeedback ? 'Submitting Evaluation & Closing Ticket...' : 'Submit Evaluation & Close Ticket' }}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- ========== TICKET NOTATION / RECOMMENDATION CARD ========== -->
-            <div
-              v-if="ticket.notation || ticket.hasNotation"
-              :class="[
-                'border-t p-5 transition-colors',
-                isOcularNotation(ticket.notation)
-                  ? 'border-sky-200 bg-gradient-to-r from-sky-50/90 via-sky-50/50 to-white'
-                  : 'border-slate-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-white'
-              ]"
-            >
-              <div class="flex items-start gap-3">
-                <div
-                  :class="[
-                    'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-2xs',
-                    isOcularNotation(ticket.notation)
-                      ? 'bg-sky-100 text-sky-700 border border-sky-200'
-                      : 'bg-indigo-100 text-indigo-700'
-                  ]"
-                >
-                  <svg v-if="isOcularNotation(ticket.notation)" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" style="width:18px;height:18px" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                  </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" style="width:18px;height:18px" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                  </svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <p
-                      :class="[
-                        'text-[10px] font-black uppercase tracking-widest',
-                        isOcularNotation(ticket.notation) ? 'text-sky-900' : 'text-indigo-800'
-                      ]"
-                    >
-                      {{ isOcularNotation(ticket.notation) ? 'Ocular Assessment & Inspection Result' : (ticket.unit ? `${ticket.unit} Official Notation / Update` : 'Official Ticket Update / Recommendation') }}
-                    </p>
-                    <span
-                      :class="[
-                        'px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border',
-                        isOcularNotation(ticket.notation)
-                          ? 'bg-sky-100 text-sky-800 border-sky-200'
-                          : 'bg-indigo-100 text-indigo-700 border-indigo-200'
-                      ]"
-                    >
-                      {{ isOcularNotation(ticket.notation) ? 'Site Inspection Complete' : `From ${ticket.unit || 'GSO'} Staff` }}
-                    </span>
-                  </div>
-                  <p
-                    :class="[
-                      'text-sm text-slate-800 font-medium leading-relaxed bg-white/90 p-3.5 rounded-xl border shadow-2xs whitespace-pre-line',
-                      isOcularNotation(ticket.notation) ? 'border-sky-200/80' : 'border-indigo-100/60 italic'
-                    ]"
-                  >
-                    {{ ticket.notation }}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Active/processing indicator bar -->
-            <div v-if="ticket.status === 'processing'" class="h-0.5 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-400 animate-progress-bar"></div>
-          </div>
+            :ticket="ticket"
+            :highlighted-ticket="highlightedTicket"
+            :rating-ticket-id="ratingTicketId"
+            v-model:satisfaction-form="satisfactionForm"
+            :completion-options="completionOptions"
+            :rating-criteria="ratingCriteria"
+            :is-form-valid="isFormValid"
+            :is-submitting-feedback="isSubmittingFeedback"
+            :close-ticket="closeTicket"
+            :format-date="formatDate"
+            :get-criteria-desc="getCriteriaDesc"
+            :get-rating-label="getRatingLabel"
+            :get-status-accent="getStatusAccent"
+            :get-status-badge="getStatusBadge"
+            :get-status-dot="getStatusDot"
+            :get-step-fill="getStepFill"
+            :get-steps="getSteps"
+            :handle-materials-confirmed="handleMaterialsConfirmed"
+            :is-feedback-eligible="isFeedbackEligible"
+            :is-incident-ticket="isIncidentTicket"
+            :is-ocular-notation="isOcularNotation"
+            :is-unscheduled-ticket="isUnscheduledTicket"
+            :open-timeline="openTimeline"
+            :prompt-cancel-ticket="promptCancelTicket"
+            :toggle-rating-form="toggleRatingForm"
+          />
 
           <!-- Pagination Bar for Tickets -->
           <div v-if="filteredTickets.length > 0" class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-slate-200 shadow-xs text-xs text-slate-500">
@@ -735,403 +222,35 @@
         </div>
 
         <!-- ===================== TIMELINE MODAL ===================== -->
-        <Teleport to="body">
-          <Transition name="modal">
-            <div
-              v-if="selectedTicket"
-              class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
-              @click.self="closeTimeline"
-            >
-              <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-hidden my-auto" @click.stop>
-
-                <!-- Modal Header -->
-                <div class="flex items-start justify-between px-6 pt-6 pb-5 border-b border-slate-100 shrink-0">
-                  <div class="flex items-start gap-4">
-                    <!-- Status icon -->
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" :class="getStatusBg(selectedTicket.status)">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" :class="getStatusColor(selectedTicket.status)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 class="text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.title || selectedTicket.service }}</h3>
-                      
-                      <!-- Categories / Service Type in Modal -->
-                      <div class="flex flex-wrap gap-1.5 mt-2" v-if="selectedTicket.title && selectedTicket.title !== selectedTicket.service">
-                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-wider border border-slate-200">{{ selectedTicket.service }}</span>
-                      </div>
-                      <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span class="text-xs font-mono font-bold text-slate-400">#{{ selectedTicket.ticketId }}</span>
-                        <span class="text-slate-300">·</span>
-                        <span class="text-xs font-bold text-slate-500">{{ selectedTicket.unit }}</span>
-                        <span v-if="selectedTicket.is_approval_delayed" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide border bg-amber-100 text-amber-900 border-amber-300 shadow-2xs">
-                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                          Approval Delayed
-                        </span>
-                        <span v-else :class="['inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide border', getStatusBadge(selectedTicket.status)]">
-                          <span class="w-1.5 h-1.5 rounded-full" :class="getStatusDot(selectedTicket.status)"></span>
-                          {{ selectedTicket.statusLabel }}
-                        </span>
-                        <span v-if="selectedTicket.is_recategorized" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide border bg-sky-100 text-sky-900 border-sky-300 shadow-2xs">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                          </svg>
-                          Recategorized
-                        </span>
-                        <!-- Live Tracking Pulse Indicator -->
-                        <span v-if="syncDegraded" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-300">
-                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                          <span>Reconnecting...</span>
-                        </span>
-                        <span v-else class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span>Live Sync</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <!-- Manual Sync Button -->
-                    <button
-                      type="button"
-                      @click="syncOpenTicket(null, { manual: true })"
-                      :disabled="isManualSyncing"
-                      class="px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-emerald-200 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-60"
-                      title="Force refresh status from server"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" :class="{ 'animate-spin text-emerald-600': isManualSyncing }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      <span class="hidden sm:inline">{{ isManualSyncing ? 'Syncing...' : 'Sync Status' }}</span>
-                    </button>
-
-                    <button
-                      v-if="selectedTicket.status === 'pending'"
-                      @click="promptCancelTicket(selectedTicket)"
-                      class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl border border-rose-200/80 transition-all flex items-center gap-1 active:scale-95"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                      {{ isIncidentTicket(selectedTicket) ? 'Cancel Report' : 'Cancel Request' }}
-                    </button>
-                    <button @click="closeTimeline" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all active:scale-95 flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Modal Body -->
-                <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
-
-                  <!-- ========== TIMELINE STEPS ========== -->
-                  <div>
-                    <!-- Recategorization Notice Banner in Modal -->
-                    <div v-if="selectedTicket.is_recategorized" class="mb-5 p-4 bg-sky-50 border border-sky-200 rounded-2xl flex items-start gap-3 animate-fade-in shadow-xs">
-                      <div class="p-2 bg-sky-100 rounded-xl text-sky-700 shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                        </svg>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1 flex-wrap">
-                          <span class="text-[10px] font-black text-sky-900 uppercase tracking-widest">Nature of Work Adjusted by Administration</span>
-                          <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-sky-200 text-sky-900 border border-sky-300 uppercase tracking-wider">
-                            Updated
-                          </span>
-                        </div>
-                        <p class="text-xs text-sky-950 font-semibold leading-relaxed">
-                          Adjusted from <strong class="line-through text-slate-500">{{ selectedTicket.original_service_type || 'previous service' }}</strong> to <strong class="text-sky-900">{{ selectedTicket.service }}</strong> to match your problem description.
-                        </p>
-                        <p v-if="selectedTicket.recategorization_reason" class="text-xs text-sky-900 font-medium mt-1 italic">
-                          <span class="font-bold not-italic text-[10px] uppercase tracking-wider text-sky-950">Admin Note:</span> "{{ selectedTicket.recategorization_reason }}"
-                        </p>
-                        <p v-if="selectedTicket.recategorized_at" class="text-[11px] text-sky-700 font-medium mt-1">
-                          Updated on {{ formatDateTime(selectedTicket.recategorized_at) }}
-                        </p>
-                      </div>
-                    </div>
-
-                    <!-- Approval Delay Notice Banner in Modal -->
-                    <div v-if="selectedTicket.is_approval_delayed" class="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 animate-fade-in shadow-xs">
-                      <div class="p-2 bg-amber-100 rounded-xl text-amber-700 shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1 flex-wrap">
-                          <span class="text-[10px] font-black text-amber-900 uppercase tracking-widest">Approval Deferred / Delayed</span>
-                          <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-200 text-amber-900 border border-amber-300 uppercase tracking-wider">
-                            In Queue
-                          </span>
-                        </div>
-                        <p class="text-xs text-amber-950 font-semibold leading-relaxed">
-                          Approval for this request is temporarily held: <strong>{{ selectedTicket.approval_delay_reason || 'Awaiting materials procurement or clearance' }}</strong>.
-                        </p>
-                        <p class="text-xs text-amber-800 font-medium mt-1">
-                          The department will proceed with review once requirements are satisfied. You do not need to resubmit.
-                        </p>
-                        <div v-if="isOcularNotation(selectedTicket.notation)" class="mt-2.5 p-3 rounded-xl bg-white border border-sky-200 text-slate-800 space-y-1">
-                          <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                            <span class="text-[10px] font-black uppercase tracking-wider text-sky-900">Communicated Inspection Result</span>
-                          </div>
-                          <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed font-medium">
-                            {{ selectedTicket.notation }}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Ocular Materials Needed Checklist in Modal -->
-                    <RequestorMaterialsChecklist
-                      v-if="selectedTicket"
-                      :ticket="selectedTicket"
-                      @confirmed="handleMaterialsConfirmed"
-                    />
-
-                    <!-- Official Timeline Extension Notice Banner in Modal -->
-                    <div v-if="!isUnscheduledTicket(selectedTicket) && selectedTicket.is_extended && selectedTicket.extension_days > 0" class="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 animate-fade-in">
-                      <div class="p-2 bg-amber-100 rounded-xl text-amber-700 shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1 flex-wrap">
-                          <span class="text-[10px] font-black text-amber-800 uppercase tracking-widest">Timeline Extension Notice</span>
-                          <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-200 text-amber-800 border border-amber-300 uppercase tracking-wider">
-                            +{{ selectedTicket.extension_days }} Working Day(s)
-                          </span>
-                        </div>
-                        <p class="text-xs text-amber-900 font-semibold leading-relaxed">
-                          Target completion adjusted to <strong>{{ formatDate(selectedTicket.effective_target_date || selectedTicket.target_completion_date) }}</strong> (total duration: {{ selectedTicket.workingDays }} working days).
-                        </p>
-                        <p v-if="selectedTicket.extension_reason" class="text-xs text-amber-800 font-medium mt-1 italic">
-                          <span class="font-bold not-italic text-[10px] uppercase tracking-wider text-amber-900">Reason:</span> "{{ selectedTicket.extension_reason }}"
-                        </p>
-                      </div>
-                    </div>
-
-                    <!-- Official Staff Notation / News Update Notice Banner in Modal -->
-                    <div
-                      v-if="selectedTicket.notation || selectedTicket.hasNotation"
-                      :class="[
-                        'mb-5 p-4 rounded-2xl flex items-start gap-3 animate-fade-in shadow-xs border',
-                        isOcularNotation(selectedTicket.notation)
-                          ? 'bg-sky-50/80 border-sky-200'
-                          : 'bg-indigo-50/80 border-indigo-200'
-                      ]"
-                    >
-                      <div
-                        :class="[
-                          'p-2 rounded-xl shrink-0 mt-0.5',
-                          isOcularNotation(selectedTicket.notation)
-                            ? 'bg-sky-100 text-sky-700'
-                            : 'bg-indigo-100 text-indigo-700'
-                        ]"
-                      >
-                        <svg v-if="isOcularNotation(selectedTicket.notation)" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                        </svg>
-                        <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                        </svg>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1 flex-wrap">
-                          <span
-                            :class="[
-                              'text-[10px] font-black uppercase tracking-widest',
-                              isOcularNotation(selectedTicket.notation) ? 'text-sky-900' : 'text-indigo-900'
-                            ]"
-                          >
-                            {{ isOcularNotation(selectedTicket.notation) ? 'Ocular Assessment & Inspection Result' : (selectedTicket.unit ? `${selectedTicket.unit} Official Notation / Update` : 'Official Ticket Update / Recommendation') }}
-                          </span>
-                          <span
-                            :class="[
-                              'px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border',
-                              isOcularNotation(selectedTicket.notation)
-                                ? 'bg-sky-200 text-sky-900 border-sky-300'
-                                : 'bg-indigo-200 text-indigo-900 border-indigo-300'
-                            ]"
-                          >
-                            {{ isOcularNotation(selectedTicket.notation) ? 'Site Inspection Complete' : `From ${selectedTicket.unit || 'GSO'} Staff` }}
-                          </span>
-                        </div>
-                        <p
-                          :class="[
-                            'text-xs sm:text-sm text-slate-800 font-medium leading-relaxed bg-white/90 p-3 rounded-xl border shadow-2xs whitespace-pre-line',
-                            isOcularNotation(selectedTicket.notation) ? 'border-sky-200/80' : 'border-indigo-100 italic'
-                          ]"
-                        >
-                          {{ selectedTicket.notation }}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">{{ isIncidentTicket(selectedTicket) ? 'Report Progress' : 'Request Progress' }}</p>
-                    <div class="relative space-y-6">
-                      <!-- Continuous vertical connecting line behind all dots -->
-                      <div class="absolute top-4 bottom-4 left-4 -translate-x-1/2 w-0.5 bg-slate-200 pointer-events-none"></div>
-
-                      <div v-for="(step, index) in getSteps(selectedTicket)" :key="index" class="relative flex items-start gap-4">
-                        <!-- Step dot -->
-                        <div :class="[
-                          'relative z-10 shrink-0 w-8 h-8 rounded-full flex items-center justify-center ring-4 ring-white text-xs font-black transition-all duration-500',
-                          isStepCompleted(selectedTicket, index)
-                            ? 'bg-emerald-500 text-white shadow-emerald-500/30 shadow-md'
-                            : isStepActive(selectedTicket, index)
-                              ? getActiveDot(selectedTicket.status) + ' shadow-md'
-                              : 'bg-slate-200 text-slate-400'
-                        ]">
-                          <svg v-if="isStepCompleted(selectedTicket, index)" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                          </svg>
-                          <span v-else class="leading-none">{{ index + 1 }}</span>
-                        </div>
-
-                        <!-- Step content -->
-                        <div :class="['flex-1 min-w-0 pt-1 pb-1', !isStepCompleted(selectedTicket, index) && !isStepActive(selectedTicket, index) ? 'opacity-40' : '']">
-                          <div class="flex items-center gap-2">
-                            <h4 :class="['font-bold text-sm leading-tight', isStepCompleted(selectedTicket, index) || isStepActive(selectedTicket, index) ? 'text-slate-900' : 'text-slate-400']">
-                              {{ step.label }}
-                            </h4>
-                            <span v-if="isStepActive(selectedTicket, index)" :class="['px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest', getActiveStepBadge(selectedTicket.status)]">
-                              Current
-                            </span>
-                            <span v-else-if="isStepCompleted(selectedTicket, index) && (index === getSteps(selectedTicket).length - 1 || step.label === 'Job Finished')" class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-emerald-100 text-emerald-700">
-                              Completed
-                            </span>
-                          </div>
-                          <!-- Only show subtext if ticket was declined with an explanation -->
-                          <p v-if="step.label === 'Ticket Declined'" class="text-xs text-rose-600 font-semibold leading-relaxed mt-1">
-                            {{ getStepDescription(selectedTicket, step, index) }}
-                          </p>
-
-                          <!-- ---- FGMU/LEAU: View Digital Ticket (Step 2) ---- -->
-                          <template v-if="(selectedTicket.unit === 'FGMU' || selectedTicket.unit === 'LEAU') && index === 1">
-                            <button v-if="selectedTicket.currentStep >= 2" @click="showDigitalForm = !showDigitalForm" class="mt-3 px-3.5 py-2 bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-xs font-bold rounded-lg transition-all flex items-center gap-2 shadow-sm active:scale-95">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                              </svg>
-                              {{ showDigitalForm ? 'Hide Ticket Form' : 'View Digital Ticket' }}
-                            </button>
-                            <div v-if="showDigitalForm" class="mt-3 animate-fade-in">
-                              <DigitalFormCard :ticket="selectedTicket" color="emerald" @download="downloadAttachment" />
-                            </div>
-                          </template>
-
-                          <!-- ---- SSU: Incident Report (Step 1) ---- -->
-                          <template v-if="(selectedTicket.unit === 'SSU' || isIncidentTicket(selectedTicket)) && index === 0">
-                            <button v-if="selectedTicket.currentStep >= 1" @click="showDigitalForm = !showDigitalForm" class="mt-3 px-3.5 py-2 bg-white border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold rounded-lg transition-all flex items-center gap-2 shadow-sm active:scale-95">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                              </svg>
-                              {{ showDigitalForm ? 'Hide Report' : 'View Report' }}
-                            </button>
-                            <div v-if="showDigitalForm" class="mt-3 animate-fade-in">
-                              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                  <FormRow label="Incident Type" :value="selectedTicket.incident_type || selectedTicket.title || 'Security Incident'" />
-                                  <FormRow v-if="selectedTicket.who" label="Person(s) Involved" :value="selectedTicket.who" />
-                                  <FormRow label="When" :value="selectedTicket.when" />
-                                  <FormRow label="Where" :value="selectedTicket.where" />
-                                  <FormRow v-if="selectedTicket.incident_issues" label="Related Issues" :value="selectedTicket.incident_issues" />
-                                  <FormRow label="Narrative (How)" :value="selectedTicket.how || selectedTicket.description" full />
-                                </div>
-                                <AttachmentList v-if="selectedTicket.attachments?.length" :attachments="selectedTicket.attachments" @download="downloadAttachment" />
-                              </div>
-                            </div>
-                          </template>
-
-                          <!-- ---- SSU: Incident Report Step 3 — Dynamic investigation/notation tags ---- -->
-                          <template v-if="(selectedTicket.unit === 'SSU' || isIncidentTicket(selectedTicket)) && index === 2 && selectedTicket.currentStep >= 3">
-                            <div class="mt-3 flex flex-wrap gap-2">
-                              <span
-                                v-if="selectedTicket.isUnderInvestigation"
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-violet-100 text-violet-700 border border-violet-200"
-                              >
-                                <span class="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse"></span>
-                                Under Investigation
-                              </span>
-                              <span
-                                v-if="selectedTicket.hasNotation"
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-100 text-blue-700 border border-blue-200"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
-                                Notation Added
-                              </span>
-                            </div>
-                          </template>
-
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-
-
-                  <!-- ========== AWAITING RATING NOTICE IN TIMELINE ========== -->
-                  <div
-                    v-if="isFeedbackEligible(selectedTicket) && !selectedTicket.isClosed"
-                    class="bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-5 sm:p-6 text-left space-y-4 shadow-sm animate-fade-in"
-                  >
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div class="flex items-start gap-3.5">
-                        <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm shadow-amber-500/30">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div class="flex items-center gap-2 mb-1">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-200/80 text-amber-900 border border-amber-300">Action Required</span>
-                          </div>
-                          <h4 class="font-black text-slate-900 text-base sm:text-lg tracking-tight">Service Complete — Evaluation Required</h4>
-                          <p class="text-xs sm:text-sm text-slate-600 mt-1">The service has been completed by the assigned team. Please rate the service using the evaluation extension on the ticket card to finalize and close this ticket.</p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        @click="triggerRatingFromModal(selectedTicket)"
-                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm shrink-0 flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
-                      >
-                        <span>Rate on Ticket</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- ========== TICKET CLOSED STATE ========== -->
-                  <div
-                    v-if="selectedTicket.isClosed || selectedTicket.status === 'closed' || selectedTicket.status === 'completed' || (selectedTicket.unit === 'SSU' && selectedTicket.service === 'Incident Report' && selectedTicket.currentStep >= 4)"
-                    class="bg-slate-50 border border-slate-200 rounded-2xl p-8 flex flex-col items-center text-center"
-                  >
-                    <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mb-4">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <h4 class="font-black text-slate-900 text-base mb-1">Ticket Resolved</h4>
-                    <p v-if="selectedTicket.unit === 'SSU' && selectedTicket.service === 'Incident Report'" class="text-sm text-slate-500">
-                      This incident report has been resolved and archived by the SSU staff.
-                    </p>
-                    <p v-else class="text-sm text-slate-500">
-                      Thank you for your feedback! This ticket has been successfully closed.
-                    </p>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-          </Transition>
-        </Teleport>
+        <UserTicketTimelineModal
+          :selected-ticket="selectedTicket"
+          :is-manual-syncing="isManualSyncing"
+          :sync-degraded="syncDegraded"
+          :show-digital-form="showDigitalForm"
+          :close-timeline="closeTimeline"
+          :download-attachment="downloadAttachment"
+          :format-date="formatDate"
+          :format-date-time="formatDateTime"
+          :get-active-dot="getActiveDot"
+          :get-active-step-badge="getActiveStepBadge"
+          :get-status-badge="getStatusBadge"
+          :get-status-bg="getStatusBg"
+          :get-status-color="getStatusColor"
+          :get-status-dot="getStatusDot"
+          :get-step-description="getStepDescription"
+          :get-steps="getSteps"
+          :handle-materials-confirmed="handleMaterialsConfirmed"
+          :is-feedback-eligible="isFeedbackEligible"
+          :is-incident-ticket="isIncidentTicket"
+          :is-ocular-notation="isOcularNotation"
+          :is-step-active="isStepActive"
+          :is-step-completed="isStepCompleted"
+          :is-unscheduled-ticket="isUnscheduledTicket"
+          :prompt-cancel-ticket="promptCancelTicket"
+          :sync-open-ticket="syncOpenTicket"
+          :trigger-rating-from-modal="triggerRatingFromModal"
+          @toggle-digital-form="showDigitalForm = !showDigitalForm"
+        />
 
       </div>
 
@@ -1150,81 +269,14 @@
       </Teleport>
 
       <!-- Cancel Request Confirmation Modal -->
-      <Teleport to="body">
-        <Transition name="modal">
-          <div
-            v-if="showCancelModal"
-            class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
-            @click.self="showCancelModal = false"
-          >
-            <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 transform transition-all my-auto" @click.stop>
-              <div class="flex items-center gap-3.5 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 class="text-lg font-black text-slate-900 leading-tight">Cancel Service Request</h3>
-                  <p class="text-xs text-slate-500 font-medium">Ticket <span class="font-mono font-bold text-slate-700">#{{ ticketToCancel?.ticketId }}</span></p>
-                </div>
-              </div>
-
-              <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                Are you sure you want to cancel this request? This action cannot be undone once confirmed.
-              </p>
-
-              <!-- Quick Reasons -->
-              <div class="mb-3">
-                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">Reason for Cancellation</label>
-                <div class="flex flex-wrap gap-1.5 mb-2">
-                  <button
-                    v-for="r in ['Problem already solved', 'Submitted by mistake', 'Duplicate request', 'Schedule conflict']"
-                    :key="r"
-                    type="button"
-                    @click="cancellationReason = r"
-                    class="px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all"
-                    :class="cancellationReason === r ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
-                  >
-                    {{ r }}
-                  </button>
-                </div>
-                <textarea
-                  v-model="cancellationReason"
-                  rows="2"
-                  placeholder="Optional details or reason..."
-                  class="w-full text-xs p-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-400 focus:ring-0 transition-all placeholder:text-slate-400"
-                ></textarea>
-              </div>
-
-              <!-- Action buttons -->
-              <div class="flex items-center justify-end gap-2.5 mt-6">
-                <button
-                  type="button"
-                  @click="showCancelModal = false"
-                  class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all"
-                  :disabled="isCancelling"
-                >
-                  Keep Request
-                </button>
-                <button
-                  type="button"
-                  @click="executeCancelTicket"
-                  class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md shadow-rose-600/20 active:scale-95 flex items-center gap-2"
-                  :disabled="isCancelling"
-                >
-                  <svg v-if="isCancelling" class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                  </svg>
-                  <span>{{ isCancelling ? 'Cancelling...' : 'Confirm Cancellation' }}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </Transition>
-      </Teleport>
-
+      <UserCancelTicketModal
+        :show-cancel-modal="showCancelModal"
+        :ticket-to-cancel="ticketToCancel"
+        v-model:cancellation-reason="cancellationReason"
+        :is-cancelling="isCancelling"
+        :execute-cancel-ticket="executeCancelTicket"
+        @close="showCancelModal = false"
+      />
       <!-- Document & Attachment Viewer Modal -->
       <DocumentViewerModal
         v-model:isOpen="viewerModal.isOpen"
@@ -1238,18 +290,22 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onUnmounted, defineComponent, h } from 'vue';
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import DocumentViewerModal from '@/components/DocumentViewerModal.vue';
-import RequestorMaterialsChecklist from '@/components/RequestorMaterialsChecklist.vue';
+import UserTicketCard from './components/UserTicketCard.vue';
+import UserTicketTimelineModal from './components/UserTicketTimelineModal.vue';
+import UserCancelTicketModal from './components/UserCancelTicketModal.vue';
 import { debounce } from '@/utils/debounce';
 import { parseDateLocal } from '@/utils/workCalendar';
 import { useAuthStore } from '@/stores/auth';
 import { useNetworkStatus } from '@/utils/networkMonitor';
-import api from '@/api/client';
+import { fetchTicket, fetchMyRequests, cancelTicket } from '@/api/tickets';
+import { submitFeedback } from '@/api/feedback';
+import { handleAttachmentClick } from '@/utils/attachmentHelper';
 import { toast } from 'vue3-toastify';
-import Swal from 'sweetalert2';
+import { fireSwal } from '@/utils/swal';
 import {
   isBorrowingService,
   BORROWING_STEPS,
@@ -1344,85 +400,6 @@ const triggerRatingFromModal = (ticket) => {
   }, 100);
 };
 
-// ---- Sub-components defined inline to keep file self-contained ----
-
-/**
- * Reusable label/value pair for form detail display.
- */
-const FormRow = defineComponent({
-  props: { label: String, value: String, full: Boolean },
-  setup(props) {
-    return () => h('div', { class: props.full ? 'col-span-2' : '' }, [
-      h('p', { class: 'text-xs font-bold text-slate-500 uppercase tracking-wider mb-1' }, props.label),
-      props.full
-        ? h('p', { class: 'text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line p-3.5 sm:p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs' }, props.value || 'N/A')
-        : h('p', { class: 'text-sm font-bold text-slate-800 leading-relaxed' }, props.value || 'N/A'),
-    ]);
-  },
-});
-
-import { isDocxFile, isPdfFile, handleAttachmentClick, downloadAttachmentDirectly } from '@/utils/attachmentHelper';
-
-/**
- * Attachment list renderer for FGMU/LEAU/SSU digital forms.
- */
-const AttachmentList = defineComponent({
-  props: { attachments: Array },
-  emits: ['download'],
-  setup(props, { emit }) {
-    return () => props.attachments?.length
-      ? h('div', { class: 'mt-3 pt-3 border-t border-slate-200' }, [
-          h('p', { class: 'text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2' }, 'Attachments & Documents'),
-          h('div', { class: 'space-y-2' }, props.attachments.map(att => {
-            const isWord = isDocxFile(att.file_name, att.file_type);
-            const isPdf = isPdfFile(att.file_name, att.file_type);
-
-            return h('div', {
-              key: att.id,
-              class: 'w-full flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl hover:border-emerald-400 transition-all shadow-xs group',
-            }, [
-              h('div', { class: 'flex items-center gap-3 min-w-0 flex-1 cursor-pointer', onClick: () => emit('download', att) }, [
-                h('div', {
-                  class: `w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
-                    isWord ? 'bg-blue-50 text-blue-600 group-hover:bg-blue-100' :
-                    isPdf ? 'bg-rose-50 text-rose-600 group-hover:bg-rose-100' :
-                    'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100'
-                  }`
-                }, [
-                  h('svg', { xmlns: 'http://www.w3.org/2000/svg', class: 'h-4 w-4', fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor' },
-                    h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-width': '2', d: 'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z' })
-                  )
-                ]),
-                h('div', { class: 'min-w-0 flex-1' }, [
-                  h('p', { class: 'text-xs font-bold text-slate-700 truncate group-hover:text-emerald-700 transition-colors' }, att.file_name || 'Attachment'),
-                  h('p', { class: 'text-[10px] text-slate-400 font-medium' }, [
-                    att.file_size_bytes ? `${(att.file_size_bytes / 1024).toFixed(1)} KB` : 'Attached File',
-                    h('span', { class: 'mx-1' }, '•'),
-                    h('span', { class: isWord ? 'text-blue-600 font-bold' : isPdf ? 'text-rose-600 font-bold' : 'text-slate-500' }, isWord ? 'DOCX (Auto-download)' : isPdf ? 'PDF Document' : 'File')
-                  ]),
-                ]),
-              ]),
-              h('div', { class: 'flex items-center gap-1.5 shrink-0 ml-2' }, [
-                // If PDF, show explicit View button
-                isPdf ? h('button', {
-                  type: 'button',
-                  onClick: () => emit('download', att),
-                  class: 'px-2.5 py-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer',
-                }, 'Preview') : null,
-                // Direct download button for all
-                h('button', {
-                  type: 'button',
-                  onClick: () => downloadAttachmentDirectly(att),
-                  class: 'px-2.5 py-1 text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer',
-                  title: 'Download file'
-                }, 'Download'),
-              ]),
-            ]);
-          })),
-        ])
-      : null;
-  },
-});
 
 const isIncidentTicket = (t) => {
   if (!t) return false;
@@ -1467,88 +444,6 @@ const isInternalStaffDocument = (fileName) => {
   );
 };
 
-/**
- * Digital ticket card for FGMU/LEAU / Borrowing.
- */
-const DigitalFormCard = defineComponent({
-  props: { ticket: Object, color: { type: String, default: 'emerald' } },
-  emits: ['download'],
-  setup(props, { emit }) {
-    return () => {
-      const t = props.ticket || {};
-      const isBorrow = isBorrowingService(t);
-      const b = t.borrowing || t.details || {};
-
-      if (isBorrow) {
-        return h('div', { class: 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3' }, [
-          h('div', { class: 'grid grid-cols-2 gap-3' }, [
-            h(FormRow, { label: 'Date Requested', value: t.date }),
-            h(FormRow, { label: 'Service', value: t.service }),
-            h(FormRow, { label: 'Item/s Requested', value: b.item_name_requested || t.item_name_requested || 'N/A' }),
-            h(FormRow, { label: 'Quantity Needed', value: String(b.quantity_needed || t.quantity_needed || 1) }),
-            h(FormRow, { label: 'Pickup Date', value: (b.date_needed || t.date_needed) ? formatDate(b.date_needed || t.date_needed) : 'N/A' }),
-            h(FormRow, { label: 'Expected Return Date', value: (b.expected_return_date || t.expected_return_date) ? formatDate(b.expected_return_date || t.expected_return_date) : 'N/A' }),
-            h(FormRow, { label: 'Purpose of Use Details', value: b.purpose_project || t.purpose_project || t.description || 'N/A', full: true }),
-            ...(b.assigned_quantity ? [h(FormRow, { label: 'Assigned Quantity', value: `${b.assigned_quantity} unit(s)` })] : []),
-            ...(b.return_condition ? [h(FormRow, { label: 'Return Condition', value: String(b.return_condition).toUpperCase() })] : []),
-          ]),
-          ...(t.attachments?.length ? [h(AttachmentList, { attachments: t.attachments, onDownload: (att) => emit('download', att) })] : []),
-        ]);
-      }
-
-      return h('div', { class: 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3' }, [
-        h('div', { class: 'grid grid-cols-2 gap-3' }, [
-          h(FormRow, { label: 'Date', value: t.date }),
-          h(FormRow, { label: 'Service', value: t.service }),
-          h(FormRow, { label: 'Location', value: t.location || 'Main Campus' }),
-          h(FormRow, { label: 'Office / Room', value: t.office_room || 'N/A' }),
-          ...((!isUnscheduledTicket(t) && t.implementationDate) ? [h(FormRow, { label: 'Implementation Date', value: t.implementationDate })] : []),
-          ...((!isUnscheduledTicket(t) && t.workingDays) ? [h(FormRow, { label: 'Target Working Days', value: `${t.workingDays} Day(s)` + (t.extension_days > 0 ? ` (+${t.extension_days}d ext)` : '') })] : []),
-          ...((!isUnscheduledTicket(t) && (t.effective_target_date || t.target_completion_date)) ? [h(FormRow, { label: 'Target Completion Date', value: formatDate(t.effective_target_date || t.target_completion_date) })] : []),
-          ...(t.description ? [h(FormRow, { label: 'Job Particular / Description', value: t.description, full: true })] : []),
-        ]),
-        ...(t.attachments?.length ? [h(AttachmentList, { attachments: t.attachments, onDownload: (att) => emit('download', att) })] : []),
-      ]);
-    };
-  },
-});
-
-/**
- * Styled checkbox item with enhanced touch target and clear typography.
- */
-const CheckboxItem = defineComponent({
-  props: { modelValue: Boolean, label: String },
-  emits: ['update:modelValue'],
-  setup(props, { emit }) {
-    return () => h('label', { class: 'flex items-center gap-3 cursor-pointer group select-none py-1' }, [
-      h('div', {
-        class: `relative flex-shrink-0 w-6 h-6 border-2 rounded-lg overflow-hidden transition-all duration-150 shadow-2xs ${
-          props.modelValue ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white group-hover:border-emerald-500'
-        }`
-      }, [
-        h('input', {
-          type: 'checkbox',
-          checked: props.modelValue,
-          class: 'absolute inset-0 opacity-0 cursor-pointer',
-          onChange: (e) => emit('update:modelValue', e.target.checked)
-        }),
-        props.modelValue ? h('svg', {
-          class: 'absolute inset-0 w-full h-full p-1 text-white',
-          fill: 'none',
-          viewBox: '0 0 24 24',
-          stroke: 'currentColor',
-          'stroke-width': '3'
-        }, h('path', {
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-          d: 'M5 13l4 4L19 7'
-        })) : null,
-      ]),
-      h('span', { class: 'text-sm sm:text-base font-semibold text-slate-700 group-hover:text-slate-900 transition-colors' }, props.label),
-    ]);
-  },
-});
-
 // ---- Document & Attachment Preview ----
 const downloadAttachment = async (att) => {
   await handleAttachmentClick(att, (blob, att) => {
@@ -1558,46 +453,6 @@ const downloadAttachment = async (att) => {
     viewerModal.fileUrl = '';
     viewerModal.isOpen = true;
   });
-};
-
-const openJobRequestFormViewer = async (ticket) => {
-  try {
-    const ticketId = ticket.ticketId || ticket.id;
-    viewerModal.title = `FGMU Job Request Form - #${ticketId}`;
-    
-    // Check if DOCX or PDF attachment already exists in ticket attachments
-    const existingDocxAtt = (ticket.attachments || []).find(a => 
-      a.file_name && 
-      (a.file_name.toLowerCase().includes('job request form') || a.file_name.toLowerCase().includes('job_order') || a.file_name.toLowerCase().includes('fgmu')) &&
-      a.file_name.toLowerCase().endsWith('.docx')
-    );
-    const existingPdfAtt = (ticket.attachments || []).find(a => 
-      a.file_name && 
-      (a.file_name.toLowerCase().includes('job request form') || a.file_name.toLowerCase().includes('fgmu')) &&
-      a.file_name.toLowerCase().endsWith('.pdf')
-    );
-    
-    if (existingDocxAtt) {
-      viewerModal.fileName = existingDocxAtt.file_name;
-      const response = await api.get(`attachments/${existingDocxAtt.id}`, { responseType: 'blob' });
-      viewerModal.fileBlob = response.data;
-    } else if (existingPdfAtt) {
-      viewerModal.fileName = existingPdfAtt.file_name;
-      const response = await api.get(`attachments/${existingPdfAtt.id}`, { responseType: 'blob' });
-      viewerModal.fileBlob = new Blob([response.data], { type: 'application/pdf' });
-    } else {
-      viewerModal.fileName = `FGMU Job Request Form - #${ticketId}.docx`;
-      const { generateFgmuJobRequestFormDocxBlob } = await import('@/utils/fgmuDocxGenerator');
-      const blob = await generateFgmuJobRequestFormDocxBlob(ticket, ticket.feedback);
-      viewerModal.fileBlob = blob;
-    }
-    
-    viewerModal.fileUrl = '';
-    viewerModal.isOpen = true;
-  } catch (err) {
-    console.error('Failed to open FGMU Job Request Form:', err);
-    toast.error('Failed to load Job Request Form document preview.');
-  }
 };
 
 // ---- Route highlight ----
@@ -1755,7 +610,7 @@ const mapTicketData = (t) => {
 };
 
 // Dedicated Single-Ticket Live Synchronization with fault tolerance
-const syncOpenTicket = async (targetId = null, { manual = false, silent = false } = {}) => {
+const syncOpenTicket = async (targetId = null, { manual = false, silent: _silent = false } = {}) => {
   const tId = targetId || selectedTicket.value?.ticketId || selectedTicket.value?.id;
   if (!tId) return;
 
@@ -1771,7 +626,7 @@ const syncOpenTicket = async (targetId = null, { manual = false, silent = false 
 
   const start = Date.now();
   try {
-    const res = await api.get(`tickets/${tId}`);
+    const res = await fetchTicket(tId);
     const rawTicket = res.data?.data?.ticket;
     if (rawTicket) {
       const mapped = mapTicketData(rawTicket);
@@ -1880,7 +735,7 @@ const fetchTickets = async (force = false) => {
   ticketsAbort = new AbortController();
 
   try {
-    const activeRes = await api.get('tickets/my-requests', { signal: ticketsAbort.signal });
+    const activeRes = await fetchMyRequests({ signal: ticketsAbort.signal });
     if (requestId !== ticketsRequestSeq || !isTicketsAlive) return;
 
     ticketsRetryAttempts = 0;
@@ -2031,8 +886,12 @@ const handleNetworkRestored = () => {
   }
 };
 
+let lastFocusRefreshAt = 0;
 const handleFocusOrVisibility = () => {
   if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+    const now = Date.now();
+    if (now - lastFocusRefreshAt < 3000) return;
+    lastFocusRefreshAt = now;
     fetchTickets(true);
     if (selectedTicket.value) {
       syncOpenTicket(selectedTicket.value.ticketId || selectedTicket.value.id, { silent: true });
@@ -2050,15 +909,13 @@ onMounted(() => {
   pollingInterval = setInterval(() => {
     if (document.hidden) return;
     fetchTickets();
-  }, 12000);
+  }, 45000);
 
-  // Tab Focus & Visibility change recovery
+  // Tab Focus & Visibility change recovery (3s shared cooldown prevents double-fire)
   window.addEventListener('focus', handleFocusOrVisibility);
   document.addEventListener('visibilitychange', handleFocusOrVisibility);
 
-  // Auto-recovery when internet / network connectivity restores (via browser events and network monitor)
-  window.addEventListener('online', handleNetworkRestored);
-  window.addEventListener('network:reconnected', handleNetworkRestored);
+  // Single reconnect handler (networkMonitor already listens to browser 'online')
   unregisterReconnected = onReconnected(() => {
     handleNetworkRestored();
   });
@@ -2073,8 +930,6 @@ onUnmounted(() => {
   isFetchingTickets = false;
   window.removeEventListener('focus', handleFocusOrVisibility);
   document.removeEventListener('visibilitychange', handleFocusOrVisibility);
-  window.removeEventListener('online', handleNetworkRestored);
-  window.removeEventListener('network:reconnected', handleNetworkRestored);
   if (unregisterReconnected) unregisterReconnected();
   if (pollingInterval) clearInterval(pollingInterval);
   if (modalSyncTimer) clearInterval(modalSyncTimer);
@@ -2179,7 +1034,7 @@ const focusAwaitingRatingTicket = () => {
 
 const handleNewRequestClick = () => {
   if (awaitingRatingCount.value > 0) {
-    Swal.fire({
+    fireSwal({
       icon: 'warning',
       title: 'Evaluation Required',
       text: `Under GSO policy, you cannot request a new service until you have submitted your rating and remarks for your previous completed ${awaitingRatingCount.value > 1 ? 'jobs' : 'job'} (${awaitingRatingCount.value} pending).`,
@@ -2211,12 +1066,12 @@ const openTimeline = (ticket) => {
   // Immediately fetch freshest status from server
   syncOpenTicket(tId, { silent: true });
 
-  // Dedicated active heartbeat polling while modal is open (every 3.5s)
+  // Dedicated active heartbeat polling while modal is open (ultra-lightweight 15s)
   if (modalSyncTimer) clearInterval(modalSyncTimer);
   modalSyncTimer = setInterval(() => {
     if (!selectedTicket.value || document.hidden) return;
     syncOpenTicket(selectedTicket.value.ticketId || selectedTicket.value.id, { silent: true });
-  }, 3500);
+  }, 15000);
 };
 
 const closeTimeline = () => {
@@ -2250,7 +1105,7 @@ const executeCancelTicket = async () => {
   isCancelling.value = true;
   try {
     const ticketId = ticketToCancel.value.ticketId || ticketToCancel.value.id;
-    await api.patch(`tickets/${ticketId}/cancel`, {
+    await cancelTicket(ticketId, {
       reason: cancellationReason.value || 'Cancelled by requestor'
     });
     toast.success('Your service request has been cancelled.');
@@ -2578,7 +1433,7 @@ const closeTicket = async (ticket) => {
       if (nr.lackSkills)      payload.delay_reasons.push('lackSkills');
     }
 
-    await api.post('feedback', payload);
+    await submitFeedback(payload);
     ticket.isClosed    = true;
     ticket.status      = 'closed';
     ticket.statusLabel = 'Closed';

@@ -1,37 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <router-link to="/user/dashboard" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <span class="text">Dashboard</span>
-      </router-link>
-      <router-link to="/user/tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-        </svg>
-        <span class="text">My Tickets</span>
-      </router-link>
-      <div class="mt-8 mb-4 px-4">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">Archived Tickets</p>
-      </div>
-      <router-link to="/user/completed-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-        </svg>
-        <span class="text">Completed Tickets</span>
-      </router-link>
-
-      <div class="my-4 border-t border-white/5 mx-2"></div>
-
-      <router-link to="/user/edit-profile" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span class="text">Account Settings</span>
-      </router-link>
-    </template>
 
     <template #header-title>
       <h2 class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight truncate">
@@ -66,8 +34,8 @@
         <div data-tour="user-hero-banner" class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-emerald-800 p-5 sm:p-8 shadow-xl">
           <!-- Background decorations -->
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
-            <div class="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full blur-2xl"></div>
-            <div class="absolute -bottom-8 -left-8 w-40 h-40 bg-black/10 rounded-full blur-2xl"></div>
+            <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);"></div>
+            <div class="absolute -bottom-8 -left-8 w-40 h-40 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(0,0,0,0.12) 0%, transparent 70%);"></div>
             <div class="absolute top-1/2 right-24 w-32 h-32 bg-emerald-400/10 rounded-full blur-xl"></div>
           </div>
 
@@ -78,7 +46,7 @@
               <p class="text-emerald-100 text-xs sm:text-base font-medium mt-1 leading-relaxed">Submit a new service request to the GSO in seconds.</p>
               <div
                 role="note"
-                class="mt-4 flex items-start gap-3 rounded-xl bg-emerald-950/35 border border-emerald-400/30 px-4 py-3 text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed backdrop-blur-xs"
+                class="mt-4 flex items-start gap-3 rounded-xl bg-emerald-950/35 border border-emerald-400/30 px-4 py-3 text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-300 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -204,7 +172,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                       </svg>
                       <!-- Pulse ring for active tickets -->
-                      <span v-if="update.status === 'processing'" class="absolute inset-0 rounded-xl ring-2 ring-blue-400 animate-ping opacity-50"></span>
+                      <span v-if="update.status === 'processing'" class="absolute inset-0 rounded-xl ring-2 ring-blue-400 opacity-50"></span>
                     </div>
                   </div>
 
@@ -281,10 +249,10 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/api/client';
-import Swal from 'sweetalert2';
+import { fetchMyRequests, fetchCompletedTickets } from '@/api/tickets';
+import { fireSwal } from '@/utils/swal';
 import { useNetworkStatus } from '@/utils/networkMonitor';
 import { isBorrowingService, getBorrowingStatusLabel } from '@/utils/borrowing';
 
@@ -330,7 +298,7 @@ const goToRatePreviousJobs = () => {
 const handleNewRequestClick = () => {
   if (hasAwaitingRating.value) {
     const count = awaitingRatingTickets.value.length;
-    Swal.fire({
+    fireSwal({
       icon: 'warning',
       title: 'Evaluation Required',
       text: `Under GSO policy, you cannot request a new service until you have submitted your rating and remarks for your previous completed ${count > 1 ? 'jobs' : 'job'} (${count} pending).`,
@@ -484,8 +452,8 @@ const getStatusDescription = (status) => {
 const fetchDashboardData = async () => {
   try {
     const [activeRes, completedRes] = await Promise.all([
-      api.get('tickets/my-requests'),
-      api.get('tickets/completed'),
+      fetchMyRequests(),
+      fetchCompletedTickets({ params: { per_page: 25 } }),
     ]);
 
     if (activeRes.data?.data?.tickets) {
@@ -538,14 +506,14 @@ const fetchDashboardData = async () => {
 
 let pollingInterval = null;
 
+let lastFocusRefreshAt = 0;
 const handleFocusOrVisibility = () => {
   if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+    const now = Date.now();
+    if (now - lastFocusRefreshAt < 3000) return;
+    lastFocusRefreshAt = now;
     fetchDashboardData();
   }
-};
-
-const handleNetworkSync = () => {
-  fetchDashboardData();
 };
 
 onMounted(() => {
@@ -554,13 +522,12 @@ onMounted(() => {
   pollingInterval = setInterval(() => {
     if (document.hidden) return;
     fetchDashboardData();
-  }, 35000);
+  }, 60000);
 
   window.addEventListener('focus', handleFocusOrVisibility);
   document.addEventListener('visibilitychange', handleFocusOrVisibility);
-  window.addEventListener('online', handleNetworkSync);
-  window.addEventListener('network:reconnected', handleNetworkSync);
 
+  // Single reconnect handler (avoids 3x simultaneous refresh)
   unregisterReconnected = onReconnected(() => {
     fetchDashboardData();
   });
@@ -569,8 +536,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('focus', handleFocusOrVisibility);
   document.removeEventListener('visibilitychange', handleFocusOrVisibility);
-  window.removeEventListener('online', handleNetworkSync);
-  window.removeEventListener('network:reconnected', handleNetworkSync);
   if (unregisterReconnected) unregisterReconnected();
   if (pollingInterval) clearInterval(pollingInterval);
 });

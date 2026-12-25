@@ -186,21 +186,7 @@ const handleLogin = async () => {
   remainingAttemptsNotice.value = null;
 
   try {
-    let submittedIdentifier = identifier.value.trim();
-
-    // Administrative shortcut: appends '@email.com' if mock username is entered without domain.
-    const adminMockAccounts = [
-      'director',
-      'superadmin',
-      'systemadmin',
-      'sysadmin',
-      'fgmu-admin',
-      'leau-admin',
-      'ssu-admin'
-    ];
-    if (adminMockAccounts.includes(submittedIdentifier.toLowerCase())) {
-      submittedIdentifier = `${submittedIdentifier.toLowerCase()}@email.com`;
-    }
+    const submittedIdentifier = identifier.value.trim();
 
     const result = await authStore.login(submittedIdentifier, password.value);
 
@@ -322,7 +308,7 @@ const cancelMfa = () => {
     <!-- Background Image & Gradient -->
     <div class="absolute inset-0 z-0 overflow-hidden bg-slate-50">
       <img 
-        src="https://upload.wikimedia.org/wikipedia/commons/e/e8/Benguet_State_University_Main_Gate.jpg" 
+        src="/auth-campus-bg.svg" 
         alt="" 
         class="w-full h-full object-cover opacity-20 filter grayscale animate-ken-burns"
       />
@@ -348,7 +334,7 @@ const cancelMfa = () => {
     </router-link>
 
     <!-- Main Login Card -->
-    <div class="relative z-10 w-full max-w-md p-5 sm:p-8 rounded-3xl sm:rounded-[2rem] border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-2xl transition-all duration-300 flex flex-col justify-center my-auto">
+    <div class="relative z-10 w-full max-w-md p-5 sm:p-8 rounded-3xl sm:rounded-[2rem] border border-slate-200/80 bg-white/95 shadow-2xl transition-all duration-300 flex flex-col justify-center my-auto">
       
       <!-- Mobile In-Card University Branding (displayed inline in document flow so it never floats or covers inputs) -->
       <router-link to="/" class="sm:hidden flex items-center gap-3 mb-5 p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 hover:bg-emerald-100/60 transition-colors shadow-xs">
@@ -390,7 +376,7 @@ const cancelMfa = () => {
       <!-- Standard Login Flow (When NOT in MFA Step) -->
       <template v-if="!isMfaStep">
         <!-- Maintenance Mode Banner -->
-        <div v-if="isMaintenanceActive" class="mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-300 text-amber-950 animate-fade-in shrink-0 shadow-xs text-left backdrop-blur-sm">
+        <div v-if="isMaintenanceActive" class="mb-5 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-300 text-amber-950 animate-fade-in shrink-0 shadow-xs text-left">
           <div class="flex items-start gap-3">
             <div class="p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0 mt-0.5 border border-amber-200/80 shadow-xs">
               <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -407,7 +393,7 @@ const cancelMfa = () => {
         </div>
 
         <!-- Account Temporarily Locked Banner (5 failed attempts -> 15 min lock) -->
-        <div v-if="isAccountLocked" class="mb-6 p-4 sm:p-5 rounded-2xl bg-rose-50/95 border border-rose-200 text-rose-950 animate-fade-in shrink-0 shadow-sm text-left backdrop-blur-sm">
+        <div v-if="isAccountLocked" class="mb-6 p-4 sm:p-5 rounded-2xl bg-rose-50/95 border border-rose-200 text-rose-950 animate-fade-in shrink-0 shadow-sm text-left">
           <div class="flex items-start gap-3.5">
             <div class="p-2.5 rounded-2xl bg-rose-100 text-rose-700 shrink-0 mt-0.5 border border-rose-200/60 shadow-xs">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

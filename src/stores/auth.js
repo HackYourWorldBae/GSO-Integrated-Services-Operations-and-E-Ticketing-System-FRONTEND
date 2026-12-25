@@ -13,6 +13,7 @@ import {
 } from '@/api/auth';
 import { setClientAuthToken } from '@/api/client';
 import { broadcastAuthEvent, setupCrossTabSessionSync } from '@/utils/sessionSync';
+import { fetchAuthMediaBlobUrl, revokeAuthMediaUrl } from '@/utils/authMediaHelper';
 
 /**
  * Storage Helpers — guarantees consistent synchronization across both localStorage
@@ -21,10 +22,10 @@ import { broadcastAuthEvent, setupCrossTabSessionSync } from '@/utils/sessionSyn
 const savePermissionsCache = (perms) => {
   const list = Array.isArray(perms) ? perms : [];
   if (typeof localStorage !== 'undefined') {
-    try { localStorage.setItem('permissions', JSON.stringify(list)); } catch {}
+    try { localStorage.setItem('permissions', JSON.stringify(list)); } catch { /* storage unavailable */ }
   }
   if (typeof sessionStorage !== 'undefined') {
-    try { sessionStorage.setItem('permissions', JSON.stringify(list)); } catch {}
+    try { sessionStorage.setItem('permissions', JSON.stringify(list)); } catch { /* storage unavailable */ }
   }
 };
 
@@ -34,14 +35,14 @@ const clearAuthStorage = () => {
       localStorage.removeItem('token');
       localStorage.removeItem('auth');
       localStorage.removeItem('permissions');
-    } catch {}
+    } catch { /* storage unavailable */ }
   }
   if (typeof sessionStorage !== 'undefined') {
     try {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('auth');
       sessionStorage.removeItem('permissions');
-    } catch {}
+    } catch { /* storage unavailable */ }
   }
 };
 
@@ -55,9 +56,10 @@ const clearAuthStorage = () => {
  * Includes proactive session heartbeat monitoring for strictly enforcing 1 session per user.
  */
 export const useAuthStore = defineStore('auth', () => {
-  const user        = ref(null);
-  const role        = ref(null);
-  const token       = ref(null);
+  const user            = ref(null);
+  const role            = ref(null);
+  const token           = ref(null);
+  const sessionVerified = ref(false);
   const permissions = ref(
     typeof window !== 'undefined'
       ? JSON.parse(
@@ -132,11 +134,46 @@ export const useAuthStore = defineStore('auth', () => {
   const avatarBlobPreview = ref(null);
 
   const setAvatarBlobPreview = (blobUrl) => {
+    if (avatarBlobPreview.value && avatarBlobPreview.value !== blobUrl) {
+      revokeAuthMediaUrl(avatarBlobPreview.value);
+    }
     avatarBlobPreview.value = blobUrl || null;
   };
 
+  let avatarFetchToken = 0;
+  const loadAuthenticatedAvatar = async (u = user.value) => {
+    if (!u || !u.id || !u.avatar_path) {
+      setAvatarBlobPreview(null);
+      return;
+    }
+    if (
+      typeof u.avatar_path === 'string' &&
+      (u.avatar_path.startsWith('http://') ||
+       u.avatar_path.startsWith('https://') ||
+       u.avatar_path.startsWith('data:') ||
+       u.avatar_path.startsWith('blob:'))
+    ) {
+      setAvatarBlobPreview(u.avatar_path);
+      return;
+    }
+    const reqToken = ++avatarFetchToken;
+    try {
+      const versionKey = encodeURIComponent(u.avatar_path || u.updated_at || avatarVersion.value);
+      const blobUrl = await fetchAuthMediaBlobUrl(`/auth/avatar/${u.id}?v=${versionKey}&t=${avatarVersion.value}`);
+      if (reqToken === avatarFetchToken) {
+        setAvatarBlobPreview(blobUrl);
+      } else {
+        revokeAuthMediaUrl(blobUrl);
+      }
+    } catch {
+      if (reqToken === avatarFetchToken) {
+        setAvatarBlobPreview(null);
+      }
+    }
+  };
+
   const updateAvatar = (updatedUser) => {
-    avatarBlobPreview.value = null;
+    setAvatarBlobPreview(null);
     if (updatedUser) {
       user.value = { ...(user.value || {}), ...updatedUser };
       if (updatedUser.role) {
@@ -147,6 +184,9 @@ export const useAuthStore = defineStore('auth', () => {
       }
     }
     avatarVersion.value = Date.now();
+    if (typeof window !== 'undefined' && user.value?.avatar_path) {
+      loadAuthenticatedAvatar(user.value);
+    }
   };
 
   const setUser = (updatedUser) => {
@@ -163,10 +203,15 @@ export const useAuthStore = defineStore('auth', () => {
   };
 
   watch(
-    () => user.value?.avatar_path,
-    (newPath, oldPath) => {
-      if (newPath !== oldPath) {
+    () => [user.value?.id, user.value?.avatar_path],
+    ([newId, newPath], [oldId, oldPath] = []) => {
+      if (newPath !== oldPath || newId !== oldId) {
         avatarVersion.value = Date.now();
+        if (typeof window !== 'undefined' && newId && newPath && sessionVerified.value) {
+          loadAuthenticatedAvatar(user.value);
+        } else if (!newPath) {
+          setAvatarBlobPreview(null);
+        }
       }
     }
   );
@@ -409,9 +454,13 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
+  let lastSessionFocusCheckAt = 0;
   const handleWindowFocusOrVisible = () => {
     if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      const now = Date.now();
+      if (now - lastSessionFocusCheckAt < 3000) return;
       if (!window.__gso_session_superseded && isAuthenticated.value) {
+        lastSessionFocusCheckAt = now;
         verifySession();
       }
     }
@@ -437,10 +486,11 @@ export const useAuthStore = defineStore('auth', () => {
       verifySession();
     }, 1500);
 
-    // Poll every 30 seconds while session is active (focus/visibility change sync immediately)
+    // Poll every 60 seconds while tab is visible (ultra-lightweight for Intel i3 / 4GB RAM)
     heartbeatIntervalId = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       verifySession();
-    }, 30000);
+    }, 60000);
 
     window.addEventListener('focus', handleWindowFocusOrVisible);
     document.addEventListener('visibilitychange', handleWindowFocusOrVisible);
@@ -563,12 +613,14 @@ export const useAuthStore = defineStore('auth', () => {
       const jwtToken = data.access_token;
       const userPerms = userData.permissions || [];
 
-      user.value        = userData;
-      role.value        = userData.role;
-      permissions.value = userPerms;
-      token.value       = jwtToken;
+      user.value            = userData;
+      role.value            = userData.role;
+      permissions.value     = userPerms;
+      token.value           = jwtToken;
+      sessionVerified.value = true;
 
       savePermissionsCache(userPerms);
+      loadAuthenticatedAvatar(userData);
 
       window.__gso_session_superseded = false;
 
@@ -625,12 +677,14 @@ export const useAuthStore = defineStore('auth', () => {
       const jwtToken  = data.access_token;
       const userPerms = userData?.permissions || [];
 
-      user.value        = userData;
-      role.value        = userData?.role;
-      permissions.value = userPerms;
-      token.value       = jwtToken;
+      user.value            = userData;
+      role.value            = userData?.role;
+      permissions.value     = userPerms;
+      token.value           = jwtToken;
+      sessionVerified.value = true;
 
       savePermissionsCache(userPerms);
+      loadAuthenticatedAvatar(userData);
 
       window.__gso_session_superseded = false;
 
@@ -692,10 +746,12 @@ export const useAuthStore = defineStore('auth', () => {
     } catch {
       // Clean up client state regardless of network failure
     } finally {
-      user.value        = null;
-      role.value        = null;
-      permissions.value = [];
-      token.value       = null;
+      setAvatarBlobPreview(null);
+      user.value            = null;
+      role.value            = null;
+      permissions.value     = [];
+      token.value           = null;
+      sessionVerified.value = false;
       clearAuthStorage();
       broadcastAuthEvent('AUTH_LOGOUT');
     }
@@ -708,18 +764,22 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await getMe();
       const userData = response.data.data.user;
-      user.value        = userData;
-      role.value        = userData.role;
-      permissions.value = userData.permissions || [];
+      user.value            = userData;
+      role.value            = userData.role;
+      permissions.value     = userData.permissions || [];
+      sessionVerified.value = true;
       savePermissionsCache(permissions.value);
+      loadAuthenticatedAvatar(userData);
       startSessionHeartbeat();
       return true;
     } catch {
       stopSessionHeartbeat();
-      user.value        = null;
-      role.value        = null;
-      permissions.value = [];
-      token.value       = null;
+      setAvatarBlobPreview(null);
+      user.value            = null;
+      role.value            = null;
+      permissions.value     = [];
+      token.value           = null;
+      sessionVerified.value = true; // Verified with server (unauthenticated)
       clearAuthStorage();
       return false;
     }
@@ -856,6 +916,8 @@ export const useAuthStore = defineStore('auth', () => {
     role,
     token,
     permissions,
+    sessionVerified,
+    loadAuthenticatedAvatar,
     isAuthenticated,
     fullName,
     nameExtension,

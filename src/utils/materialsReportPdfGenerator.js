@@ -88,7 +88,6 @@ export const buildMaterialsReportDocDefinition = (data, logoDataUrl) => {
 
   const docControlNo = buildDocumentControlNo(filter);
   const periodLabel = filter.label || 'Consolidated Period';
-  const directorName = data.director_name || 'Office of the Director, General Services Office';
   const totalWorth = Number(materialsSummary.total_worth || 0);
   const totalQty = Number(materialsSummary.total_quantity || 0);
   const totalRecords = items.length;
@@ -196,7 +195,7 @@ export const buildMaterialsReportDocDefinition = (data, logoDataUrl) => {
     pageMargins: [36, 110, 36, 45],
 
     // ── Repeating Page Header ────────────────────────────────────────────────
-    header: (currentPage, pageCount) => ({
+    header: (_currentPage, _pageCount) => ({
       margin: [36, 16, 36, 0],
       stack: [
         {

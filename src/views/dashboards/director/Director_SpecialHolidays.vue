@@ -1,8 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <DirectorSidebar />
-    </template>
 
     <template #header-title>
       <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
@@ -18,8 +15,8 @@
           class="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-amber-950 text-white shadow-xl border border-amber-900/40 relative overflow-hidden"
         >
           <!-- Background Ambient Glow -->
-          <div class="absolute -right-20 -top-20 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(245,158,11,0.16) 0%, transparent 70%);"></div>
+          <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(16,185,129,0.14) 0%, transparent 70%);"></div>
 
           <div class="relative z-10 max-w-3xl space-y-2.5">
             <div class="flex items-center gap-2 flex-wrap">
@@ -975,7 +972,7 @@
         <Teleport to="body">
           <div
             v-if="showModal"
-            class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+            class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
             @click.self="showModal = false"
           >
             <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-auto">
@@ -1184,12 +1181,11 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import DirectorSidebar from './DirectorSidebar.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { useOperationsHubStore } from '@/stores/operationsHub';
 import { formatDateToYmd } from '@/utils/workCalendar';
 import { toast } from 'vue3-toastify';
-import Swal from 'sweetalert2';
+import { fireSwal } from '@/utils/swal';
 
 const operationsStore = useOperationsHubStore();
 
@@ -1628,9 +1624,9 @@ const handleSaveHolidaySubmit = async () => {
 };
 
 const handleDeleteHoliday = async (h) => {
-  const result = await Swal.fire({
+  const result = await fireSwal({
     title: 'Remove Non-Working Day?',
-    html: `Are you sure you want to remove <strong>${h.name}</strong> (${formatHolidayDate(h.holiday_date)}) from the calendar registry?`,
+    text: `Are you sure you want to remove ${h.name} (${formatHolidayDate(h.holiday_date)}) from the calendar registry?`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#e11d48',

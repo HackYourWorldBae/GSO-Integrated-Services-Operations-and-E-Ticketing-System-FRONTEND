@@ -9,7 +9,7 @@
  *  - PDF / Images: Preview in modal or new tab with options to download.
  */
 
-import api from '@/api/client';
+import { fetchAttachmentBlob } from '@/api/attachments';
 import { toast } from 'vue3-toastify';
 
 /**
@@ -100,7 +100,7 @@ export const downloadAttachmentDirectly = async (att) => {
     return;
   }
   try {
-    const response = await api.get(`attachments/${att.id}`, { responseType: 'blob' });
+    const response = await fetchAttachmentBlob(att.id);
     const isWord = isDocxFile(att.file_name, att.file_type);
     const mime = isWord
       ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -139,7 +139,7 @@ export const handleAttachmentClick = async (att, onOpenPreview) => {
 
   // Rule: PDF / Image files load and open in preview modal
   try {
-    const response = await api.get(`attachments/${att.id}`, { responseType: 'blob' });
+    const response = await fetchAttachmentBlob(att.id);
     const mime = isPdfFile(fileName, fileType)
       ? 'application/pdf'
       : (fileType || 'application/octet-stream');

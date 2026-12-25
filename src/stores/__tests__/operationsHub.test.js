@@ -269,4 +269,58 @@ describe('Operations Hub Store & Dynamic Calendar Tests', () => {
     expect(store.workingHours.exclude_saturday).toBe(true);
     expect(store.workingHours.exclude_sunday).toBe(false);
   });
+
+  it('does not set isInitialized on 401/error and retries cleanly when called again', async () => {
+    const store = useOperationsHubStore();
+
+    api.get.mockRejectedValueOnce({ response: { status: 401 }, message: 'Unauthorized' });
+    api.get.mockRejectedValueOnce({ response: { status: 401 }, message: 'Unauthorized' });
+
+    await store.initOperationsHub();
+    expect(store.isInitialized).toBe(false);
+
+    api.get.mockImplementation((url) => {
+      if (url === 'operations/config') {
+        return Promise.resolve({
+          data: { status: true, data: { working_hours: { work_start_time: '09:00' }, holidays: [] } },
+        });
+      }
+      if (url === 'operations/materials') {
+        return Promise.resolve({
+          data: { status: true, data: { materials: [{ id: 1, unit_code: 'FGMU', name: 'Test Bolt', unit: 'pcs', default_price: 5 }], categories: [] } },
+        });
+      }
+      return Promise.reject(new Error('Unknown URL'));
+    });
+
+    await store.initOperationsHub();
+    expect(store.isInitialized).toBe(true);
+    expect(store.workingHours.work_start_time).toBe('09:00');
+  });
+
+  it('does not mutate local stock, fall back, or return success when adjustMaterialQuantity gets 403 or 500', async () => {
+    const store = useOperationsHubStore();
+    const item = store.materials[0];
+    const originalQty = item.quantity_available;
+
+    for (const status of [403, 500]) {
+      vi.clearAllMocks();
+      api.patch.mockRejectedValueOnce({
+        response: { status, data: { message: `Server error ${status}` } },
+      });
+
+      const res = await store.adjustMaterialQuantity(item.id, originalQty + 10);
+      expect(res.success).toBe(false);
+      expect(res.message).toBe(`Server error ${status}`);
+      expect(api.patch).toHaveBeenCalledTimes(1);
+      expect(store.materials.find(m => m.id === item.id).quantity_available).toBe(originalQty);
+    }
+  });
+
+  it('resets isInitialized to false via resetOperationsHub', async () => {
+    const store = useOperationsHubStore();
+    store.isInitialized = true;
+    store.resetOperationsHub();
+    expect(store.isInitialized).toBe(false);
+  });
 });

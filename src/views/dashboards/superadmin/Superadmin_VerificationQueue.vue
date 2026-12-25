@@ -75,9 +75,10 @@
         </div>
 
         <!-- Pending Cards Grid -->
-        <div v-else-if="filteredPendingUsers.length > 0" data-tour="verify-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div v-else-if="filteredPendingUsers.length > 0" class="space-y-4">
+        <div data-tour="verify-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <div 
-            v-for="user in filteredPendingUsers" 
+            v-for="user in paginatedPendingUsers" 
             :key="'queue-' + user.id"
             class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-purple-200 transition-all flex flex-col justify-between"
           >
@@ -125,13 +126,13 @@
                 @click="openInspectModal(user)"
                 class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video relative group cursor-pointer"
               >
-                <img 
-                  :src="getIdCardUrl(user.id)" 
-                  alt="Institutional ID Snapshot" 
+                <AuthImage
+                  :src="getIdCardUrl(user.id)"
+                  alt="Institutional ID Snapshot"
+                  :fallback-src="idPlaceholderSvg"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  @error="onImageError"
                 />
-                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs gap-1.5 backdrop-blur-xs">
+                <div class="absolute inset-0 bg-slate-900/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs gap-1.5">
                   <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -176,6 +177,16 @@
             </div>
           </div>
         </div>
+        <div v-if="totalQueuePages > 1" class="flex items-center justify-between pt-2 px-1">
+          <span class="text-xs font-bold text-slate-500">
+            Page {{ queuePage }} of {{ totalQueuePages }} ({{ filteredPendingUsers.length }} pending)
+          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" :disabled="queuePage <= 1" @click="queuePage--" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">Prev</button>
+            <button type="button" :disabled="queuePage >= totalQueuePages" @click="queuePage++" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">Next</button>
+          </div>
+        </div>
+        </div>
 
         <!-- Empty State -->
         <div v-else data-tour="verify-empty-state" class="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
@@ -197,7 +208,7 @@
         <!-- Inspect ID Card & Verification Modal -->
         <div 
           v-if="isInspectModalOpen && inspectingUser" 
-          class="fixed inset-0 z-[9990] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 pointer-events-auto overflow-y-auto"
+          class="fixed inset-0 z-[9990] bg-slate-950/75 flex items-center justify-center p-3 sm:p-6 pointer-events-auto overflow-y-auto"
           @click.self="closeInspectModal"
         >
           <div 
@@ -316,25 +327,25 @@
                   </button>
                 </div>
 
-                <a 
-                  :href="getIdCardUrl(inspectingUser.id, activeInspectTab)" 
-                  target="_blank" 
-                  class="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1"
+                <button
+                  type="button"
+                  @click="openIdCardFullSize(inspectingUser.id, activeInspectTab)"
+                  class="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1 cursor-pointer"
                 >
                   <span>Open Full Size</span>
                   <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
-                </a>
+                </button>
               </div>
 
               <!-- Document Preview Container -->
               <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-900/5 p-2 flex items-center justify-center min-h-[220px] max-h-[380px] overflow-hidden">
-                <img 
+                <AuthImage
                   :key="inspectingUser.id + '-' + activeInspectTab"
-                  :src="getIdCardUrl(inspectingUser.id, activeInspectTab)" 
-                  :alt="activeInspectTab === 'selfie' ? 'Selfie Holding ID' : 'Front Institutional ID'" 
-                  @error="onImageError"
+                  :src="getIdCardUrl(inspectingUser.id, activeInspectTab)"
+                  :alt="activeInspectTab === 'selfie' ? 'Selfie Holding ID' : 'Front Institutional ID'"
+                  :fallback-src="idPlaceholderSvg"
                   class="max-h-[360px] w-auto max-w-full rounded-xl object-contain shadow-sm"
                 />
               </div>
@@ -406,8 +417,10 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { toast } from 'vue3-toastify';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
+import AuthImage from '@/components/common/AuthImage.vue';
+import { openAuthMediaInNewTab } from '@/utils/authMediaHelper';
 import { debounce } from '@/utils/debounce';
 import { fetchUsers, verifyUser, rejectVerification } from '@/api/superadmin';
 
@@ -425,23 +438,41 @@ const updateDebouncedSearch = debounce((val) => {
 }, 200);
 
 watch(searchQuery, (val) => {
+  queuePage.value = 1;
   updateDebouncedSearch(val);
+});
+watch(selectedRole, () => {
+  queuePage.value = 1;
+});
+
+const queuePage = ref(1);
+const queuePerPage = 25;
+const totalQueuePages = computed(() => Math.max(1, Math.ceil(filteredPendingUsers.value.length / queuePerPage)));
+const paginatedPendingUsers = computed(() => {
+  const start = (queuePage.value - 1) * queuePerPage;
+  return filteredPendingUsers.value.slice(start, start + queuePerPage);
 });
 
 const inspectingUser = ref(null);
 const isInspectModalOpen = ref(false);
 
-const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
-
 const activeInspectTab = ref('front'); // 'front' | 'selfie'
+
+const idPlaceholderSvg = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200" fill="%23f1f5f9"><rect width="300" height="200" fill="%23f1f5f9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%2394a3b8">No Document Attached</text></svg>';
 
 const getIdCardUrl = (userId, type = 'front') => {
   if (!userId) return '';
-  return `${apiBase}/auth/id-card/${userId}${type === 'selfie' ? '?type=selfie' : ''}`;
+  return `/auth/id-card/${userId}${type === 'selfie' ? '?type=selfie' : ''}`;
 };
 
-const onImageError = (e) => {
-  e.target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200" fill="%23f1f5f9"><rect width="300" height="200" fill="%23f1f5f9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%2394a3b8">No Document Attached</text></svg>';
+const openIdCardFullSize = async (userId, type = 'front') => {
+  const path = getIdCardUrl(userId, type);
+  if (!path) return;
+  try {
+    await openAuthMediaInNewTab(path);
+  } catch {
+    toast.error('Failed to open identity document.');
+  }
 };
 
 const isUserVerified = (u) => {

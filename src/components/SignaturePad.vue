@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
-const props = defineProps({
+defineProps({
   label: { type: String, default: 'Signature' },
   modelValue: { type: String, default: '' }
 });

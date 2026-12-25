@@ -145,7 +145,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   dailyBreakdown: {
@@ -209,7 +208,7 @@ const fulfillmentRateWeek = computed(() => {
   return Math.min(100, Math.round((totalCompletedWeek.value / totalRequestsWeek.value) * 100));
 });
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
@@ -219,6 +218,9 @@ const renderChart = () => {
 
   const items = props.dailyBreakdown || [];
   if (!items.length) return;
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   const labels = items.map(d => `${d.day_name} (${d.label})`);
   const requestsData = items.map(d => Number(d.total_requests) || 0);
@@ -253,6 +255,7 @@ const renderChart = () => {
       ]
     },
     options: {
+      animation: getChartAnimationConfig(),
       responsive: true,
       maintainAspectRatio: false,
       scales: {
@@ -303,6 +306,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -312,7 +318,7 @@ watch(() => props.dailyBreakdown, () => {
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

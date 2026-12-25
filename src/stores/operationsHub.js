@@ -1,5 +1,16 @@
 import { defineStore } from 'pinia';
-import api from '@/api/client';
+import {
+  fetchOperationsConfig,
+  fetchOperationsMaterials,
+  createOperationsMaterial,
+  updateOperationsMaterial,
+  deleteOperationsMaterial,
+  adjustOperationsMaterialQuantity,
+  createHoliday as apiCreateHoliday,
+  updateHoliday as apiUpdateHoliday,
+  deleteHoliday as apiDeleteHoliday,
+  updateWorkingHours as apiUpdateWorkingHours,
+} from '@/api/operations';
 import { configureWorkCalendar } from '@/utils/workCalendar';
 import { COMMON_MATERIALS } from '@/constants/materials';
 
@@ -34,6 +45,8 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     isLoading: false,
     isSaving: false,
     isInitialized: false,
+    isConfigInitialized: false,
+    isMaterialsLoaded: false,
   }),
 
   getters: {
@@ -137,19 +150,101 @@ export const useOperationsHubStore = defineStore('operationsHub', {
   },
 
   actions: {
+    resetOperationsHub() {
+      this.isInitialized = false;
+      this.isConfigInitialized = false;
+      this.isMaterialsLoaded = false;
+      this.holidays = [];
+      this.materials = [...COMMON_MATERIALS];
+      this.categories = { FGMU: [], LEAU: [] };
+      this.workingHours = {
+        work_start_time: '08:00',
+        work_end_time: '17:00',
+        lunch_start_time: '12:00',
+        lunch_end_time: '13:00',
+        standard_daily_hours: 8.0,
+        daily_continuation_enabled: true,
+        continuation_start_time: '08:00',
+        continuation_cutoff_time: '17:00',
+        lunch_break_enabled: true,
+        morning_break_enabled: false,
+        morning_break_start: '10:00',
+        morning_break_end: '10:15',
+        afternoon_break_enabled: false,
+        afternoon_break_start: '15:00',
+        afternoon_break_end: '15:15',
+        exclude_weekends: true,
+        exclude_saturday: true,
+        exclude_sunday: true,
+      };
+    },
+
+    /**
+     * Lightweight boot init: loads ONLY working hours & holidays config
+     * (skips downloading full materials catalog for non-material roles).
+     */
+    async initWorkCalendarConfig(forceRefresh = false) {
+      if (this.isConfigInitialized && !forceRefresh) return;
+      try {
+        const configRes = await fetchOperationsConfig();
+        const cfg = configRes?.data?.data;
+        if (cfg) {
+          if (cfg.working_hours) {
+            this.workingHours = { ...this.workingHours, ...cfg.working_hours };
+          }
+          if (Array.isArray(cfg.holidays)) {
+            this.holidays = cfg.holidays;
+          }
+          configureWorkCalendar({
+            ...this.workingHours,
+            holidays: this.holidays,
+          });
+          this.isConfigInitialized = true;
+        }
+      } catch (err) {
+        console.warn('Could not sync work calendar config from backend, using baseline defaults:', err);
+      }
+    },
+
+    /**
+     * Lazy loader for the materials catalog (called only by inventory/dispatch/material views).
+     */
+    async ensureMaterialsCatalogLoaded(forceRefresh = false) {
+      if (this.isMaterialsLoaded && !forceRefresh) return;
+      try {
+        const materialsRes = await fetchOperationsMaterials({ unit: 'ALL' });
+        const mData = materialsRes?.data?.data;
+        if (mData) {
+          if (Array.isArray(mData.materials) && mData.materials.length > 0) {
+            this.materials = mData.materials;
+          }
+          if (mData.categories) {
+            this.categories = mData.categories;
+          }
+          this.isMaterialsLoaded = true;
+        }
+      } catch (err) {
+        console.warn('Could not load materials catalog from backend, using baseline defaults:', err);
+      }
+    },
+
     /**
      * Initializes the central operations configuration from the backend.
+     * Kept intact for material views and existing tests.
      */
     async initOperationsHub(forceRefresh = false) {
       if (this.isInitialized && !forceRefresh) return;
       this.isLoading = true;
       try {
         const [configRes, materialsRes] = await Promise.allSettled([
-          api.get('operations/config'),
-          api.get('operations/materials', { params: { unit: 'ALL' } }),
+          fetchOperationsConfig(),
+          fetchOperationsMaterials({ unit: 'ALL' }),
         ]);
 
-        if (configRes.status === 'fulfilled' && configRes.value?.data?.data) {
+        const configOk = configRes.status === 'fulfilled' && !!configRes.value?.data?.data;
+        const materialsOk = materialsRes.status === 'fulfilled' && !!materialsRes.value?.data?.data;
+
+        if (configOk) {
           const cfg = configRes.value.data.data;
           if (cfg.working_hours) {
             this.workingHours = { ...this.workingHours, ...cfg.working_hours };
@@ -157,9 +252,10 @@ export const useOperationsHubStore = defineStore('operationsHub', {
           if (Array.isArray(cfg.holidays)) {
             this.holidays = cfg.holidays;
           }
+          this.isConfigInitialized = true;
         }
 
-        if (materialsRes.status === 'fulfilled' && materialsRes.value?.data?.data) {
+        if (materialsOk) {
           const mData = materialsRes.value.data.data;
           if (Array.isArray(mData.materials) && mData.materials.length > 0) {
             this.materials = mData.materials;
@@ -167,6 +263,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
           if (mData.categories) {
             this.categories = mData.categories;
           }
+          this.isMaterialsLoaded = true;
         }
 
         // Synchronize workCalendar.js calculations with the loaded config
@@ -175,7 +272,8 @@ export const useOperationsHubStore = defineStore('operationsHub', {
           holidays: this.holidays,
         });
 
-        this.isInitialized = true;
+        // Only mark initialized when both endpoints succeeded so 401/offline boots retry after login
+        this.isInitialized = configOk && materialsOk;
       } catch (err) {
         console.warn('Could not sync operations config from backend, using baseline defaults:', err);
       } finally {
@@ -191,7 +289,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
         const params = { unit };
         if (search) params.search = search;
         if (category) params.category = category;
-        const res = await api.get('operations/materials', { params });
+        const res = await fetchOperationsMaterials(params);
         if (res.data?.data?.materials) {
           if (unit === 'ALL' && !search && !category) {
             this.materials = res.data.data.materials;
@@ -210,7 +308,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async saveMaterial(materialData) {
       this.isSaving = true;
       try {
-        const res = await api.post('operations/materials', materialData);
+        const res = await createOperationsMaterial(materialData);
         if (res.data?.data) {
           const created = res.data.data;
           const idx = this.materials.findIndex(m => m.id === created.id);
@@ -236,7 +334,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async updateMaterial(id, materialData) {
       this.isSaving = true;
       try {
-        const res = await api.patch(`operations/materials/${id}`, materialData);
+        const res = await updateOperationsMaterial(id, materialData);
         if (res.data?.data) {
           const updated = res.data.data;
           const idx = this.materials.findIndex(m => m.id === id);
@@ -260,7 +358,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async deleteMaterial(id) {
       this.isSaving = true;
       try {
-        const res = await api.delete(`operations/materials/${id}`);
+        const res = await deleteOperationsMaterial(id);
         this.materials = this.materials.filter(m => m.id !== id);
         return { success: true, message: res.data?.message || 'Material deleted successfully' };
       } catch (err) {
@@ -283,13 +381,18 @@ export const useOperationsHubStore = defineStore('operationsHub', {
         }
         let res;
         try {
-          res = await api.patch(`operations/materials/${id}/adjust-quantity`, payload);
+          res = await adjustOperationsMaterialQuantity(id, payload);
         } catch (apiErr) {
-          // Fallback to general patch if adjust-quantity route is not matched
-          res = await api.patch(`operations/materials/${id}`, {
-            quantity_available: Number(newQuantity),
-            ...(newTotal ? { quantity_total: Number(newTotal) } : {})
-          });
+          const status = apiErr?.response?.status;
+          // Only fall back to general PATCH when the dedicated adjust-quantity route is missing
+          if (status === 404 || status === 405) {
+            res = await updateOperationsMaterial(id, {
+              quantity_available: Number(newQuantity),
+              ...(newTotal ? { quantity_total: Number(newTotal) } : {}),
+            });
+          } else {
+            throw apiErr;
+          }
         }
         const updated = res.data?.data?.material || res.data?.data;
         if (updated) {
@@ -299,7 +402,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
           }
           return { success: true, material: updated, message: res.data.message };
         }
-        // Local state optimistic update if response is generic
+        // Only apply local state update after a confirmed 2xx server response
         const idx = this.materials.findIndex(m => m.id === id);
         if (idx !== -1) {
           this.materials[idx].quantity_available = Number(newQuantity);
@@ -307,13 +410,6 @@ export const useOperationsHubStore = defineStore('operationsHub', {
         }
         return { success: true, message: 'Material stock updated successfully' };
       } catch (err) {
-        // Fallback update in local state for resilience
-        const idx = this.materials.findIndex(m => m.id === id);
-        if (idx !== -1) {
-          this.materials[idx].quantity_available = Number(newQuantity);
-          if (newTotal) this.materials[idx].quantity_total = Number(newTotal);
-          return { success: true, message: 'Stock updated locally' };
-        }
         const msg = err.response?.data?.message || 'Failed to adjust material quantity';
         return { success: false, message: msg };
       } finally {
@@ -327,7 +423,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async saveHoliday(holidayData) {
       this.isSaving = true;
       try {
-        const res = await api.post('operations/holidays', holidayData);
+        const res = await apiCreateHoliday(holidayData);
         if (res.data?.data) {
           const data = res.data.data;
           const items = Array.isArray(data)
@@ -369,7 +465,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async updateHoliday(id, holidayData) {
       this.isSaving = true;
       try {
-        const res = await api.patch(`operations/holidays/${id}`, holidayData);
+        const res = await apiUpdateHoliday(id, holidayData);
         if (res.data?.data) {
           const updated = res.data.data;
           const idx = this.holidays.findIndex(h => h.id === id);
@@ -401,7 +497,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async deleteHoliday(id) {
       this.isSaving = true;
       try {
-        const res = await api.delete(`operations/holidays/${id}`);
+        const res = await apiDeleteHoliday(id);
         this.holidays = this.holidays.filter(h => h.id !== id);
 
         configureWorkCalendar({ holidays: this.holidays });
@@ -420,7 +516,7 @@ export const useOperationsHubStore = defineStore('operationsHub', {
     async saveWorkingHours(hoursData) {
       this.isSaving = true;
       try {
-        const res = await api.post('operations/working-hours', hoursData);
+        const res = await apiUpdateWorkingHours(hoursData);
         if (res.data?.data) {
           this.workingHours = { ...this.workingHours, ...res.data.data };
 

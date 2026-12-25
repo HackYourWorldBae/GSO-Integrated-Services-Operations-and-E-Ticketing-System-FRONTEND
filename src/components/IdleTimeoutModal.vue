@@ -3,7 +3,7 @@
     <Transition name="fade">
       <div 
         v-if="isOpen" 
-        class="fixed inset-0 z-[100000] flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/70 backdrop-blur-md select-none pointer-events-auto"
+        class="fixed inset-0 z-[100000] flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/75 select-none pointer-events-auto"
       >
         <div 
           class="my-auto relative w-full max-w-md bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 transform transition-all animate-modal-pop text-center space-y-6 max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-y-auto shadow-2xl pointer-events-auto"
@@ -14,7 +14,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span class=" absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500"></span>
             </span>
           </div>

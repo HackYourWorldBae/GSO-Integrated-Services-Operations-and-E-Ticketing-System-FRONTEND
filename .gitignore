@@ -45,5 +45,3 @@ backup.env
 
 # Database schemas & DDL files
 *.sql
-!database/
-!database/*.sql

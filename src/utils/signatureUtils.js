@@ -8,7 +8,7 @@
  *  3. Document official signature metadata retrieval with session caching
  */
 
-import api from '@/api/client';
+import { fetchDocumentSignatures as fetchDocumentSignaturesApi } from '@/api/auth';
 
 // In-memory cache for document signatures per unit
 const signatureCache = new Map();
@@ -54,14 +54,14 @@ export function removeSignatureBackground(img, sensitivity = 0.80, inkStyle = 'o
 
   try {
     ctx.drawImage(img, 0, 0, renderW, renderH);
-  } catch (err) {
+  } catch (_err) {
     return '';
   }
 
   let imgData;
   try {
     imgData = ctx.getImageData(0, 0, renderW, renderH);
-  } catch (err) {
+  } catch (_err) {
     return '';
   }
 
@@ -119,7 +119,7 @@ export function removeSignatureBackground(img, sensitivity = 0.80, inkStyle = 'o
   let hasInk = false;
 
   // Helper to apply styled ink color
-  const applyInkStyle = (pixelIdx, r, g, b, lum, alpha) => {
+  const applyInkStyle = (pixelIdx, r, g, b, lum, _alpha) => {
     if (inkStyle === 'black') {
       // Crisp midnight black (#0f172a)
       data[pixelIdx]     = 15;
@@ -240,9 +240,7 @@ export async function fetchDocumentSignatures(unitCode = 'FGMU', forceRefresh = 
   }
 
   try {
-    const response = await api.get('/auth/document-signatures', {
-      params: { unit: cacheKey },
-    });
+    const response = await fetchDocumentSignaturesApi(cacheKey);
 
     const data = response.data?.data || { director: null, dispatcher: null };
     signatureCache.set(cacheKey, data);

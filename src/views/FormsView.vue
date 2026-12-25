@@ -1,12 +1,11 @@
 <script setup>
-import { ref, onMounted, computed, reactive } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue3-toastify';
-import Swal from 'sweetalert2';
+import { fireSwal } from '@/utils/swal';
 import { useFormsStore } from '@/stores/forms';
-import SignaturePad from '@/components/SignaturePad.vue';
-import SearchableDropdown from '@/components/SearchableDropdown.vue';
-import api from '@/api/client';
+import { submitIntake } from '@/api/tickets';
+import { uploadTicketAttachments } from '@/api/attachments';
 import FGMUForm from '@/components/forms/FGMUForm.vue';
 import LEAUForm from '@/components/forms/LEAUForm.vue';
 import LEAUBorrowingForm from '@/components/forms/LEAUBorrowingForm.vue';
@@ -135,7 +134,6 @@ const isBorrowing = (s) =>
 
 const fgmuServices = computed(() => selectedList.value.filter(s => FGMU_CATEGORIES.includes(s.category) && !isBorrowing(s)));
 const regularLeauServices = computed(() => selectedList.value.filter(s => LEAU_CATEGORIES.includes(s.category) && !isBorrowing(s)));
-const leauServices = regularLeauServices;
 const ssuServices = computed(() => selectedList.value.filter(s => SSU_CATEGORIES.includes(s.category)));
 
 // Borrowing services detection
@@ -144,11 +142,9 @@ const fgmuBorrowingServices = computed(() => borrowingServices.value.filter(s =>
 const leauBorrowingServices = computed(() => borrowingServices.value.filter(s => isPlantBorrowing(s) || !isToolBorrowing(s)));
 
 const hasFGMU = computed(() => fgmuServices.value.length > 0);
-const hasLEAU = computed(() => regularLeauServices.value.length > 0);
 const hasRegularLEAU = computed(() => regularLeauServices.value.length > 0);
 const hasFgmuBorrowing = computed(() => fgmuBorrowingServices.value.length > 0);
 const hasLeauBorrowing = computed(() => leauBorrowingServices.value.length > 0);
-const hasBorrowing = computed(() => hasFgmuBorrowing.value || hasLeauBorrowing.value);
 const hasSSU = computed(() => ssuServices.value.length > 0);
 const hasIncidentReport = computed(() => ssuServices.value.length > 0);
 
@@ -250,7 +246,7 @@ const handleFinalSubmit = async () => {
   };
   
   try {
-    const response = await api.post('tickets/intake', finalRequest);
+    const response = await submitIntake(finalRequest);
     // Backend returns { data: { ticket_ids: [...] } }
     const createdTickets = response.data?.data?.ticket_ids ?? [];
 
@@ -280,7 +276,7 @@ const handleFinalSubmit = async () => {
       validFiles.forEach(f => formData.append('attachments[]', f, f.name));
       try {
         // File uploads can exceed the default 12s api timeout on slow networks.
-        await api.post(`tickets/${ticketId}/attachments`, formData, { timeout: 60000 });
+        await uploadTicketAttachments(ticketId, formData, { timeout: 60000 });
         return { ok: true };
       } catch (uploadError) {
         const payload = uploadError.response?.data ?? {};
@@ -356,7 +352,7 @@ const handleFinalSubmit = async () => {
     const data = error.response?.data;
 
     if (data?.data?.requires_rating) {
-      await Swal.fire({
+      await fireSwal({
         icon: 'warning',
         title: 'Evaluation Required',
         text: data?.message || 'Under GSO policy, you must submit your evaluation and remarks for your previous completed jobs before requesting a new service.',
@@ -371,7 +367,7 @@ const handleFinalSubmit = async () => {
 
     if (apiErrors && typeof apiErrors === 'object' && Object.keys(apiErrors).length > 0) {
       const messages = Object.entries(apiErrors)
-        .map(([k, v]) => Array.isArray(v) ? v.join(', ') : (typeof v === 'object' ? JSON.stringify(v) : `${v}`))
+        .map(([_k, v]) => Array.isArray(v) ? v.join(', ') : (typeof v === 'object' ? JSON.stringify(v) : `${v}`))
         .filter(Boolean)
         .join('; ');
       toast.error(messages || data?.message || "An error occurred while submitting.");
@@ -389,7 +385,7 @@ const handleFinalSubmit = async () => {
   <div class="min-h-screen bg-[#F8FAFC] font-sans text-slate-900 pb-20">
     
     <!-- Navbar -->
-    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-8 py-2.5 sm:py-5 flex justify-between items-center sticky top-0 z-50 gap-2">
+    <nav class="bg-white/80 border-b border-slate-200 px-2.5 sm:px-8 py-2.5 sm:py-5 flex justify-between items-center sticky top-0 z-50 gap-2">
       <div class="flex items-center gap-2 sm:gap-4 min-w-0">
         <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex shrink-0 items-center justify-center overflow-hidden">
           <img src="/bsu-logo.png" alt="BSU Logo" class="w-full h-full object-contain" />

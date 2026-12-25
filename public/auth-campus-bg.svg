@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="55%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#64748b" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#047857" stop-opacity="0.12"/>
+    </linearGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#334155" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <!-- Cordillera mountain ridges -->
+  <path d="M0,560 L190,430 L340,490 L520,350 L710,455 L920,320 L1140,435 L1330,360 L1490,445 L1600,400 L1600,900 L0,900 Z" fill="url(#ridgeFar)"/>
+  <path d="M0,650 L160,540 L370,610 L610,480 L830,575 L1080,470 L1290,565 L1480,505 L1600,555 L1600,900 L0,900 Z" fill="url(#ridgeMid)"/>
+  <!-- Stylized campus archway silhouette -->
+  <g transform="translate(800, 740)" fill="#0f172a" fill-opacity="0.14">
+    <rect x="-320" y="-12" width="640" height="24" rx="4"/>
+    <rect x="-250" y="-220" width="46" height="210" rx="4"/>
+    <rect x="204" y="-220" width="46" height="210" rx="4"/>
+    <rect x="-285" y="-242" width="570" height="30" rx="6"/>
+    <path d="M-210,-242 Q0,-345 210,-242 Z"/>
+    <path d="M-190,-10 L-190,-145 Q0,-230 190,-145 L190,-10 L150,-10 L150,-130 Q0,-195 -150,-130 L-150,-10 Z"/>
+  </g>
+</svg>

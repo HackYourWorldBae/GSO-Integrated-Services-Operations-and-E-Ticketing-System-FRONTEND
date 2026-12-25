@@ -30,11 +30,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import TicketDispatchWorkspace from '@/components/dispatch/TicketDispatchWorkspace.vue';
 import BorrowingDispatchWorkspace from '@/components/dispatch/BorrowingDispatchWorkspace.vue';
 import { useLeauPersonnelStore } from '@/stores/leauPersonnel';
-import api from '@/api/client';
+import { fetchTicket, fetchDispatchQueue } from '@/api/tickets';
 import { isBorrowingService } from '@/utils/borrowing';
 
 const leauStore = useLeauPersonnelStore();
@@ -57,13 +57,13 @@ const resolveTicketType = async (ticketId) => {
   try {
     const cleanId = String(ticketId).trim().replace(/^#/, '');
     // Prefer a direct ticket fetch so the mode is correct even before the queue loads.
-    const res = await api.get(`tickets/${cleanId}`);
+    const res = await fetchTicket(cleanId);
     const t = res.data?.data?.ticket || res.data?.data;
     dispatchMode.value = isBorrowingService(t) ? 'borrowing' : 'job';
   } catch {
     try {
       // Fallback: look inside the LEAU dispatch queue (covers numeric + legacy ids).
-      const res = await api.get('tickets/dispatch/LEAU');
+      const res = await fetchDispatchQueue('LEAU');
       const raw = res.data?.data?.tickets || res.data?.data || [];
       const target = String(ticketId).toLowerCase().trim().replace(/^#/, '');
       const found = Array.isArray(raw)

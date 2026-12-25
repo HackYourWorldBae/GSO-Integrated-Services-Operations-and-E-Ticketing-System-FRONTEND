@@ -10,12 +10,16 @@ import apiClient from './client';
 // --- Requestor (Student / Employee) ---
 
 /** Get the current user's active (non-archived) tickets. */
-export const fetchMyRequests = () =>
-  apiClient.get('/tickets/my-requests');
+export const fetchMyRequests = (config) =>
+  config !== undefined
+    ? apiClient.get('/tickets/my-requests', config)
+    : apiClient.get('/tickets/my-requests');
 
 /** Get the current user's completed/archived tickets. */
-export const fetchCompletedTickets = () =>
-  apiClient.get('/tickets/completed');
+export const fetchCompletedTickets = (config) =>
+  config !== undefined
+    ? apiClient.get('/tickets/completed', config)
+    : apiClient.get('/tickets/completed');
 
 /** Submit a consolidated multi-service intake request. */
 export const submitIntake = (payload) =>
@@ -24,8 +28,10 @@ export const submitIntake = (payload) =>
 // --- Single Ticket ---
 
 /** Get a single ticket with its unit-specific details, attachments, and logs. */
-export const fetchTicket = (ticketId) =>
-  apiClient.get(`/tickets/${ticketId}`);
+export const fetchTicket = (ticketId, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/${ticketId}`, config)
+    : apiClient.get(`/tickets/${ticketId}`);
 
 /** Get audit logs for a specific ticket. */
 export const fetchTicketLogs = (ticketId) =>
@@ -34,34 +40,48 @@ export const fetchTicketLogs = (ticketId) =>
 // --- Admin Queues ---
 
 /** Get the pending approval queue for a unit (admin dashboard). */
-export const fetchPendingQueue = (unitCode) =>
-  apiClient.get(`/tickets/queue/${unitCode}`);
+export const fetchPendingQueue = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/queue/${unitCode}`, config)
+    : apiClient.get(`/tickets/queue/${unitCode}`);
 
 /** Get tickets delayed for approval for a unit (e.g. awaiting materials). */
-export const fetchDelayedApprovalQueue = (unitCode) =>
-  apiClient.get(`/tickets/delayed-approval/${unitCode}`);
+export const fetchDelayedApprovalQueue = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/delayed-approval/${unitCode}`, config)
+    : apiClient.get(`/tickets/delayed-approval/${unitCode}`);
 
 /** Get the approved/queued-for-dispatch tickets for a unit. */
-export const fetchDispatchQueue = (unitCode) =>
-  apiClient.get(`/tickets/dispatch/${unitCode}`);
+export const fetchDispatchQueue = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/dispatch/${unitCode}`, config)
+    : apiClient.get(`/tickets/dispatch/${unitCode}`);
 
 /** Get in-progress/active tickets for a unit. */
-export const fetchActiveTickets = (unitCode) =>
-  apiClient.get(`/tickets/active/${unitCode}`);
+export const fetchActiveTickets = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/active/${unitCode}`, config)
+    : apiClient.get(`/tickets/active/${unitCode}`);
 
 /** Get archived/completed tickets for a unit, with optional filters. */
-export const fetchArchives = (unitCode, filters = {}) =>
-  apiClient.get(`/tickets/archives/${unitCode}`, { params: filters });
+export const fetchArchives = (unitCode, filters = {}, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/archives/${unitCode}`, { params: filters, ...config })
+    : apiClient.get(`/tickets/archives/${unitCode}`, { params: filters });
 
 /** Get dashboard statistics for a unit (pending, processing, resolved counts). */
-export const fetchUnitStats = (unitCode) =>
-  apiClient.get(`/tickets/stats/${unitCode}`);
+export const fetchUnitStats = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/stats/${unitCode}`, config)
+    : apiClient.get(`/tickets/stats/${unitCode}`);
 
 // --- Admin Actions ---
 
 /** Approve a pending ticket. */
-export const approveTicket = (ticketId) =>
-  apiClient.patch(`/tickets/${ticketId}/approve`);
+export const approveTicket = (ticketId, payload) =>
+  payload !== undefined
+    ? apiClient.patch(`/tickets/${ticketId}/approve`, payload)
+    : apiClient.patch(`/tickets/${ticketId}/approve`);
 
 /**
  * Move a pending ticket to "Approval Delayed" with a reason.
@@ -106,8 +126,10 @@ export const recategorizeTicket = (ticketId, serviceType, reason = '', unitId = 
 };
 
 /** Mark a ticket as completed/resolved. */
-export const completeTicket = (ticketId) =>
-  apiClient.patch(`/tickets/${ticketId}/complete`);
+export const completeTicket = (ticketId, payload) =>
+  payload !== undefined
+    ? apiClient.patch(`/tickets/${ticketId}/complete`, payload)
+    : apiClient.patch(`/tickets/${ticketId}/complete`);
 
 /**
  * Request Director approval (escalate heavy or important tasks to the Director).
@@ -161,6 +183,34 @@ export const setTicketForInspection = (ticketId, payload = {}) =>
  */
 export const unsetTicketForInspection = (ticketId) =>
   apiClient.patch(`/tickets/${ticketId}/unset-inspection`);
+
+// --- Lifecycle, Materials, Notation & SSU Incident Actions ---
+
+export const cancelTicket = (ticketId, payload = {}) =>
+  apiClient.patch(`/tickets/${ticketId}/cancel`, payload);
+
+export const saveTicketMaterials = (ticketId, payload) =>
+  apiClient.post(`/tickets/${ticketId}/materials`, payload);
+
+export const saveTicketNotation = (ticketId, payload) =>
+  apiClient.patch(`/tickets/${ticketId}/notation`, payload);
+
+export const rescheduleTicket = (ticketId, payload) =>
+  apiClient.patch(`/tickets/${ticketId}/reschedule`, payload);
+
+export const extendTicket = (ticketId, payload) =>
+  apiClient.patch(`/tickets/${ticketId}/extend`, payload);
+
+export const fetchInvestigatingQueue = (unitCode, config) =>
+  config !== undefined
+    ? apiClient.get(`/tickets/investigating/${unitCode}`, config)
+    : apiClient.get(`/tickets/investigating/${unitCode}`);
+
+export const investigateTicket = (ticketId, payload = {}) =>
+  apiClient.patch(`/tickets/${ticketId}/investigate`, payload);
+
+export const resolveTicket = (ticketId, payload = {}) =>
+  apiClient.patch(`/tickets/${ticketId}/resolve`, payload);
 
 
 

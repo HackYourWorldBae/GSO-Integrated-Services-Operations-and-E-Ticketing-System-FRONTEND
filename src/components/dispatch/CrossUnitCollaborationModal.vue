@@ -412,7 +412,7 @@ const getStatusBadge = (status) => {
       >
         <!-- Backdrop -->
         <div
-          class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"
+          class="fixed inset-0 bg-slate-950/75 transition-opacity"
           @click="!isSubmitting && emit('close')"
         ></div>
 
@@ -817,7 +817,7 @@ const getStatusBadge = (status) => {
     <Transition name="fade">
       <div
         v-if="responseModal.isOpen"
-        class="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-slate-950/75 overflow-y-auto pointer-events-auto"
         @click.self="!responseModal.isLoading && (responseModal.isOpen = false)"
       >
         <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-3.5 animate-scale-up my-auto" @click.stop>

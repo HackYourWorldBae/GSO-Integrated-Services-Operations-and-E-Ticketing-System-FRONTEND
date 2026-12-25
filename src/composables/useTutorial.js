@@ -1,28 +1,30 @@
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed } from 'vue';
 import router from '@/router';
 import { useAuthStore } from '@/stores/auth';
-import {
-  pageGuidesCatalog,
-  createUnitAdminDashboardGuide,
-  createUnitAdminMyRequestsGuide,
-  createUnitAdminQueuesGuide,
-  createUnitAdminApprovedGuide,
-  createUnitAdminDispatchGuide,
-  createUnitAdminDispatchedGuide,
-  createUnitAdminActiveGuide,
-  createUnitAdminPersonnelGuide,
-  createUnitAdminInventoryGuide,
-  createUnitAdminMaterialsGuide,
-  createUnitAdminCollabGuide,
-  createUnitAdminArchivesGuide,
-  createUnitAdminSettingsGuide
-} from '@/constants/pageGuidesCatalog';
-
 const isTutorialModalOpen = ref(false);
 const activePageId = ref('');
 const isTourActive = ref(false);
 const activeTourSteps = ref([]);
 const activeTourPage = ref(null);
+const isCatalogLoading = ref(false);
+const catalogModule = ref(null);
+
+let _catalogPromise = null;
+const loadCatalog = async () => {
+  if (catalogModule.value) return catalogModule.value;
+  if (!_catalogPromise) {
+    isCatalogLoading.value = true;
+    _catalogPromise = import('@/constants/pageGuidesCatalog')
+      .then((mod) => {
+        catalogModule.value = mod;
+        return mod;
+      })
+      .finally(() => {
+        isCatalogLoading.value = false;
+      });
+  }
+  return _catalogPromise;
+};
 
 /**
  * Global cleanup to remove any lingering pinpoint highlight classes across the DOM
@@ -42,7 +44,7 @@ export function useTutorial() {
    * Determine the current role strictly from the logged-in session
    */
   const currentRole = computed(() => {
-    const rawRole = (authStore.role || authStore.user?.role || localStorage.getItem('user_role') || '').toLowerCase();
+    const rawRole = (authStore.role || authStore.user?.role || '').toLowerCase();
     if (rawRole === 'superadmin') return 'superadmin';
     if (rawRole === 'director') return 'director';
     if (rawRole === 'admin' || rawRole === 'staff') return 'admin';
@@ -58,7 +60,7 @@ export function useTutorial() {
     if (currentPath.includes('/admin/fgmu')) return 'fgmu';
     if (currentPath.includes('/admin/leau')) return 'leau';
     if (currentPath.includes('/admin/ssu')) return 'ssu';
-    const u = (authStore.user?.unit_code || localStorage.getItem('unit_code') || '').toLowerCase();
+    const u = (authStore.user?.unit_code || '').toLowerCase();
     if (u === 'fgmu' || u === 'leau' || u === 'ssu') return u;
     if (authStore.user?.unit_id === 1) return 'fgmu';
     if (authStore.user?.unit_id === 2) return 'leau';
@@ -71,6 +73,35 @@ export function useTutorial() {
    */
   const activeRoleData = computed(() => {
     const roleKey = currentRole.value;
+    const mod = catalogModule.value;
+
+    if (!mod) {
+      return {
+        roleKey,
+        roleLabel: 'GSO Portal Guide',
+        roleIcon: '📘',
+        roleBadge: roleKey.toUpperCase(),
+        roleSummary: 'Loading user manual...',
+        pages: []
+      };
+    }
+
+    const {
+      pageGuidesCatalog,
+      createUnitAdminDashboardGuide,
+      createUnitAdminMyRequestsGuide,
+      createUnitAdminQueuesGuide,
+      createUnitAdminApprovedGuide,
+      createUnitAdminDispatchGuide,
+      createUnitAdminDispatchedGuide,
+      createUnitAdminActiveGuide,
+      createUnitAdminPersonnelGuide,
+      createUnitAdminInventoryGuide,
+      createUnitAdminMaterialsGuide,
+      createUnitAdminCollabGuide,
+      createUnitAdminArchivesGuide,
+      createUnitAdminSettingsGuide
+    } = mod;
 
     if (roleKey === 'admin') {
       const unit = currentUnitCode.value;
@@ -172,9 +203,12 @@ export function useTutorial() {
   };
 
   /**
-   * Open tutorial confirmation modal, automatically setting the current active page
+   * Open tutorial confirmation modal, lazily loading the 211 KB catalog on first open.
    */
-  const openTutorialModal = (targetPageId = null) => {
+  const openTutorialModal = async (targetPageId = null) => {
+    isTutorialModalOpen.value = true;
+    await loadCatalog();
+
     const pages = availablePages.value;
     const currentPath = normalizeRoutePath(router.currentRoute?.value?.path || '');
 
@@ -190,8 +224,6 @@ export function useTutorial() {
 
       activePageId.value = matched ? matched.id : (pages[0]?.id || '');
     }
-
-    isTutorialModalOpen.value = true;
   };
 
   const closeTutorialModal = () => {
@@ -213,6 +245,7 @@ export function useTutorial() {
    */
   const startPageTour = async (pageId = null) => {
     cleanupTourHighlights();
+    await loadCatalog();
     const targetId = pageId || activePageId.value;
     const page = availablePages.value.find(p => p.id === targetId) || activePageData.value;
 
@@ -331,6 +364,7 @@ export function useTutorial() {
 
   return {
     isTutorialModalOpen,
+    isCatalogLoading,
     activePageId,
     currentRole,
     currentUnitCode,

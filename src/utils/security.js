@@ -4,6 +4,16 @@
  */
 
 // 1. String & Object Sanitization against XSS & script injections
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function sanitizeString(input) {
   if (typeof input !== 'string') return input;
   
@@ -85,7 +95,6 @@ export function validateAttachment(file, options = {}) {
 export function getSecurityHeaders() {
   const headers = {
     'X-Requested-With': 'XMLHttpRequest',
-    'X-Content-Type-Options': 'nosniff'
   };
   
   // Check for CSRF token meta tag (if served inside Laravel/traditional DOM shell)

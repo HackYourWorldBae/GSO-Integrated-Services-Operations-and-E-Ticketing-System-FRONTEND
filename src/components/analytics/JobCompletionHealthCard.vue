@@ -203,7 +203,6 @@
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   stats: {
@@ -239,13 +238,16 @@ watch(() => props.globalView, (newMode) => {
   }
 });
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
     chartInstance.destroy();
     chartInstance = null;
   }
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   const s = props.stats || {};
   const dataValues = [
@@ -275,6 +277,7 @@ const renderChart = () => {
       }]
     },
     options: {
+      animation: getChartAnimationConfig(),
       responsive: true,
       maintainAspectRatio: false,
       cutout: '62%',
@@ -311,6 +314,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -320,7 +326,7 @@ watch(() => props.stats, () => {
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

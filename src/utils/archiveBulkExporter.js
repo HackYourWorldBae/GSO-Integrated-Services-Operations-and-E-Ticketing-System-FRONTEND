@@ -17,53 +17,8 @@ import { generateFgmuJobRequestFormBlob } from '@/utils/fgmuPdfGenerator';
 import { generateMaterialSlipPdfBlob } from '@/utils/materialSlipPdfGenerator';
 import { generateSsuIncidentReportBlob } from '@/utils/ssuPdfGenerator';
 
-/**
- * Extract 4-digit year from ticket dates or ticket reference.
- * @param {Object} ticket
- * @returns {string} 4-digit year e.g. "2026"
- */
-export const getTicketYear = (ticket = {}) => {
-  if (ticket.submitted_at) {
-    const y = new Date(ticket.submitted_at).getFullYear();
-    if (!isNaN(y) && y > 2000) return String(y);
-  }
-  if (ticket.date) {
-    const y = new Date(ticket.date).getFullYear();
-    if (!isNaN(y) && y > 2000) return String(y);
-  }
-  if (ticket.completed_at) {
-    const y = new Date(ticket.completed_at).getFullYear();
-    if (!isNaN(y) && y > 2000) return String(y);
-  }
-  const idMatch = String(ticket.ticketId || ticket.id || '').match(/-(\d{4})$/);
-  if (idMatch) return idMatch[1];
-  return String(new Date().getFullYear());
-};
-
-/**
- * Extract unique sorted years list from an array of tickets.
- * @param {Array} tickets
- * @returns {Array<string>}
- */
-export const getAvailableYearsFromTickets = (tickets = []) => {
-  const years = new Set();
-  tickets.forEach(t => {
-    const y = getTicketYear(t);
-    if (y) years.add(y);
-  });
-  if (years.size === 0) {
-    years.add(String(new Date().getFullYear()));
-  }
-  return Array.from(years).sort((a, b) => b.localeCompare(a));
-};
-
-/**
- * Filter tickets matching a selected year ("all" or "YYYY").
- */
-export const filterTicketsByYear = (tickets = [], year = 'all') => {
-  if (!year || year === 'all') return [...tickets];
-  return tickets.filter(t => getTicketYear(t) === String(year));
-};
+import { getTicketYear, getAvailableYearsFromTickets, filterTicketsByYear } from '@/utils/archiveDateHelpers';
+export { getTicketYear, getAvailableYearsFromTickets, filterTicketsByYear };
 
 /**
  * Escape a value for RFC-4180 standard CSV.

@@ -9,7 +9,7 @@ import { getRoomsForBuilding } from '@/constants/locations';
 const formsStore = useFormsStore();
 const isDragging = ref(false);
 
-const props = defineProps({
+defineProps({
   services: {
     type: Array,
     required: true

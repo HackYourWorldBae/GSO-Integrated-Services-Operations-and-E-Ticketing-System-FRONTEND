@@ -30,3 +30,10 @@ export const updateAssignment = (assignmentId, data) =>
  */
 export const addMaterials = (assignmentId, materials) =>
   apiClient.post(`/dispatch/assignments/${assignmentId}/materials`, { materials });
+
+/**
+ * Start a dispatched job.
+ * @param {{ ticket_id: string }} payload
+ */
+export const startJob = (payload) =>
+  apiClient.post('/dispatch/start', payload);

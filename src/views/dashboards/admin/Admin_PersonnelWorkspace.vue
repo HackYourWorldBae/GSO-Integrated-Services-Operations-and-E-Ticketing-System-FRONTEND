@@ -1,58 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links v-if="isSsu">
-      <router-link to="/admin/ssu" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-        <span class="text">SSU Home</span>
-      </router-link>
-
-      <router-link to="/admin/ssu/submitted-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-        </svg>
-        <span class="text">Submitted Tickets</span>
-      </router-link>
-
-      <router-link to="/admin/ssu/investigating-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <span class="text">Under Investigation</span>
-      </router-link>
-
-      <router-link to="/admin/ssu/collab-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-        <span class="text">Collab Tickets</span>
-      </router-link>
-
-      <router-link to="/admin/ssu/assign-workers" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-        <span class="text">Dispatch Personnel</span>
-      </router-link>
-
-      <router-link to="/admin/ssu/personnel" class="nav-item" exact-active-class="router-link-active" active-class="router-link-active">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <span class="text">Security Personnel</span>
-      </router-link>
-
-      <div class="mt-8 mb-4 px-4">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">Archived Tickets</p>
-      </div>
-      <router-link to="/admin/ssu/archives" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-        </svg>
-        <span class="text">Archives</span>
-      </router-link>
-    </template>
     <template #header-title>
       <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
         {{ isSsu ? 'Security Personnel Management' : 'Personnel Management' }}
@@ -176,10 +123,11 @@
           <p class="text-xs text-slate-400 mt-1">Try adjusting your search criteria or add new staff members.</p>
         </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+        <div v-else class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           <div
             data-tour="personnel-cards-grid"
-            v-for="worker in filteredPersonnel"
+            v-for="worker in paginatedPersonnel"
             :key="worker.id"
             class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between gap-4 group"
           >
@@ -375,12 +323,22 @@
             </div>
           </div>
         </div>
+        <div v-if="totalPersonnelPages > 1" class="flex items-center justify-between pt-2 px-1">
+          <span class="text-xs font-bold text-slate-500">
+            Page {{ personnelPage }} of {{ totalPersonnelPages }} ({{ filteredPersonnel.length }} staff)
+          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" :disabled="personnelPage <= 1" @click="personnelPage--" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">Prev</button>
+            <button type="button" :disabled="personnelPage >= totalPersonnelPages" @click="personnelPage++" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">Next</button>
+          </div>
+        </div>
+        </div>
 
       </div>
 
       <!-- Add Personnel Modal -->
       <Teleport to="body">
-        <div v-if="showAddModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto">
+        <div v-if="showAddModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto">
           <div class="pointer-events-auto bg-white rounded-3xl sm:rounded-[2rem] w-full max-w-md p-5 sm:p-8 shadow-2xl border border-slate-100 animate-scale-up my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between mb-6">
               <div>
@@ -552,7 +510,7 @@
 
       <!-- Edit Personnel Modal -->
       <Teleport to="body">
-        <div v-if="showEditModal && editingWorker" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto">
+        <div v-if="showEditModal && editingWorker" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto">
           <div class="pointer-events-auto bg-white rounded-3xl sm:rounded-[2rem] w-full max-w-md p-5 sm:p-8 shadow-2xl border border-slate-100 animate-scale-up my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between mb-6">
               <div>
@@ -591,7 +549,7 @@
 
       <!-- Category Management Modal -->
       <Teleport to="body">
-        <div v-if="showCategoryModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto">
+        <div v-if="showCategoryModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto">
           <div class="pointer-events-auto bg-white rounded-3xl sm:rounded-[2rem] w-full max-w-2xl p-5 sm:p-8 shadow-2xl border border-slate-100 animate-scale-up my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
               <div>
@@ -821,7 +779,7 @@
 
       <!-- Delete Confirmation Modal -->
       <Teleport to="body">
-        <div v-if="workerToDelete" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto">
+        <div v-if="workerToDelete" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto">
           <div class="pointer-events-auto bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-slate-100 text-center animate-scale-up my-auto">
             <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
@@ -850,7 +808,7 @@
 
       <!-- Provision Account Modal for Existing Personnel -->
       <Teleport to="body">
-        <div v-if="workerForAccountModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto">
+        <div v-if="workerForAccountModal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto">
           <div class="pointer-events-auto bg-white rounded-3xl sm:rounded-[2rem] w-full max-w-md p-5 sm:p-8 shadow-2xl border border-slate-100 animate-scale-up my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between mb-5">
               <div>
@@ -960,7 +918,7 @@
 
 <script setup>
 import { ref, computed, reactive, watch, onMounted } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import StaffLeaveModal from '@/components/StaffLeaveModal.vue';
 import TicketDetailsModal from '@/components/TicketDetailsModal.vue';
 import { useRoute } from 'vue-router';
@@ -980,6 +938,18 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
+const personnelPage = ref(1);
+const personnelPerPage = 25;
+const totalPersonnelPages = computed(() => Math.max(1, Math.ceil(filteredPersonnel.value.length / personnelPerPage)));
+const paginatedPersonnel = computed(() => {
+  const start = (personnelPage.value - 1) * personnelPerPage;
+  return filteredPersonnel.value.slice(start, start + personnelPerPage);
+});
+
+watch(currentUnit, () => {
+  personnelPage.value = 1;
+});
 const authStore = useAuthStore();
 
 const currentUnit = computed(() => {
@@ -997,7 +967,7 @@ const storeMap = {
   LEAU: useLeauPersonnelStore,
   SSU: useSsuPersonnelStore,
 };
-const store = computed(() => (storeMap[currentUnit.value] || useFgmuPersonnelStore)()).value;
+const store = computed(() => (storeMap[currentUnit.value] || useFgmuPersonnelStore)());
 
 const servicesMap = {
   FGMU: FGMU_SERVICES,
@@ -1022,12 +992,12 @@ watch(searchQuery, (val) => onSearchInput(val));
 const statusFilter = ref('all');
 const categoryFilter = ref('all');
 
-const availableCount = computed(() => store.personnel.filter(w => w.status === 'Available').length);
-const workingCount = computed(() => store.personnel.filter(w => w.status === 'Working' || w.assignedTicket).length);
-const onLeaveCount = computed(() => store.personnel.filter(w => w.status === 'On Leave').length);
+const availableCount = computed(() => store.value.personnel.filter(w => w.status === 'Available').length);
+const workingCount = computed(() => store.value.personnel.filter(w => w.status === 'Working' || w.assignedTicket).length);
+const onLeaveCount = computed(() => store.value.personnel.filter(w => w.status === 'On Leave').length);
 
 const filteredPersonnel = computed(() => {
-  let list = store.personnel;
+  let list = store.value.personnel;
 
   if (statusFilter.value !== 'all') {
     list = list.filter(w => w.status === statusFilter.value);
@@ -1080,7 +1050,6 @@ const showAddPassword = ref(false);
 const showAddConfirmPassword = ref(false);
 
 const submitting = ref(false);
-const addSubmitting = submitting;
 const addForm = reactive({
   firstName: '',
   middleInitial: '',
@@ -1098,7 +1067,7 @@ const openAddModal = () => {
   addForm.middleInitial = '';
   addForm.lastName = '';
   addForm.nameExtension = '';
-  addForm.specialty = store.categories[0]?.name || 'General Maintenance';
+  addForm.specialty = store.value.categories[0]?.name || 'General Maintenance';
   addForm.createAccount = false;
   addForm.username = '';
   addForm.password = '';
@@ -1129,7 +1098,7 @@ const submitAddPersonnel = async () => {
   }
   submitting.value = true;
   try {
-    await store.addPersonnel(addForm);
+    await store.value.addPersonnel(addForm);
     toast.success(addForm.createAccount ? 'Personnel & portal account created successfully!' : 'Personnel added successfully!');
     showAddModal.value = false;
   } catch (err) {
@@ -1139,8 +1108,6 @@ const submitAddPersonnel = async () => {
     submitting.value = false;
   }
 };
-const submitAdd = submitAddPersonnel;
-
 // ── Provision Account for Existing Worker Modal ──────────────────────────────
 const workerForAccountModal = ref(null);
 const accountSubmitting = ref(false);
@@ -1176,7 +1143,7 @@ const submitProvisionAccount = async () => {
   }
   accountSubmitting.value = true;
   try {
-    await store.createPersonnelAccount(workerForAccountModal.value.id, {
+    await store.value.createPersonnelAccount(workerForAccountModal.value.id, {
       username: accountForm.username.trim(),
       password: accountForm.password,
     });
@@ -1194,7 +1161,6 @@ const submitProvisionAccount = async () => {
 const showEditModal = ref(false);
 const editingWorker = ref(null);
 const submittingEdit = ref(false);
-const editSubmitting = submittingEdit;
 const editForm = reactive({
   name: '',
   specialty: ''
@@ -1214,7 +1180,7 @@ const submitEditPersonnel = async () => {
   }
   submittingEdit.value = true;
   try {
-    await store.updatePersonnel(editingWorker.value.id, {
+    await store.value.updatePersonnel(editingWorker.value.id, {
       name: editForm.name,
       specialty: editForm.specialty
     });
@@ -1226,8 +1192,6 @@ const submitEditPersonnel = async () => {
     submittingEdit.value = false;
   }
 };
-const submitEdit = submitEditPersonnel;
-
 // ── Delete Personnel ───────────────────────────────────────────────────────
 const workerToDelete = ref(null);
 const deleteSubmitting = ref(false);
@@ -1240,7 +1204,7 @@ const submitDelete = async () => {
   if (!workerToDelete.value) return;
   deleteSubmitting.value = true;
   try {
-    await store.removePersonnel(workerToDelete.value.id);
+    await store.value.removePersonnel(workerToDelete.value.id);
     toast.success(`${workerToDelete.value.name} removed from roster.`);
     workerToDelete.value = null;
   } catch (err) {
@@ -1318,7 +1282,7 @@ const saveCategory = async (cat) => {
   }
   categoryUpdating.value = true;
   try {
-    await store.updateCategory(
+    await store.value.updateCategory(
       cat.id,
       editingCategoryName.value.trim(),
       editingCategoryServices.value
@@ -1336,7 +1300,7 @@ const submitCategory = async () => {
   if (!newCategoryName.value.trim()) return;
   categorySubmitting.value = true;
   try {
-    await store.addCategory(newCategoryName.value.trim(), newCategoryServices.value);
+    await store.value.addCategory(newCategoryName.value.trim(), newCategoryServices.value);
     toast.success('Category added!');
     newCategoryName.value = '';
     newCategoryServices.value = [];
@@ -1350,7 +1314,7 @@ const submitCategory = async () => {
 const deleteCategory = async (cat) => {
   categoryDeleting.value = cat.id;
   try {
-    await store.removeCategory(cat.id);
+    await store.value.removeCategory(cat.id);
     toast.success(`${cat.name} category removed.`);
   } catch (err) {
     toast.error(err?.response?.data?.message || 'Failed to remove category.');
@@ -1362,28 +1326,28 @@ const deleteCategory = async (cat) => {
 // ── Status & Leave ──────────────────────────────────────────────────────────
 const showLeaveModal = ref(false);
 const workerForLeaveModal = ref(null);
-const availableWorkersList = computed(() => store.personnel);
+const availableWorkersList = computed(() => store.value.personnel);
 
 const handleWorkerStatusClick = (worker) => {
   if (worker.status === 'On Leave') {
-    store.toggleWorkerStatus(worker.id);
+    store.value.toggleWorkerStatus(worker.id);
   } else if (worker.status === 'Working' || worker.assignedTicket) {
     workerForLeaveModal.value = worker;
     showLeaveModal.value = true;
   } else {
-    store.toggleWorkerStatus(worker.id);
+    store.value.toggleWorkerStatus(worker.id);
   }
 };
 
 const handleLeaveUpdated = async () => {
   toast.success('Personnel leave status updated.');
-  await store.fetchPersonnel();
+  await store.value.fetchPersonnel();
 };
 
 onMounted(async () => {
   await Promise.all([
-    store.fetchPersonnel(),
-    store.fetchCategories()
+    store.value.fetchPersonnel(),
+    store.value.fetchCategories()
   ]);
 });
 </script>

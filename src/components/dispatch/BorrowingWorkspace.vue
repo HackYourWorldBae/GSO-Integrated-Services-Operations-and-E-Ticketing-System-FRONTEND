@@ -502,7 +502,7 @@
 
     <!-- Return modal -->
     <Teleport to="body">
-      <div v-if="returnTarget" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto" @click.self="returnTarget = null">
+      <div v-if="returnTarget" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto" @click.self="returnTarget = null">
         <div class="bg-white rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl border border-slate-100 my-auto">
           <h3 class="text-lg font-black text-slate-900">Mark Returned — #{{ returnTarget.ticket_id }}</h3>
           <p class="text-xs text-slate-500 mt-1">Returning auto-archives the ticket as completed. No rating form is shown to the end user.</p>
@@ -770,10 +770,6 @@ const confirmPickup = async () => {
   }
 };
 
-const doPickup = (req) => {
-  openPickupModal(req);
-};
-
 const openReturnModal = (req) => {
   returnTarget.value = req;
   returnForm.value = { condition: 'good', notes: '' };
@@ -829,7 +825,7 @@ const checkRouteQueryTicket = async () => {
 
     if (searchQuery.value) searchQuery.value = '';
     await nextTick();
-    const idx = filteredRequests.value.findIndex(r => String(r.ticket_id || r.id) === String(match.ticket_id || match.id));
+    const idx = visibleRequests.value.findIndex(r => String(r.ticket_id || r.id) === String(match.ticket_id || match.id));
     if (idx !== -1) {
       currentPage.value = Math.floor(idx / perPage.value) + 1;
     }

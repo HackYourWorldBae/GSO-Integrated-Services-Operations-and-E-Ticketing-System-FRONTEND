@@ -19,7 +19,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import UnifiedInventoryManagement from '@/components/inventory/UnifiedInventoryManagement.vue';
 
 const props = defineProps({

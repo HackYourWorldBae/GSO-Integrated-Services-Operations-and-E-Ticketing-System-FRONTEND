@@ -297,7 +297,6 @@
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   executiveAnalytics: {
@@ -353,13 +352,16 @@ const getOverallUnresolved = () => {
   return Math.max(0, tot - (res + dec));
 };
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
     chartInstance.destroy();
     chartInstance = null;
   }
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   const u = props.executiveAnalytics?.units || {};
   const sum = props.executiveAnalytics?.summary || {};
@@ -434,6 +436,7 @@ const renderChart = () => {
       ]
     },
     options: {
+      animation: getChartAnimationConfig(),
       responsive: true,
       maintainAspectRatio: false,
       scales: {
@@ -469,6 +472,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -478,7 +484,7 @@ watch(() => props.executiveAnalytics, () => {
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

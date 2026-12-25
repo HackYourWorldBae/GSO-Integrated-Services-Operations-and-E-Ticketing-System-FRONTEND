@@ -1,8 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <DirectorSidebar />
-    </template>
 
     <template #header-title>
       <h2 class="text-xl font-bold text-slate-900 tracking-tight truncate">
@@ -274,9 +271,8 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
-import DirectorSidebar from './DirectorSidebar.vue';
-import api from '@/api/client';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
+import { fetchUnitStats } from '@/api/tickets';
 import DailyActivityTrackerCard from '@/components/analytics/DailyActivityTrackerCard.vue';
 import IncidentHeatmapCard from '@/components/analytics/IncidentHeatmapCard.vue';
 
@@ -415,7 +411,7 @@ const fetchStats = async () => {
       params.month = selectedMonth.value;
     }
 
-    const response = await api.get('tickets/stats/SSU', { params, signal: statsAbort.signal });
+    const response = await fetchUnitStats('SSU', { params, signal: statsAbort.signal });
     if (requestId !== statsRequestSeq || !isAlive) return;
     if (response.data?.data?.stats) {
       stats.value = response.data.data.stats;

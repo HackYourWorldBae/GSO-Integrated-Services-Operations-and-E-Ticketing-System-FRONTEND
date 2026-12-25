@@ -1,37 +1,5 @@
 <template>
   <MainLayout>
-    <template #sidebar-links>
-      <router-link to="/user/dashboard" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <span class="text">Dashboard</span>
-      </router-link>
-      <router-link to="/user/tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-        </svg>
-        <span class="text">My Tickets</span>
-      </router-link>
-      <div class="mt-8 mb-4 px-4">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">Archived Tickets</p>
-      </div>
-      <router-link to="/user/completed-tickets" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-        </svg>
-        <span class="text">Completed Tickets</span>
-      </router-link>
-      
-      <div class="my-4 border-t border-white/5 mx-2"></div>
-      
-      <router-link to="/user/edit-profile" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span class="text">Account Settings</span>
-      </router-link>
-    </template>
 
     <template #header-title>
       <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight truncate">
@@ -289,7 +257,7 @@
     <template #modal-overlay>
       <!-- Read-Only Ticket Details Modal (Teleported to body for mobile responsiveness & no pointer-events trapping) -->
       <Teleport to="body">
-        <div v-if="showDetailsModal && selectedTicket" class="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in pointer-events-auto overflow-y-auto" @click.self="closeDetailsModal">
+        <div v-if="showDetailsModal && selectedTicket" class="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in pointer-events-auto overflow-y-auto" @click.self="closeDetailsModal">
           <div class="bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-8 max-w-2xl w-full shadow-2xl transform transition-all max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-y-auto custom-scrollbar pointer-events-auto my-auto" @click.stop>
             <div class="flex items-center justify-between mb-5 sm:mb-6">
               <h3 class="text-xl sm:text-2xl font-black text-slate-900">
@@ -654,7 +622,7 @@
       <Teleport to="body">
         <div
           v-if="selectedTimelineTicket"
-          class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in pointer-events-auto overflow-y-auto"
+          class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in pointer-events-auto overflow-y-auto"
           @click.self="closeTimeline"
         >
           <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-hidden pointer-events-auto my-auto" @click.stop>
@@ -803,14 +771,14 @@
   </MainLayout>
 </template>
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, shallowRef, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import DocumentViewerModal from '@/components/DocumentViewerModal.vue';
 import { parseDateLocal } from '@/utils/workCalendar';
 import { isDocxFile, isPdfFile, handleAttachmentClick, downloadAttachmentDirectly } from '@/utils/attachmentHelper';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/api/client';
+import { fetchCompletedTickets } from '@/api/tickets';
 import {
   isBorrowingService,
   BORROWING_STEPS,
@@ -875,13 +843,11 @@ const downloadAttachment = async (att) => {
 
 const userName = ref(authStore.user?.first_name || authStore.fullName || 'User');
 
-const tickets = ref([]);
+const tickets = shallowRef([]);
+const serverTotal = ref(0);
+const serverTotalPages = ref(1);
 
-onMounted(async () => {
-  try {
-    const response = await api.get('tickets/completed');
-    if (response.data?.data?.tickets) {
-      tickets.value = response.data.data.tickets.map(t => {
+const mapCompletedTicket = (t) => {
         const isIncident = isIncidentTicket(t);
 
         const detailObj = t.details || {};
@@ -978,12 +944,32 @@ onMounted(async () => {
             hasNotation: Boolean(t.staff_notation || t.ssu_notation || t.notation),
             notation: (t.staff_notation || t.ssu_notation || t.notation || '').trim(),
           };
-      });
+};
+
+const loadCompletedTickets = async () => {
+  try {
+    const params = {
+      page: currentPage.value,
+      per_page: perPage.value,
+    };
+    const q = searchQuery.value.trim();
+    if (q) params.search = q;
+
+    const response = await fetchCompletedTickets({ params });
+    const data = response.data?.data;
+    if (data?.tickets) {
+      tickets.value = data.tickets.map(mapCompletedTicket);
+      serverTotal.value = Number(data.total ?? tickets.value.length);
+      serverTotalPages.value = Number(data.total_pages ?? 1);
       checkRouteTicket();
     }
   } catch (error) {
     console.error('Failed to fetch completed tickets:', error);
   }
+};
+
+onMounted(() => {
+  loadCompletedTickets();
 });
 
 let handledRouteQueryKey = null;
@@ -1032,34 +1018,32 @@ watch(() => [route.query.ticket, route.query.ticketId, route.query.highlight, ro
 
 const searchQuery = ref('');
 
-// Pagination state
+// Server-side pagination state
 const currentPage = ref(1);
-const perPage = ref(10);
+const perPage = ref(25);
+let searchDebounceTimer = null;
 
 watch(searchQuery, () => {
   currentPage.value = 1;
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    loadCompletedTickets();
+  }, 300);
 });
 
-const filteredTickets = computed(() => {
-  if (!searchQuery.value) return tickets.value;
-  const q = searchQuery.value.trim().toLowerCase();
-  return tickets.value.filter(ticket => 
-    String(ticket.ticketId).toLowerCase().includes(q) ||
-    String(ticket.id).toLowerCase().includes(q) ||
-    String(ticket.ticket_number || '').toLowerCase().includes(q) ||
-    String(ticket.reference_number || '').toLowerCase().includes(q) ||
-    String(ticket.service_type || ticket.service || '').toLowerCase().includes(q) ||
-    String(ticket.title || '').toLowerCase().includes(q) ||
-    `${String(ticket.unit || ticket.unit_code).toLowerCase()}-tic-${String(ticket.id).toLowerCase()}`.includes(q)
-  );
+watch(currentPage, () => {
+  loadCompletedTickets();
 });
 
-const totalPages = computed(() => Math.ceil(filteredTickets.value.length / perPage.value) || 1);
-
-const paginatedTickets = computed(() => {
-  const start = (currentPage.value - 1) * perPage.value;
-  return filteredTickets.value.slice(start, start + perPage.value);
+onUnmounted(() => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
 });
+
+const filteredTickets = computed(() => tickets.value);
+
+const totalPages = computed(() => Math.max(1, serverTotalPages.value));
+
+const paginatedTickets = computed(() => tickets.value);
 
 const displayedPages = computed(() => {
   const current = currentPage.value;

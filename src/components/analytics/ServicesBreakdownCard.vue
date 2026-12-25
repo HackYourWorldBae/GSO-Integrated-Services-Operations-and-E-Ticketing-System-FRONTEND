@@ -166,7 +166,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   displayedServiceGroups: {
@@ -227,7 +226,7 @@ const flatServiceList = computed(() => {
   return props.serviceBreakdown || [];
 });
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
@@ -237,6 +236,9 @@ const renderChart = () => {
 
   const items = flatServiceList.value.slice(0, 10);
   if (!items.length) return;
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   const labels = items.map(i => {
     const u = i.unitCode ? `[${i.unitCode}] ` : '';
@@ -275,6 +277,7 @@ const renderChart = () => {
       }]
     },
     options: {
+      animation: getChartAnimationConfig(),
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
@@ -316,6 +319,9 @@ watch(() => currentView.value, (newVal) => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -325,7 +331,7 @@ watch(() => [props.displayedServiceGroups, props.serviceBreakdown, props.activeS
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

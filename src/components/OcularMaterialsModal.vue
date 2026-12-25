@@ -6,7 +6,7 @@
         class="fixed inset-0 z-[155] flex items-center justify-center p-3 sm:p-6 pointer-events-auto overflow-y-auto"
       >
         <div
-          class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"
+          class="fixed inset-0 bg-slate-950/75 transition-opacity"
           @click="$emit('close')"
         ></div>
 

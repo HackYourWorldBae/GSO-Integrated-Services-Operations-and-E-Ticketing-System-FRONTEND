@@ -46,10 +46,10 @@ const goToRegister = () => router.push({ name: 'register' });
         <!-- Brand -->
         <div class="navbar-brand">
           <div class="navbar-logo-bp" title="Bagong Pilipinas">
-            <img src="/bagong-pilipinas-logo.svg" alt="Bagong Pilipinas Logo" class="navbar-logo-img navbar-logo-bp-img" />
+            <img src="/bagong-pilipinas-logo.svg" alt="Bagong Pilipinas Logo" class="navbar-logo-img navbar-logo-bp-img" decoding="async" />
           </div>
           <div class="navbar-logo-ring" title="Benguet State University">
-            <img src="/bsu-logo.png" alt="BSU Logo" class="navbar-logo-img" />
+            <img src="/bsu-logo.png" alt="BSU Logo" class="navbar-logo-img" decoding="async" />
           </div>
           <div class="navbar-text">
             <span class="navbar-title">Benguet State University</span>
@@ -327,7 +327,7 @@ const goToRegister = () => router.push({ name: 'register' });
       <div class="section-container footer-inner">
         <div class="footer-brand">
           <div class="footer-logo-ring">
-            <img src="/bsu-logo.png" alt="Benguet State University Logo" class="footer-logo-img" />
+            <img src="/bsu-logo.png" alt="Benguet State University Logo" class="footer-logo-img" decoding="async" loading="lazy" />
           </div>
           <div>
             <div class="footer-title">Benguet State University</div>

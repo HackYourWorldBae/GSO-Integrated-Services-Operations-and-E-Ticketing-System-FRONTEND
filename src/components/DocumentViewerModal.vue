@@ -3,7 +3,7 @@
     <Transition name="doc-modal">
       <div 
         v-if="isOpen" 
-        class="fixed inset-0 z-[150] flex items-center justify-center p-2 sm:p-6 bg-slate-950/70 backdrop-blur-md overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-2 sm:p-6 bg-slate-950/75 overflow-y-auto pointer-events-auto"
         @click.self="emitClose"
       >
         <div class="my-auto bg-white w-full max-w-5xl max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] h-[92vh] rounded-[2rem] shadow-2xl flex flex-col overflow-hidden border border-slate-200 relative animate-scale-up pointer-events-auto">
@@ -185,6 +185,8 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
+import DOMPurify from 'dompurify';
+import { escapeHtml } from '@/utils/security';
 import { toast } from 'vue3-toastify';
 
 const props = defineProps({
@@ -403,7 +405,16 @@ const printDocxContainer = () => {
   // Extract all inline style elements rendered by docx-preview
   const styleTags = docxContainerRef.value.querySelectorAll('style');
   let inlineStyles = '';
-  styleTags.forEach(s => { inlineStyles += s.innerHTML + '\n'; });
+  styleTags.forEach(s => {
+    inlineStyles += s.innerHTML.replace(/<\/style/gi, '<\\/style') + '\n';
+  });
+
+  const safeTitle = escapeHtml(props.title || 'Job Order');
+  const sanitizedBodyHtml = DOMPurify.sanitize(docxContainerRef.value.innerHTML, {
+    USE_PROFILES: { html: true, svg: true },
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover'],
+  });
 
   const doc = printIframe.contentWindow.document;
   doc.open();
@@ -411,7 +422,7 @@ const printDocxContainer = () => {
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${props.title || 'Job Order'}</title>
+        <title>${safeTitle}</title>
         <style>
           @page { size: A4 portrait; margin: 8mm; }
           * { box-sizing: border-box; }
@@ -434,7 +445,7 @@ const printDocxContainer = () => {
         </style>
       </head>
       <body>
-        ${docxContainerRef.value.innerHTML}
+        ${sanitizedBodyHtml}
       </body>
     </html>
   `);
@@ -503,14 +514,17 @@ const printDocument = () => {
   // 2. Fallback: Open in popup window and trigger print
   try {
     let url = pdfBlobUrl.value || imageUrl.value;
+    let tempUrl = null;
     if (!url && props.fileBlob) {
-      url = URL.createObjectURL(props.fileBlob);
+      tempUrl = URL.createObjectURL(props.fileBlob);
+      url = tempUrl;
     } else if (!url && props.fileUrl) {
       url = props.fileUrl;
     }
     if (url) {
-      const printWin = window.open(url, '_blank');
+      const printWin = window.open(url, '_blank', 'noopener,noreferrer');
       if (printWin) {
+        printWin.opener = null;
         printWin.focus();
         setTimeout(() => {
           try {
@@ -520,6 +534,7 @@ const printDocument = () => {
           }
         }, 500);
       }
+      if (tempUrl) setTimeout(() => URL.revokeObjectURL(tempUrl), 60000);
     }
   } catch (e) {
     console.error('Print failed:', e);
@@ -530,21 +545,27 @@ const printDocument = () => {
 const openInNewTab = () => {
   try {
     let url = pdfBlobUrl.value || imageUrl.value;
+    let tempUrl = null;
     if (!url && props.fileBlob) {
-      url = URL.createObjectURL(props.fileBlob);
+      tempUrl = URL.createObjectURL(props.fileBlob);
+      url = tempUrl;
     } else if (!url && props.fileUrl) {
       url = props.fileUrl;
     }
     if (url) {
-      const win = window.open(url, '_blank');
-      if (!win) {
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (win) {
+        win.opener = null;
+      } else {
         const link = document.createElement('a');
         link.href = url;
         link.target = '_blank';
+        link.rel = 'noopener noreferrer';
         document.body.appendChild(link);
         link.click();
         link.remove();
       }
+      if (tempUrl) setTimeout(() => URL.revokeObjectURL(tempUrl), 60000);
     }
   } catch (e) {
     console.error('Failed to open document in new tab:', e);

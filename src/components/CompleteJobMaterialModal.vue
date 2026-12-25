@@ -3,7 +3,7 @@
     <Transition name="modal">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md overflow-y-auto pointer-events-auto"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 overflow-y-auto pointer-events-auto"
         @click.self="emitClose"
       >
         <div class="my-auto bg-white w-full max-w-3xl max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden border border-slate-200 animate-scale-up pointer-events-auto">
@@ -261,7 +261,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import api from '@/api/client';
+import { completeTicket } from '@/api/tickets';
 import { toast } from 'vue3-toastify';
 import { ALL_MATERIAL_NAMES, getDefaultUnit } from '@/constants/materials';
 import { useOperationsHubStore } from '@/stores/operationsHub';
@@ -435,7 +435,7 @@ const submitCompletion = async () => {
       dispatcher_notes: dispatcherNotes.value.trim(),
     };
 
-    const res = await api.patch(`/tickets/${props.ticket.id}/complete`, payload);
+    const res = await completeTicket(props.ticket.id, payload);
     toast.success(`Ticket #${props.ticket.id} completed. Awaiting requestor rating to close.`);
     emit('completed', {
       ticketId: props.ticket.id,

@@ -14,18 +14,16 @@
  *   attachFgmuJobRequestForm(ticket, feedbackData)       → generates + uploads to backend
  */
 
-import api from '@/api/client';
+import { uploadTicketAttachments } from '@/api/attachments';
 import { loadImageAsPngDataUrl } from '@/utils/imageUtils';
 import { getPdfMake } from '@/utils/pdfmakeInit';
-import { generateDocx } from '@/utils/docxGenerator';
 import {
   buildFgmuTemplateData,
-  generateFgmuJobRequestFormDocxBlob,
   formatDocDate,
-} from '@/utils/fgmuDocxGenerator';
+} from '@/utils/fgmuTemplateData';
 import { fetchDocumentSignatures } from '@/utils/signatureUtils';
 
-export { buildFgmuTemplateData, generateFgmuJobRequestFormDocxBlob, formatDocDate };
+export { buildFgmuTemplateData, formatDocDate };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // pdfmake Document Definition Builder
@@ -420,6 +418,7 @@ export const downloadFgmuJobRequestForm = async (ticket, feedbackData = null) =>
 export const downloadFgmuJobRequestFormDocx = async (ticket, feedbackData = null) => {
   const t = ticket.ticket || ticket || {};
   const ticketId = t.ticketId || t.id || 'document';
+  const { generateFgmuJobRequestFormDocxBlob } = await import('@/utils/fgmuDocxGenerator');
   const blob = await generateFgmuJobRequestFormDocxBlob(t, feedbackData);
   const { saveAs } = await import('file-saver');
   saveAs(blob, `FGMU Job Request Form - #${ticketId}.docx`);
@@ -456,7 +455,10 @@ export const printFgmuJobRequestForm = async (ticket, feedbackData = null) => {
 export const openFgmuJobRequestFormInNewTab = async (ticket, feedbackData = null) => {
   const blob = await generateFgmuJobRequestFormBlob(ticket, feedbackData);
   const blobUrl = URL.createObjectURL(blob);
-  const win = window.open(blobUrl, '_blank');
+  const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  if (win) {
+    win.opener = null;
+  }
   if (!win) {
     const link = document.createElement('a');
     link.href = blobUrl;
@@ -465,6 +467,7 @@ export const openFgmuJobRequestFormInNewTab = async (ticket, feedbackData = null
     link.click();
     link.remove();
   }
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 };
 
 /**
@@ -479,12 +482,13 @@ export const attachFgmuJobRequestForm = async (ticket, feedbackData = null) => {
   const ticketId = t.ticketId || t.id;
   if (!ticketId) throw new Error('Ticket ID is required to attach document.');
 
+  const { generateFgmuJobRequestFormDocxBlob } = await import('@/utils/fgmuDocxGenerator');
   const docxBlob = await generateFgmuJobRequestFormDocxBlob(t, feedbackData);
 
   const formData = new FormData();
   formData.append('attachments[]', docxBlob, `FGMU Job Request Form - #${ticketId}.docx`);
 
-  return await api.post(`tickets/${ticketId}/attachments`, formData, {
+  return await uploadTicketAttachments(ticketId, formData, {
     headers: { 'Content-Type': undefined },
   });
 };

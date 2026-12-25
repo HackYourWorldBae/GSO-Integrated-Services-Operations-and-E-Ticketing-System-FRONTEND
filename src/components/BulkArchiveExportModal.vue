@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+      class="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
       @click.self="handleBackdropClick"
     >
       <div

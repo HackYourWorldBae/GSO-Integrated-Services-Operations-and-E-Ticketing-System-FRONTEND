@@ -203,8 +203,8 @@ describe('Backup API Module', () => {
     )
   })
 
-  it('requests Google OAuth authorization URL via GET /superadmin/backups/gdrive-oauth-url', async () => {
-    apiClient.get.mockResolvedValueOnce({
+  it('requests Google OAuth authorization URL via POST /superadmin/backups/gdrive-oauth-url', async () => {
+    apiClient.post.mockResolvedValueOnce({
       data: {
         status: true,
         data: { auth_url: 'https://accounts.google.com/o/oauth2/auth?test=1', redirect_uri: 'https://backend.test/callback' }
@@ -212,8 +212,8 @@ describe('Backup API Module', () => {
     })
 
     const res = await getGoogleOAuthUrl({ client_id: 'abc', client_secret: 'xyz' })
-    expect(apiClient.get).toHaveBeenCalledWith('/superadmin/backups/gdrive-oauth-url', {
-      params: { client_id: 'abc', client_secret: 'xyz' }
+    expect(apiClient.post).toHaveBeenCalledWith('/superadmin/backups/gdrive-oauth-url', {
+      client_id: 'abc', client_secret: 'xyz'
     })
     expect(res.data.data.auth_url).toContain('accounts.google.com')
   })

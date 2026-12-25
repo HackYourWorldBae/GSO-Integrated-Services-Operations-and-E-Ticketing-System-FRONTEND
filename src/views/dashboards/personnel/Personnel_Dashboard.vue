@@ -12,8 +12,8 @@
         <!-- Personnel Profile Banner -->
         <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-5 sm:p-7 text-white shadow-xl border border-slate-800">
           <!-- Subtle decorative background rings -->
-          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
-          <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-teal-500/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(16,185,129,0.14) 0%, transparent 70%);"></div>
+          <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(20,184,166,0.14) 0%, transparent 70%);"></div>
 
           <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="flex items-start sm:items-center gap-4 min-w-0">
@@ -45,7 +45,7 @@
             <!-- Worker Stats: Assigned Jobs & Emergency Jobs Assigned -->
             <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
               <!-- Assigned Jobs -->
-              <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/10 shadow-xs">
+              <div class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-2xl border border-white/10 shadow-xs">
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-black text-sm border border-emerald-400/30 shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -61,7 +61,7 @@
 
               <!-- Emergency Jobs Assigned -->
               <div
-                class="flex items-center gap-2.5 backdrop-blur-md px-3.5 py-2 rounded-2xl border shadow-xs transition-all"
+                class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border shadow-xs transition-all"
                 :class="emergencyCount > 0 ? 'bg-rose-500/20 border-rose-400/40' : 'bg-white/10 border-white/10'"
               >
                 <div
@@ -645,7 +645,7 @@
       <Teleport to="body">
         <div
           v-if="selectedTicket"
-          class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md animate-fade-in overflow-y-auto pointer-events-auto"
+          class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
           @click.self="selectedTicket = null"
         >
           <div
@@ -824,7 +824,7 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import MainLayout from '@/layouts/Main_Dashboard_Layout.vue';
+import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { usePersonnelDashboardStore } from '@/stores/personnelDashboard';
 import { useAuthStore } from '@/stores/auth';
 import { toast } from 'vue3-toastify';
@@ -882,7 +882,7 @@ watch(() => [route.query.ticket, route.query.ticketId, route.query.highlight, ro
 const loadDashboard = async () => {
   try {
     const qPid = route.query.personnel_id ? String(route.query.personnel_id).trim() : null;
-    await store.fetchDashboard(qPid);
+    await store.fetchDashboard(qPid, { status: 'active', per_page: 200 });
     await checkRouteTicket();
   } catch (_) {
     // Handled by store.errorMessage
@@ -916,13 +916,6 @@ const workerDisplayName = computed(() => {
 
 const workerSpecialty = computed(() => {
   return store.personnel?.specialty || 'Field Operations Specialist';
-});
-
-const workerStatus = computed(() => {
-  const s = store.personnel?.status || 'available';
-  if (s === 'working') return 'Working';
-  if (s === 'on_leave') return 'On Leave';
-  return 'Available';
 });
 
 const workerUnitName = computed(() => {

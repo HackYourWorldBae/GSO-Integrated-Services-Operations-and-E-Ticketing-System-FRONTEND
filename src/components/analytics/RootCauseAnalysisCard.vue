@@ -266,7 +266,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
 
 const props = defineProps({
   delayReasonsList: {
@@ -350,7 +349,7 @@ const getFactorDescription = (name) => {
   return 'Operational factor documented by dispatch personnel during ticket processing.';
 };
 
-const renderChart = () => {
+const renderChart = async () => {
   if (!chartCanvas.value) return;
 
   if (chartInstance) {
@@ -360,6 +359,9 @@ const renderChart = () => {
 
   const items = currentItems.value.slice(0, 10);
   if (!items.length) return;
+
+  const { Chart, getChartAnimationConfig } = await import('@/utils/chartSetup');
+  if (currentView.value !== 'graph' || !chartCanvas.value) return;
 
   const labels = items.map(i => i.name.length > 25 ? i.name.slice(0, 23) + '...' : i.name);
   const data = items.map(i => i.count || 0);
@@ -389,6 +391,7 @@ const renderChart = () => {
       }]
     },
     options: {
+      animation: getChartAnimationConfig(),
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
@@ -430,6 +433,9 @@ watch(() => [currentView.value, activeGraphTab.value], () => {
     nextTick(() => {
       renderChart();
     });
+  } else if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
@@ -439,7 +445,7 @@ watch(() => [props.delayReasonsList, props.nonCompletionList, props.approvalDela
       renderChart();
     });
   }
-}, { deep: true });
+});
 
 onMounted(() => {
   if (currentView.value === 'graph') {

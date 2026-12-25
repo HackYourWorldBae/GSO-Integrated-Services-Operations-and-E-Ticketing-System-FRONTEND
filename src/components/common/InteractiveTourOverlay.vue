@@ -11,11 +11,11 @@
         @finish="handleTourFinish"
         @exit="handleTourExit"
       >
-        <template #default="{ step, next, previous, exit, isFirst, isLast, index }">
+        <template #default="{ step, next, previous, isFirst, isLast, index }">
           <VOnboardingStep>
             <template #default>
               <div
-                class="tour-card bg-slate-900/95 backdrop-blur-xl text-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-white/20 w-[92vw] sm:w-[420px] max-w-[440px] pointer-events-auto transition-all animate-scale-up"
+                class="tour-card bg-slate-900/95 text-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-white/20 w-[92vw] sm:w-[420px] max-w-[440px] pointer-events-auto transition-all animate-scale-up"
               >
                 <!-- Card Header -->
                 <div class="flex items-center justify-between gap-2.5 pb-2.5 border-b border-white/10">
