@@ -7,6 +7,7 @@ import {
   changePassword,
   send2faSetupOtp,
   disable2fa,
+  fetchMySecuritySummary,
 } from '@/api/auth';
 import { clearSignatureCache } from '@/utils/signatureUtils';
 import { fetchAuthMediaBlobUrl, revokeAuthMediaUrl } from '@/utils/authMediaHelper';
@@ -14,11 +15,18 @@ import { fetchAuthMediaBlobUrl, revokeAuthMediaUrl } from '@/utils/authMediaHelp
 export const STANDARD_NAME_EXTENSIONS = ['Jr.', 'Sr.', 'II', 'III', 'IV', 'V', 'MD', 'PhD', 'Engr.', 'Atty.'];
 
 /**
- * Shared account settings composable for Admin, Director, Superadmin, and User views.
- * Manages profile editing, avatar upload with isolated blob URL lifecycles,
- * digital signature management, 2FA setup/disable, and password changes.
+ * Shared account settings composable for Admin, Director, Superadmin, Personnel, and User views.
+ * Manages profile editing (with dirty tracking and role-aware username/email validation),
+ * isolated password changes (with live strength checks), auto-saving email notifications,
+ * avatar upload with isolated blob URL lifecycles, digital signature management,
+ * 2FA setup/disable, and security session summary.
  */
 export function useAccountSettings(authStore, { withSignature = false, getSuccessMessage = null } = {}) {
+  const isPersonnel = computed(() => {
+    const r = (authStore.user?.role || authStore.role || '').toLowerCase();
+    return r === 'worker' || r === 'personnel';
+  });
+
   const form = ref({
     firstName: '',
     lastName: '',
@@ -32,10 +40,43 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     isMfaEnabled: false,
   });
 
+  const initialProfileSnapshot = ref('');
+
+  const serializeProfile = () =>
+    JSON.stringify({
+      firstName: (form.value.firstName || '').trim(),
+      lastName: (form.value.lastName || '').trim(),
+      nameExtensionSelection: (form.value.nameExtensionSelection || '').trim(),
+      customExtension: (form.value.customExtension || '').trim(),
+      email: (form.value.email || '').trim(),
+    });
+
+  const isDirtyProfile = computed(() => {
+    if (!initialProfileSnapshot.value) return false;
+    return serializeProfile() !== initialProfileSnapshot.value;
+  });
+
   const isSaving = ref(false);
+  const isSavingPassword = ref(false);
+  const isUpdatingEmailNotif = ref(false);
   const showOldPassword = ref(false);
   const showNewPassword = ref(false);
   const showConfirmPassword = ref(false);
+
+  // Live password policy checks matching backend validate_strong_password()
+  const passwordChecks = computed(() => {
+    const pwd = form.value.password || '';
+    const minLength = pwd.length >= 8 && pwd.length <= 64;
+    const hasUpper = /[A-Z]/.test(pwd);
+    const hasLower = /[a-z]/.test(pwd);
+    const hasNumber = /[0-9]/.test(pwd);
+    const score = [minLength, hasUpper, hasLower, hasNumber].filter(Boolean).length;
+    let label = 'Too weak';
+    if (score === 4 && pwd.length >= 12) label = 'Strong';
+    else if (score === 4) label = 'Good';
+    else if (score >= 2) label = 'Fair';
+    return { minLength, hasUpper, hasLower, hasNumber, score, label };
+  });
 
   // Avatar state — local preview URL is owned solely by this composable
   const avatarInputRef = ref(null);
@@ -53,10 +94,15 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
 
   // Digital signature state (used by Admin FGMU/LEAU and Director)
   const isSignatureModalOpen = ref(false);
+  const isRemoveSignatureModalOpen = ref(false);
   const isRemovingSignature = ref(false);
   const signatureTimestamp = ref(Date.now());
   const currentSignatureBlobUrl = ref(null);
   let sigFetchToken = 0;
+
+  // Security summary state (active session + recent activity)
+  const securitySummary = ref({ session: null, recent_activity: [] });
+  const isLoadingSecurity = ref(false);
 
   const currentSignatureUrl = computed(() => currentSignatureBlobUrl.value);
 
@@ -100,6 +146,22 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     );
   }
 
+  const loadSecuritySummary = async () => {
+    isLoadingSecurity.value = true;
+    try {
+      const res = await fetchMySecuritySummary();
+      const data = res.data?.data || {};
+      securitySummary.value = {
+        session: data.session || null,
+        recent_activity: Array.isArray(data.recent_activity) ? data.recent_activity : [],
+      };
+    } catch {
+      // Non-blocking fallback
+    } finally {
+      isLoadingSecurity.value = false;
+    }
+  };
+
   onMounted(() => {
     const user = authStore.user;
     if (!user) return;
@@ -114,7 +176,7 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
       form.value.nameExtensionSelection = 'OTHER';
       form.value.customExtension = ext;
     }
-    form.value.email = user.email || '';
+    form.value.email = isPersonnel.value ? (user.username || user.email || '') : (user.email || '');
     form.value.emailNotificationsEnabled = Boolean(
       user.email_notifications_enabled === 1 ||
       user.email_notifications_enabled === '1' ||
@@ -125,6 +187,8 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
       user.is_mfa_enabled === '1' ||
       user.is_mfa_enabled === true
     );
+
+    initialProfileSnapshot.value = serializeProfile();
 
     if (user.avatar_path) {
       fetchAuthMediaBlobUrl(`/auth/avatar/${user.id}?t=${Date.now()}`)
@@ -160,8 +224,6 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
       return;
     }
 
-    // Revoke previous local preview and give the store its own isolated blob URL
-    // so store-side cleanup never invalidates avatarPreviewUrl.value.
     revokeAuthMediaUrl(avatarPreviewUrl.value);
     const localPreviewUrl = URL.createObjectURL(file);
     const storePreviewUrl = URL.createObjectURL(file);
@@ -193,8 +255,11 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     }
   };
 
-  const handleRemoveSignature = async () => {
-    if (!confirm('Are you sure you want to remove your official digital signature?')) return;
+  const openRemoveSignatureModal = () => {
+    isRemoveSignatureModalOpen.value = true;
+  };
+
+  const confirmRemoveSignature = async () => {
     isRemovingSignature.value = true;
     try {
       const res = await deleteSignature();
@@ -205,12 +270,41 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
         authStore.user.signature_url = null;
       }
       clearSignatureCache();
+      isRemoveSignatureModalOpen.value = false;
       toast.success('Official signature removed.');
     } catch (err) {
       console.error('Failed to remove signature:', err);
       toast.error('Failed to remove signature.');
     } finally {
       isRemovingSignature.value = false;
+    }
+  };
+
+  const handleRemoveSignature = () => {
+    openRemoveSignatureModal();
+  };
+
+  const handleToggleEmailNotifications = async () => {
+    if (isUpdatingEmailNotif.value) return;
+    const prev = form.value.emailNotificationsEnabled;
+    const next = !prev;
+    form.value.emailNotificationsEnabled = next;
+    isUpdatingEmailNotif.value = true;
+    try {
+      const res = await authStore.updateProfile({
+        email_notifications_enabled: next ? 1 : 0,
+      });
+      if (res?.success) {
+        toast.success(next ? 'Email notifications enabled.' : 'Email notifications paused.');
+      } else {
+        form.value.emailNotificationsEnabled = prev;
+        toast.error(res?.message || 'Failed to update email notification preference.');
+      }
+    } catch (err) {
+      form.value.emailNotificationsEnabled = prev;
+      toast.error(err.response?.data?.message || 'Failed to update email notification preference.');
+    } finally {
+      isUpdatingEmailNotif.value = false;
     }
   };
 
@@ -287,51 +381,46 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     }
   };
 
-  const handleSave = async () => {
-    if (form.value.password || form.value.confirmPassword || form.value.oldPassword) {
-      if (!form.value.oldPassword) {
-        toast.error('Please enter your current password to set a new password.');
-        return;
-      }
-      if (!form.value.password) {
-        toast.error('Please enter your new password.');
-        return;
-      }
-      if (form.value.password.length < 8) {
-        toast.error('New password must be at least 8 characters long.');
-        return;
-      }
-      if (form.value.password !== form.value.confirmPassword) {
-        toast.error('New password and confirm password do not match.');
-        return;
-      }
-      if (form.value.password === form.value.oldPassword) {
-        toast.error('New password must be different from your current password.');
-        return;
-      }
-    }
+  const handleSaveProfile = async () => {
+    const firstName = (form.value.firstName || '').trim();
+    const lastName = (form.value.lastName || '').trim();
 
-    const emailChanged =
-      (form.value.email || '').trim().toLowerCase() !== (authStore.user?.email || '').trim().toLowerCase();
-    if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((form.value.email || '').trim())) {
-      toast.error('Please enter a valid email address.');
+    if (!firstName || !lastName) {
+      toast.error('First name and last name are required.');
       return;
     }
 
-    isSaving.value = true;
-    try {
-      const finalExtension =
-        form.value.nameExtensionSelection === 'OTHER'
-          ? form.value.customExtension.trim()
-          : form.value.nameExtensionSelection.trim();
+    const finalExtension =
+      form.value.nameExtensionSelection === 'OTHER'
+        ? (form.value.customExtension || '').trim()
+        : (form.value.nameExtensionSelection || '').trim();
 
-      const payload = {
-        first_name: form.value.firstName,
-        last_name: form.value.lastName,
-        name_extension: finalExtension || null,
-        email_notifications_enabled: form.value.emailNotificationsEnabled ? 1 : 0,
-      };
+    const payload = {
+      first_name: firstName,
+      last_name: lastName,
+      name_extension: finalExtension || null,
+    };
+
+    if (isPersonnel.value) {
+      const rawUsername = (form.value.email || '').trim();
+      if (!rawUsername || rawUsername.length < 3 || rawUsername.length > 50 || !/^[a-zA-Z0-9._-]+$/.test(rawUsername)) {
+        toast.error('Username must be 3-50 characters and contain only letters, numbers, dots, hyphens, or underscores.');
+        return;
+      }
+      const currentUsername = (authStore.user?.username || authStore.user?.email || '').trim();
+      if (rawUsername !== currentUsername) {
+        payload.username = rawUsername;
+        payload.email = rawUsername;
+      }
+    } else {
+      const cleanEmail = (form.value.email || '').trim().toLowerCase();
+      const currentEmail = (authStore.user?.email || '').trim().toLowerCase();
+      const emailChanged = cleanEmail !== currentEmail;
       if (emailChanged) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          toast.error('Please enter a valid email address.');
+          return;
+        }
         const pwdPrompt = await fireSwal({
           title: 'Confirm Email Change',
           text: 'Enter your current password to update your email address.',
@@ -339,34 +428,22 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
           inputPlaceholder: 'Current password',
           showCancelButton: true,
           confirmButtonText: 'Confirm',
+          confirmButtonColor: '#059669',
+          cancelButtonColor: '#64748b',
         });
         if (!pwdPrompt.isConfirmed || !pwdPrompt.value) {
-          isSaving.value = false;
           return;
         }
-        payload.email = form.value.email.trim().toLowerCase();
+        payload.email = cleanEmail;
         payload.current_password = pwdPrompt.value;
       }
+    }
 
+    isSaving.value = true;
+    try {
       const result = await authStore.updateProfile(payload);
-
-      if (form.value.password) {
-        const pwdRes = await changePassword({
-          current_password: form.value.oldPassword,
-          old_password: form.value.oldPassword,
-          new_password: form.value.password,
-          confirm_password: form.value.confirmPassword,
-          new_password_confirm: form.value.confirmPassword,
-        });
-        if (pwdRes.data?.data?.access_token) {
-          authStore.token = pwdRes.data.data.access_token;
-        }
-        form.value.oldPassword = '';
-        form.value.password = '';
-        form.value.confirmPassword = '';
-      }
-
       if (result.success) {
+        initialProfileSnapshot.value = serializeProfile();
         toast.success(getSuccessMessage ? getSuccessMessage() : 'Profile updated successfully!');
       } else {
         toast.error(result.message || 'Failed to update profile.');
@@ -378,12 +455,76 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     }
   };
 
+  const handleChangePassword = async () => {
+    if (!form.value.oldPassword) {
+      toast.error('Please enter your current password.');
+      return;
+    }
+    if (!form.value.password) {
+      toast.error('Please enter your new password.');
+      return;
+    }
+    const { minLength, hasUpper, hasLower, hasNumber } = passwordChecks.value;
+    if (!minLength) {
+      toast.error('New password must be between 8 and 64 characters.');
+      return;
+    }
+    if (!hasUpper || !hasLower || !hasNumber) {
+      toast.error('Password must include an uppercase letter, a lowercase letter, and a number.');
+      return;
+    }
+    if (form.value.password !== form.value.confirmPassword) {
+      toast.error('New password and confirm password do not match.');
+      return;
+    }
+    if (form.value.password === form.value.oldPassword) {
+      toast.error('New password must be different from your current password.');
+      return;
+    }
+
+    isSavingPassword.value = true;
+    try {
+      const pwdRes = await changePassword({
+        current_password: form.value.oldPassword,
+        old_password: form.value.oldPassword,
+        new_password: form.value.password,
+        confirm_password: form.value.confirmPassword,
+        new_password_confirm: form.value.confirmPassword,
+      });
+      if (pwdRes.data?.data?.access_token) {
+        authStore.token = pwdRes.data.data.access_token;
+      }
+      form.value.oldPassword = '';
+      form.value.password = '';
+      form.value.confirmPassword = '';
+      toast.success('Password updated successfully! Previous sessions were signed out.');
+      loadSecuritySummary();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to change password.');
+    } finally {
+      isSavingPassword.value = false;
+    }
+  };
+
+  // Backward-compatible combined save helper
+  const handleSave = async () => {
+    await handleSaveProfile();
+    if (form.value.password || form.value.confirmPassword || form.value.oldPassword) {
+      await handleChangePassword();
+    }
+  };
+
   return {
+    isPersonnel,
     form,
+    isDirtyProfile,
     isSaving,
+    isSavingPassword,
+    isUpdatingEmailNotif,
     showOldPassword,
     showNewPassword,
     showConfirmPassword,
+    passwordChecks,
     avatarInputRef,
     avatarPreviewUrl,
     triggerAvatarUpload,
@@ -396,14 +537,23 @@ export function useAccountSettings(authStore, { withSignature = false, getSucces
     mfaExpiresIn,
     isInitiatingMfa,
     isDisablingMfa,
+    handleToggleEmailNotifications,
     handleToggleMfa,
     handleMfaVerified,
     handleConfirmDisableMfa,
     isSignatureModalOpen,
+    isRemoveSignatureModalOpen,
     isRemovingSignature,
     currentSignatureUrl,
     onSignatureSaved,
+    openRemoveSignatureModal,
+    confirmRemoveSignature,
     handleRemoveSignature,
+    securitySummary,
+    isLoadingSecurity,
+    loadSecuritySummary,
+    handleSaveProfile,
+    handleChangePassword,
     handleSave,
   };
 }

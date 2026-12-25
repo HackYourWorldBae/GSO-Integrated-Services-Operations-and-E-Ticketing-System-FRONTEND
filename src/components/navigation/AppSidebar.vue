@@ -1,10 +1,47 @@
 <script setup>
-import { computed } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { fetchSuperadminStats } from '@/api/superadmin';
 
 const route = useRoute();
 const authStore = useAuthStore();
+
+const pendingVerificationCount = ref(0);
+
+const loadSuperadminBadge = async () => {
+  if ((authStore.role || '').toLowerCase() !== 'superadmin') return;
+  try {
+    const res = await fetchSuperadminStats();
+    const usersStats = res.data?.data?.users || {};
+    pendingVerificationCount.value = Number(usersStats.unverified_users ?? usersStats.pending_users ?? 0);
+  } catch {
+    // Non-blocking badge fetch
+  }
+};
+
+const handleStatsChanged = () => {
+  loadSuperadminBadge();
+};
+
+onMounted(() => {
+  loadSuperadminBadge();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('gso:superadmin-stats-changed', handleStatsChanged);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('gso:superadmin-stats-changed', handleStatsChanged);
+  }
+});
+
+watch(() => authStore.role, (r) => {
+  if ((r || '').toLowerCase() === 'superadmin') {
+    loadSuperadminBadge();
+  }
+});
 
 // Detect active role — prioritizing authenticated user's assigned role
 const activeRole = computed(() => {
@@ -70,10 +107,10 @@ const isItemActive = (item) => {
     return ['/superadmin/queues', '/superadmin/verification', '/superadmin/verification-queue', '/superadmin/user-queues'].includes(currentPath);
   }
   if (targetPath === '/superadmin/logs') {
-    return currentPath === '/superadmin/logs';
+    return currentPath === '/superadmin/logs' || currentPath === '/superadmin/account-logs';
   }
-  if (targetPath === '/superadmin/account-logs') {
-    return currentPath === '/superadmin/account-logs';
+  if (targetPath === '/superadmin/system-config') {
+    return currentPath === '/superadmin/system-config';
   }
   if (targetPath === '/superadmin/backups') {
     return currentPath === '/superadmin/backups';
@@ -117,39 +154,35 @@ const rawNavGroups = computed(() => {
             permission: 'users.provision'
           },
           {
-            label: 'User Queues',
+            label: 'Verification Queue',
             to: '/superadmin/queues',
             exact: true,
             icon: 'queue',
-            permission: 'users.provision'
+            permission: 'users.provision',
+            badge: pendingVerificationCount.value > 0 ? pendingVerificationCount.value : null
           }
         ]
       },
       {
-        title: 'Audit Trails',
+        title: 'Governance & Recovery',
         items: [
           {
-            label: 'Business Audit Trail',
+            label: 'Audit Center',
             to: '/superadmin/logs',
             exact: true,
-            icon: 'archive'
-          },
-          {
-            label: 'Account Activity',
-            to: '/superadmin/account-logs',
-            exact: true,
             icon: 'shield'
-          }
-        ]
-      },
-      {
-        title: 'Disaster Recovery',
-        items: [
+          },
           {
             label: 'Backup & Recovery',
             to: '/superadmin/backups',
             exact: true,
             icon: 'database'
+          },
+          {
+            label: 'System Configuration',
+            to: '/superadmin/system-config',
+            exact: true,
+            icon: 'sliders'
           }
         ]
       },
@@ -438,7 +471,7 @@ const rawNavGroups = computed(() => {
             icon: 'history'
           },
           {
-            label: 'Account Profile',
+            label: 'Account Settings',
             to: '/user/edit-profile',
             exact: true,
             icon: 'settings'
@@ -603,12 +636,24 @@ const navGroups = computed(() => {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
 
+          <!-- Sliders / System Configuration -->
+          <svg v-else-if="item.icon === 'sliders'" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+
           <!-- Org Hierarchy -->
           <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
           </svg>
 
-          <span class="text truncate text-sm font-bold">{{ item.label }}</span>
+          <span class="text truncate text-sm font-bold flex-1">{{ item.label }}</span>
+          <span
+            v-if="item.badge"
+            class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shrink-0 shadow-2xs"
+            :aria-label="`${item.badge} pending`"
+          >
+            {{ item.badge > 99 ? '99+' : item.badge }}
+          </span>
         </router-link>
       </nav>
     </div>

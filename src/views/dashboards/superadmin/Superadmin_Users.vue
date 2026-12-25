@@ -9,8 +9,73 @@
     <template #main-content>
       <div class="space-y-6 animate-fade-in relative pb-12">
 
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <button
+            type="button"
+            @click="resetAllFilters"
+            class="text-left bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-purple-300 transition-colors cursor-pointer"
+          >
+            <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Accounts</p>
+            <p class="text-2xl font-black text-slate-900 mt-1 tabular-nums">{{ statsSummary.total_users }}</p>
+            <p class="text-[11px] font-medium text-slate-500 mt-0.5">{{ statsSummary.active_users }} active</p>
+          </button>
+
+          <router-link
+            to="/superadmin/queues"
+            class="text-left rounded-2xl border p-4 shadow-xs transition-colors block"
+            :class="statsSummary.unverified_users > 0
+              ? 'bg-amber-50/70 border-amber-300 hover:border-amber-400'
+              : 'bg-white border-slate-200 hover:border-emerald-300'"
+          >
+            <p class="text-[10px] font-black uppercase tracking-wider" :class="statsSummary.unverified_users > 0 ? 'text-amber-800' : 'text-slate-400'">
+              Pending Verifications
+            </p>
+            <p class="text-2xl font-black mt-1 tabular-nums" :class="statsSummary.unverified_users > 0 ? 'text-amber-900' : 'text-slate-900'">
+              {{ statsSummary.unverified_users }}
+            </p>
+            <p class="text-[11px] font-bold mt-0.5" :class="statsSummary.unverified_users > 0 ? 'text-amber-700' : 'text-emerald-600'">
+              {{ statsSummary.unverified_users > 0 ? 'Review queue →' : 'Queue clear' }}
+            </p>
+          </router-link>
+
+          <button
+            type="button"
+            @click="applySegment('locked')"
+            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            :class="statsSummary.locked_users > 0
+              ? 'bg-rose-50/70 border-rose-300 hover:border-rose-400'
+              : 'bg-white border-slate-200 hover:border-purple-300'"
+          >
+            <p class="text-[10px] font-black uppercase tracking-wider" :class="statsSummary.locked_users > 0 ? 'text-rose-700' : 'text-slate-400'">
+              Locked Accounts
+            </p>
+            <p class="text-2xl font-black mt-1 tabular-nums" :class="statsSummary.locked_users > 0 ? 'text-rose-900' : 'text-slate-900'">
+              {{ statsSummary.locked_users }}
+            </p>
+            <p class="text-[11px] font-medium mt-0.5" :class="statsSummary.locked_users > 0 ? 'text-rose-700' : 'text-slate-500'">
+              {{ statsSummary.locked_users > 0 ? 'Filter locked →' : 'None locked' }}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            @click="openArchiveInactiveModal"
+            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            :class="inactiveCount > 0
+              ? 'bg-amber-50/50 border-amber-200 hover:border-amber-400'
+              : 'bg-white border-slate-200 hover:border-purple-300'"
+          >
+            <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Inactive (6+ mo)</p>
+            <p class="text-2xl font-black text-slate-900 mt-1 tabular-nums">{{ inactiveCount }}</p>
+            <p class="text-[11px] font-bold mt-0.5" :class="inactiveCount > 0 ? 'text-amber-700' : 'text-slate-500'">
+              {{ inactiveCount > 0 ? 'Review archive →' : 'All active' }}
+            </p>
+          </button>
+        </div>
+
         <!-- Action Header Bar -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <!-- Live Search Bar -->
           <div class="relative flex-1">
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -24,12 +89,13 @@
               data-tour="superadmin-search-input"
               type="text"
               placeholder="Search by name, email, employee or student ID number"
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors min-h-[44px]"
             />
             <button
               v-if="filters.search"
               @click="filters.search = ''; fetchUsers()"
-              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Clear search"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -37,65 +103,46 @@
             </button>
           </div>
 
-          <!-- Actions & Modals Trigger -->
-          <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-wrap sm:flex-nowrap">
-            <!-- Action Button: Archive Inactive Users (6+ months without requests or logins) -->
-            <button
-              @click="openArchiveInactiveModal"
-              class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-black uppercase tracking-wider shadow-xs transition-colors flex items-center justify-center gap-2 active:scale-95 min-h-[44px] touch-manipulation cursor-pointer"
-              title="Archive users who have not requested or logged in for 6 months"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-              </svg>
-              <span>Archive Inactive</span>
-              <span
-                v-if="inactiveCount > 0"
-                class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-200 text-amber-900 border border-amber-300 ml-0.5"
-                :title="`${inactiveCount} account(s) inactive for 6+ months`"
-              >
-                {{ inactiveCount }}
-              </span>
-            </button>
-
-            <!-- Provision User Button -->
-            <button
-              data-tour="superadmin-btn-provision"
-              @click="openCreateModal"
-              class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors flex items-center justify-center gap-2 active:scale-95 min-h-[44px] touch-manipulation shrink-0 cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Provision User</span>
-            </button>
-          </div>
+          <!-- Primary CTA -->
+          <button
+            data-tour="superadmin-btn-provision"
+            @click="openCreateModal"
+            class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors flex items-center justify-center gap-2 active:scale-95 min-h-[44px] touch-manipulation shrink-0 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Provision User</span>
+          </button>
         </div>
 
-        <!-- Faceted Filters Bar -->
+        <!-- Consolidated Filters Bar (Quick Segment Pills + Compact Dropdowns) -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <!-- Role Filter Tabs -->
-          <div data-tour="superadmin-role-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1.5 w-full sm:w-auto max-w-full flex-nowrap">
+          <!-- Quick Segment Pills -->
+          <div data-tour="superadmin-role-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 w-full lg:w-auto max-w-full flex-nowrap">
             <button
-              v-for="role in roleOptions"
-              :key="role.value"
-              @click="setRoleFilter(role.value)"
-              class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap min-h-[36px] touch-manipulation cursor-pointer shrink-0"
-              :class="filters.role === role.value ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
+              v-for="seg in segmentOptions"
+              :key="seg.value"
+              type="button"
+              @click="applySegment(seg.value)"
+              class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap min-h-[38px] touch-manipulation cursor-pointer shrink-0"
+              :class="activeSegment === seg.value ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
             >
-              {{ role.label }}
+              {{ seg.label }}
             </button>
           </div>
 
-          <!-- Role, Unit, Status Dropdowns & Option to Show Delete Button -->
-          <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end shrink-0 flex-wrap sm:flex-nowrap">
+          <!-- Role, Unit, Status, Sort Dropdowns -->
+          <div class="flex items-center gap-2 w-full lg:w-auto justify-start lg:justify-end flex-wrap sm:flex-nowrap">
             <select
               v-model="filters.role"
-              @change="handleFilterChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[40px] touch-manipulation"
-              title="Filter by Role"
+              @change="onDropdownRoleChange"
+              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
+              aria-label="Filter by role"
             >
               <option value="all">All Roles</option>
+              <option value="internal">Internal Staff</option>
+              <option value="requestors">Requestors</option>
               <option value="worker">Personnel</option>
               <option value="admin">Admin</option>
               <option value="staff">Staff</option>
@@ -108,8 +155,8 @@
             <select
               v-model="filters.unit_id"
               @change="handleFilterChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[40px] touch-manipulation"
-              title="Filter by Sub-Unit"
+              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
+              aria-label="Filter by sub-unit"
             >
               <option value="all">All Units</option>
               <option value="1">FGMU</option>
@@ -121,8 +168,8 @@
             <select
               v-model="filters.status"
               @change="handleFilterChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[40px] touch-manipulation"
-              title="Filter by Account Status"
+              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
+              aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
               <option value="Active">Active</option>
@@ -132,42 +179,27 @@
               <option value="Rejected">Rejected</option>
             </select>
 
-            <!-- Option to Show / Hide Delete Buttons -->
-            <button
-              type="button"
-              @click="showDeleteActions = !showDeleteActions"
-              class="px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 min-h-[40px] touch-manipulation cursor-pointer border shrink-0"
-              :class="showDeleteActions 
-                ? 'bg-rose-50 border-rose-300 text-rose-700 shadow-xs' 
-                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
-              :title="showDeleteActions ? 'Hide permanent deletion buttons' : 'Show permanent deletion buttons'"
+            <select
+              v-model="sortOption"
+              @change="handleSortChange"
+              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
+              aria-label="Sort accounts"
             >
-              <svg v-if="!showDeleteActions" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-              <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-rose-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>{{ showDeleteActions ? 'Hide Delete' : 'Show Delete' }}</span>
+              <option value="created_at:desc">Newest First</option>
+              <option value="created_at:asc">Oldest First</option>
+              <option value="first_name:asc">Name A–Z</option>
+              <option value="last_login_at:desc">Recent Login</option>
+            </select>
+
+            <button
+              v-if="hasActiveFilters"
+              type="button"
+              @click="resetAllFilters"
+              class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold min-h-[38px] cursor-pointer shrink-0"
+            >
+              Reset
             </button>
           </div>
-        </div>
-
-        <!-- Deletion Mode Active Banner -->
-        <div v-if="showDeleteActions" class="p-3 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-3 text-xs text-rose-800 shadow-2xs animate-fade-in">
-          <div class="flex items-center gap-2">
-            <svg class="h-4 w-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <span class="font-medium"><strong>Deletion mode enabled:</strong> Delete buttons are unlocked on user accounts. Exercise caution as deletions are permanent.</span>
-          </div>
-          <button
-            type="button"
-            @click="showDeleteActions = false"
-            class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold text-[11px] transition-colors shrink-0 cursor-pointer"
-          >
-            Lock & Hide
-          </button>
         </div>
 
         <UsersTableAndCards
@@ -177,7 +209,6 @@
           :pagination="pagination"
           :pagination-range="paginationRange"
           :displayed-pages="displayedPages"
-          :show-delete-actions="showDeleteActions"
           :can-view-id="canViewId"
           :change-page="changePage"
           :fetch-users="fetchUsers"
@@ -322,6 +353,7 @@ import UserArchiveInactiveModal from './components/users/UserArchiveInactiveModa
 import { openAuthMediaInNewTab } from '@/utils/authMediaHelper';
 import { useAuthStore } from '@/stores/auth';
 import {
+  fetchSuperadminStats as apiFetchSuperadminStats,
   fetchUsers as apiFetchUsers,
   createUser as apiCreateUser,
   updateUser as apiUpdateUser,
@@ -334,6 +366,13 @@ import {
   fetchInactiveSummary as apiFetchInactiveSummary,
   fetchPersonnelCategories as apiFetchPersonnelCategories
 } from '@/api/superadmin';
+
+const notifyStatsChanged = () => {
+  fetchStatsSummary();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gso:superadmin-stats-changed'));
+  }
+};
 
 const authStore = useAuthStore();
 const isCurrentUser = (u) => Boolean(u && authStore.user?.id && authStore.user.id === u.id);
@@ -386,8 +425,28 @@ const inspectingUser = ref(null);
 const isInspectModalOpen = ref(false);
 const isActionLoading = ref(false);
 
-// Option to show/hide permanent delete action buttons (hidden by default for safety)
-const showDeleteActions = ref(false);
+// KPI stats summary
+const statsSummary = reactive({
+  total_users: 0,
+  active_users: 0,
+  unverified_users: 0,
+  locked_users: 0,
+  archived_users: 0,
+});
+
+const fetchStatsSummary = async () => {
+  try {
+    const res = await apiFetchSuperadminStats();
+    const u = res.data?.data?.users || {};
+    statsSummary.total_users = Number(u.total_users ?? 0);
+    statsSummary.active_users = Number(u.active_users ?? 0);
+    statsSummary.unverified_users = Number(u.unverified_users ?? u.pending_users ?? 0);
+    statsSummary.locked_users = Number(u.locked_users ?? 0);
+    statsSummary.archived_users = Number(u.archived_users ?? 0);
+  } catch {
+    // Non-blocking KPI fetch
+  }
+};
 
 // Inactive user management states (6+ months threshold)
 const inactiveCount = ref(0);
@@ -438,6 +497,7 @@ const handleArchiveInactiveConfirm = async () => {
     const res = await apiArchiveInactiveUsers();
     toast.success(res.data?.message || 'Inactive user accounts have been successfully archived.');
     isArchiveModalOpen.value = false;
+    notifyStatsChanged();
     await fetchUsers();
   } catch (err) {
     toast.error(err.response?.data?.message || 'Failed to archive inactive users.');
@@ -582,6 +642,7 @@ const handleConfirmAction = async () => {
       toast.success(res.data?.message || 'User identity verified and approved!');
       isInspectModalOpen.value = false;
       closeConfirmModal(true);
+      notifyStatsChanged();
       await fetchUsers();
     } else if (confirmModal.actionType === 'reject') {
       const res = await apiRejectVerification(
@@ -591,11 +652,13 @@ const handleConfirmAction = async () => {
       toast.info(res.data?.message || 'User verification has been rejected.');
       isInspectModalOpen.value = false;
       closeConfirmModal(true);
+      notifyStatsChanged();
       await fetchUsers();
     } else if (confirmModal.actionType === 'status_change') {
       const res = await apiUpdateUserStatus(user.id, confirmModal.newStatus);
       toast.success(res.data?.message || `Account status updated to ${confirmModal.newStatus}.`);
       closeConfirmModal(true);
+      notifyStatsChanged();
       await fetchUsers();
     } else if (confirmModal.actionType === 'unlock') {
       const res = await apiUnlockUser(user.id);
@@ -606,6 +669,7 @@ const handleConfirmAction = async () => {
         inspectingUser.value.failed_login_attempts = 0;
       }
       closeConfirmModal(true);
+      notifyStatsChanged();
       await fetchUsers();
     }
   } catch (err) {
@@ -650,6 +714,7 @@ const handleStrictDeleteConfirm = async ({ user, reason }) => {
     const res = await apiDeleteUser(user.id, reason);
     toast.success(res.data?.message || 'User account permanently deleted.');
     closeStrictDeleteModal(true);
+    notifyStatsChanged();
     await fetchUsers();
   } catch (err) {
     const message = err.response?.data?.message || 'Failed to permanently delete account.';
@@ -675,8 +740,84 @@ const filters = reactive({
   search: '',
   role: 'all',
   unit_id: 'all',
-  status: 'all'
+  status: 'all',
+  locked: false,
+  sort_by: 'created_at',
+  sort_dir: 'desc',
 });
+
+const sortOption = ref('created_at:desc');
+
+const segmentOptions = [
+  { value: 'all', label: 'All Accounts' },
+  { value: 'internal', label: 'Internal Staff' },
+  { value: 'requestors', label: 'Requestors' },
+  { value: 'locked', label: 'Locked' },
+  { value: 'archived', label: 'Archived' },
+];
+
+const activeSegment = computed(() => {
+  if (filters.locked) return 'locked';
+  if (filters.status === 'Archived' && filters.role === 'all') return 'archived';
+  if (filters.role === 'internal' && filters.status === 'all') return 'internal';
+  if (filters.role === 'requestors' && filters.status === 'all') return 'requestors';
+  if (filters.role === 'all' && filters.status === 'all') return 'all';
+  return '';
+});
+
+const hasActiveFilters = computed(() =>
+  Boolean(filters.search || filters.role !== 'all' || filters.unit_id !== 'all' || filters.status !== 'all' || filters.locked)
+);
+
+const applySegment = (seg) => {
+  filters.locked = false;
+  if (seg === 'all') {
+    filters.role = 'all';
+    filters.status = 'all';
+  } else if (seg === 'internal') {
+    filters.role = 'internal';
+    filters.status = 'all';
+  } else if (seg === 'requestors') {
+    filters.role = 'requestors';
+    filters.status = 'all';
+  } else if (seg === 'locked') {
+    filters.role = 'all';
+    filters.status = 'all';
+    filters.locked = true;
+  } else if (seg === 'archived') {
+    filters.role = 'all';
+    filters.status = 'Archived';
+  }
+  pagination.page = 1;
+  fetchUsers();
+};
+
+const onDropdownRoleChange = () => {
+  filters.locked = false;
+  pagination.page = 1;
+  fetchUsers();
+};
+
+const handleSortChange = () => {
+  const [by, dir] = String(sortOption.value || 'created_at:desc').split(':');
+  filters.sort_by = by || 'created_at';
+  filters.sort_dir = dir || 'desc';
+  pagination.page = 1;
+  fetchUsers();
+};
+
+const resetAllFilters = () => {
+  filters.search = '';
+  filters.role = 'all';
+  filters.unit_id = 'all';
+  filters.status = 'all';
+  filters.locked = false;
+  sortOption.value = 'created_at:desc';
+  filters.sort_by = 'created_at';
+  filters.sort_dir = 'desc';
+  pagination.page = 1;
+  fetchUsers();
+};
 
 const formatRole = (role) => {
   const map = {
@@ -691,17 +832,6 @@ const formatRole = (role) => {
   };
   return map[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Unknown');
 };
-
-const roleOptions = [
-  { value: 'all', label: 'All Roles' },
-  { value: 'worker', label: 'Personnel' },
-  { value: 'admin', label: 'Admins' },
-  { value: 'staff', label: 'Staff' },
-  { value: 'director', label: 'Directors' },
-  { value: 'employee', label: 'Employees' },
-  { value: 'student', label: 'Students' },
-  { value: 'superadmin', label: 'System Admin' }
-];
 
 const isCreateModalOpen = ref(false);
 const isEditModalOpen = ref(false);
@@ -911,12 +1041,6 @@ const handleSearch = () => {
   }, 300);
 };
 
-const setRoleFilter = (role) => {
-  filters.role = role;
-  pagination.page = 1;
-  fetchUsers();
-};
-
 const paginationRange = computed(() => {
   if (pagination.total === 0) return { start: 0, end: 0 };
   const start = (pagination.page - 1) * pagination.per_page + 1;
@@ -967,7 +1091,10 @@ const fetchUsers = async () => {
       search: filters.search || '',
       role: filters.role || 'all',
       unit_id: filters.unit_id || 'all',
-      status: filters.status || 'all'
+      status: filters.status || 'all',
+      locked: filters.locked ? '1' : undefined,
+      sort_by: filters.sort_by,
+      sort_dir: filters.sort_dir,
     };
 
     const res = await apiFetchUsers(params);
@@ -1095,6 +1222,7 @@ const submitCreateUser = async () => {
     if (res.data?.status === true || res.data?.success || res.status === 201) {
       toast.success(res.data?.message || 'User account provisioned successfully!');
       isCreateModalOpen.value = false;
+      notifyStatsChanged();
       fetchUsers();
     } else {
       modalError.value = res.data?.message || 'Failed to create user.';
@@ -1170,13 +1298,19 @@ const submitEditUser = async () => {
       }
     }
 
+    if (finalRole !== 'worker' && editForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email.trim())) {
+      modalError.value = 'Please enter a valid email address.';
+      isSubmitting.value = false;
+      return;
+    }
+
     const payload = {
       first_name: editForm.first_name ? editForm.first_name.trim() : undefined,
       last_name: editForm.last_name ? editForm.last_name.trim() : undefined,
       role: editForm.role,
       unit_id: isGlobalRole(editForm.role) ? null : (editForm.unit_id ? Number(editForm.unit_id) : null),
       specialty: editForm.role === 'worker' ? (editForm.specialty?.trim() || null) : undefined,
-      email: (editForm.role === 'worker' && editForm.email) ? editForm.email.trim() : undefined,
+      email: editForm.email ? editForm.email.trim() : undefined,
     };
     if (editForm.password && editForm.password.trim()) {
       if (editForm.password !== editForm.confirm_password) {
@@ -1204,6 +1338,7 @@ const submitEditUser = async () => {
 };
 
 onMounted(() => {
+  fetchStatsSummary();
   fetchUsers();
 });
 </script>

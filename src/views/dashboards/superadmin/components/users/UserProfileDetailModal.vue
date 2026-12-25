@@ -63,24 +63,25 @@
             </button>
           </div>
 
-          <!-- Segmented Navigation Tabs (if account has institutional ID documents) -->
-          <div v-if="canViewId(inspectingUser)" class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <!-- Segmented Navigation Tabs -->
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-3 overflow-x-auto custom-scrollbar">
             <button
               type="button"
               @click="$emit('update:activeInspectMainTab', 'overview')"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
               :class="activeInspectMainTab === 'overview' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-              <span>Profile & Account</span>
+              <span>Profile &amp; Account</span>
             </button>
 
             <button
+              v-if="canViewId(inspectingUser)"
               type="button"
               @click="$emit('update:activeInspectMainTab', 'documents')"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative shrink-0"
               :class="activeInspectMainTab === 'documents' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,6 +95,18 @@
               >
                 Pending
               </span>
+            </button>
+
+            <button
+              type="button"
+              @click="$emit('update:activeInspectMainTab', 'activity')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+              :class="activeInspectMainTab === 'activity' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Recent Activity</span>
             </button>
           </div>
 
@@ -330,6 +343,43 @@
             </div>
           </div>
 
+          <!-- TAB 3: Recent Security & Lifecycle Activity -->
+          <div v-else-if="activeInspectMainTab === 'activity'" class="space-y-3">
+            <div v-if="isLoadingActivity" class="py-10 text-center text-xs font-bold text-slate-400">
+              Loading recent account activity...
+            </div>
+            <div v-else-if="activityLogs.length === 0" class="py-10 text-center bg-slate-50 rounded-2xl border border-slate-200">
+              <p class="text-xs font-bold text-slate-600">No recent activity recorded for this account.</p>
+            </div>
+            <ul v-else class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden max-h-[340px] overflow-y-auto custom-scrollbar">
+              <li
+                v-for="ev in activityLogs"
+                :key="ev.id"
+                class="p-3.5 bg-white hover:bg-slate-50/70 flex items-start justify-between gap-3 text-xs"
+              >
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-900">{{ formatEventTitle(ev.event_type) }}</span>
+                    <span
+                      class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border"
+                      :class="ev.severity === 'critical' ? 'bg-rose-50 text-rose-700 border-rose-200' : ev.severity === 'warning' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                    >
+                      {{ ev.severity }}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 leading-snug">{{ ev.details }}</p>
+                  <p class="text-[10px] text-slate-400 font-medium">
+                    {{ ev.device_summary || 'Unknown device' }}
+                    <span v-if="ev.ip_address"> · <span class="font-mono">{{ ev.ip_address }}</span></span>
+                  </p>
+                </div>
+                <span class="text-[10px] text-slate-400 font-semibold whitespace-nowrap shrink-0">
+                  {{ formatRelativeDate(ev.created_at) }}
+                </span>
+              </li>
+            </ul>
+          </div>
+
           <!-- Modal Footer: Contextual Actions & Verification Controls -->
           <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <!-- Left Side: Contextual Edit Button -->
@@ -394,12 +444,14 @@
 </template>
 
 <script setup>
+import { ref, watch } from 'vue';
 import AuthImage from '@/components/common/AuthImage.vue';
+import { fetchAccountActivityLogs } from '@/api/superadmin';
 
-defineProps({
+const props = defineProps({
   isInspectModalOpen: Boolean,
   inspectingUser: { type: Object, default: null },
-  activeInspectMainTab: { type: String, default: 'profile' },
+  activeInspectMainTab: { type: String, default: 'overview' },
   activeInspectDocTab: { type: String, default: 'front' },
   isActionLoading: Boolean,
   canViewId: { type: Function, required: true },
@@ -421,4 +473,58 @@ defineProps({
 });
 
 defineEmits(['close', 'update:activeInspectMainTab', 'update:activeInspectDocTab']);
+
+const activityLogs = ref([]);
+const isLoadingActivity = ref(false);
+let loadedForUserId = null;
+
+const loadUserActivity = async () => {
+  const uid = props.inspectingUser?.id;
+  if (!uid || loadedForUserId === uid) return;
+  isLoadingActivity.value = true;
+  try {
+    const res = await fetchAccountActivityLogs({ target_user_id: uid, limit: 15 });
+    const payload = res.data?.data || res.data || {};
+    activityLogs.value = payload.logs || [];
+    loadedForUserId = uid;
+  } catch {
+    activityLogs.value = [];
+  } finally {
+    isLoadingActivity.value = false;
+  }
+};
+
+watch(
+  () => [props.isInspectModalOpen, props.activeInspectMainTab, props.inspectingUser?.id],
+  ([open, tab, uid]) => {
+    if (!open) {
+      loadedForUserId = null;
+      activityLogs.value = [];
+      return;
+    }
+    if (uid !== loadedForUserId) {
+      loadedForUserId = null;
+      activityLogs.value = [];
+    }
+    if (tab === 'activity') {
+      loadUserActivity();
+    }
+  }
+);
+
+const formatEventTitle = (eventType) => {
+  const map = {
+    AUTH_LOGIN_SUCCESS: 'Successful Sign-In',
+    AUTH_LOGIN_FAILED: 'Failed Sign-In',
+    AUTH_LOCKOUT: 'Account Locked',
+    AUTH_UNLOCK: 'Account Unlocked',
+    ACCOUNT_VERIFIED: 'Identity Verified',
+    ACCOUNT_VERIFICATION_REJECTED: 'Verification Rejected',
+    ACCOUNT_STATUS_CHANGED: 'Status Changed',
+    ACCOUNT_UPDATED: 'Account Updated',
+    ACCOUNT_PROFILE_UPDATED: 'Profile Updated',
+    ACCOUNT_PASSWORD_CHANGED: 'Password Changed',
+  };
+  return map[eventType] || String(eventType || 'Event').replace(/_/g, ' ');
+};
 </script>

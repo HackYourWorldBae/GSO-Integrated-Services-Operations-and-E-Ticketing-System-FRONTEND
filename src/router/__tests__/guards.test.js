@@ -255,10 +255,14 @@ describe('Router Page Guards & RBAC Boundaries', () => {
       checkRouteAccess({ path: '/superadmin/backups', meta: { requiresAuth: true, roles: ['superadmin'] } }, {}, nextBackups);
       expect(nextBackups).toHaveBeenCalledWith();
 
-      // Account
+      // Account & System Configuration
       const nextSettings = vi.fn();
       checkRouteAccess({ path: '/superadmin/settings', meta: { requiresAuth: true, roles: ['superadmin'] } }, {}, nextSettings);
       expect(nextSettings).toHaveBeenCalledWith();
+
+      const nextSysConfig = vi.fn();
+      checkRouteAccess({ path: '/superadmin/system-config', meta: { requiresAuth: true, roles: ['superadmin'] } }, {}, nextSysConfig);
+      expect(nextSysConfig).toHaveBeenCalledWith();
     });
 
     it('blocks non-superadmin users from accessing /superadmin/backups', () => {
@@ -285,6 +289,7 @@ describe('Router Page Guards & RBAC Boundaries', () => {
         '/superadmin/logs',
         '/superadmin/account-logs',
         '/superadmin/backups',
+        '/superadmin/system-config',
         '/superadmin/settings',
       ];
 

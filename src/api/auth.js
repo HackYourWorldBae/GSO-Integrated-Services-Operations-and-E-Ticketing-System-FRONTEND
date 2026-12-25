@@ -176,6 +176,13 @@ export const deleteSignature = () =>
 export const fetchDocumentSignatures = (unit) =>
   apiClient.get('/auth/document-signatures', { params: { unit } });
 
+/**
+ * Fetch the authenticated user's active session metadata and last 5 security events.
+ * Route: GET /api/v1/auth/security-summary
+ */
+export const fetchMySecuritySummary = () =>
+  apiClient.get('/auth/security-summary');
+
 
 
 

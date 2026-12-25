@@ -24,6 +24,7 @@ import {
   unlockUser,
   fetchAuditLogs,
   fetchAccountActivityLogs,
+  logAuditAccess,
   fetchMaintenanceStatus,
   updateMaintenanceStatus,
 } from '../superadmin'
@@ -113,6 +114,13 @@ describe('superadmin api module', () => {
     apiClient.get.mockResolvedValueOnce({ data: { status: true } })
     await fetchAccountActivityLogs({ page: 1 })
     expect(apiClient.get).toHaveBeenCalledWith('/superadmin/account-activity-logs', { params: { page: 1 } })
+  })
+
+  it('logs sensitive audit access events', async () => {
+    const payload = { action: 'unmask_pii', scope: 'security', reason: 'Incident review' }
+    apiClient.post.mockResolvedValueOnce({ data: { status: true } })
+    await logAuditAccess(payload)
+    expect(apiClient.post).toHaveBeenCalledWith('/superadmin/audit-logs/log-access', payload)
   })
 
   it('fetches system maintenance status', async () => {

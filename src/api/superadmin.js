@@ -136,6 +136,15 @@ export const fetchAccountActivityLogs = (params = {}) =>
   apiClient.get('/superadmin/account-activity-logs', { params });
 
 /**
+ * Record sensitive audit access events (PII unmasking, CSV exports).
+ * Route: POST /api/v1/superadmin/audit-logs/log-access
+ * @param {{ action: 'unmask_pii'|'export_csv', scope?: string, reason?: string, record_count?: number, masked?: boolean }} payload
+ * @returns {Promise<import('axios').AxiosResponse>}
+ */
+export const logAuditAccess = (payload) =>
+  apiClient.post('/superadmin/audit-logs/log-access', payload);
+
+/**
  * Fetch current system maintenance status and parameters.
  * Route: GET /api/v1/superadmin/maintenance
  * @returns {Promise<import('axios').AxiosResponse>}

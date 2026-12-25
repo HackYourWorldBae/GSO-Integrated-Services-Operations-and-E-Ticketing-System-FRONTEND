@@ -51,9 +51,21 @@ const breadcrumbs = computed(() => {
 
   // Level 2: Specific Functional View
   if (path.includes('/superadmin/users')) {
-    crumbs.push({ label: 'User Account Management', to: null });
-  } else if (path.includes('/superadmin/logs')) {
-    crumbs.push({ label: 'Audit Trail & Operations Logs', to: null });
+    crumbs.push({ label: 'User Accounts', to: null });
+  } else if (
+    path.includes('/superadmin/queues') ||
+    path.includes('/superadmin/verification') ||
+    path.includes('/superadmin/user-queues')
+  ) {
+    crumbs.push({ label: 'Verification Queue', to: null });
+  } else if (path.includes('/superadmin/logs') || path.includes('/superadmin/account-logs')) {
+    crumbs.push({ label: 'Audit Center', to: null });
+  } else if (path.includes('/superadmin/backups')) {
+    crumbs.push({ label: 'Backup & Recovery', to: null });
+  } else if (path.includes('/superadmin/system-config')) {
+    crumbs.push({ label: 'System Configuration', to: null });
+  } else if (path.includes('/superadmin/settings')) {
+    crumbs.push({ label: 'Account Settings', to: null });
   } else if (path.includes('/queues') || path.includes('/pending-approvals') || path.endsWith('/pending')) {
     const unit = path.includes('/fgmu')
       ? 'FGMU'

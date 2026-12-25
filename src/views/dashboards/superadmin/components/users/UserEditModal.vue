@@ -41,8 +41,6 @@
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Role</label>
                 <select v-model="editForm.role" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors cursor-pointer">
-                  <option value="student">Student</option>
-                  <option value="employee">Employee</option>
                   <option value="admin">Admin</option>
                   <option value="staff">Staff</option>
                   <option value="worker">Personnel (Field Worker)</option>
@@ -72,6 +70,16 @@
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors" 
               />
               <p class="text-[10px] text-slate-400 font-medium mt-1">Field personnel authenticate using their assigned username.</p>
+            </div>
+            <div v-else>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Email Address</label>
+              <input 
+                v-model="editForm.email" 
+                type="email" 
+                placeholder="name@bsu.edu.ph" 
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors" 
+              />
+              <p class="text-[10px] text-slate-400 font-medium mt-1">Used for sign-in, password recovery, and system alerts.</p>
             </div>
 
             <div v-if="editForm.role === 'worker'">
