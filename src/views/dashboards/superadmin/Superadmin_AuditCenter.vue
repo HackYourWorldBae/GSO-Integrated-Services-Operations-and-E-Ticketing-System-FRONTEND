@@ -7,29 +7,17 @@
     </template>
 
     <template #main-content>
-      <div class="space-y-5 animate-fade-in relative pb-12">
-        <!-- Top Tab Switcher -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-2xs flex items-center gap-1 overflow-x-auto custom-scrollbar" role="tablist" aria-label="Audit trail categories">
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeTab === tab.id"
-            @click="switchTab(tab.id)"
-            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap min-h-[42px] cursor-pointer shrink-0 flex items-center gap-2"
-            :class="activeTab === tab.id ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
-          >
-            <span>{{ tab.label }}</span>
-          </button>
-        </div>
-
-        <!-- 7-Day Security Triage KPI Strip (Security & Access tab) -->
-        <div v-if="activeTab === 'security'" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="space-y-3 animate-fade-in relative">
+        <!-- 7-Day Security Triage KPI Strip (Hidden by default, toggled via toolbar) -->
+        <div
+          v-if="activeTab === 'security' && showAnalytics"
+          id="audit-analytics-strip"
+          class="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-in"
+        >
           <button
             type="button"
             @click="toggleTriageFilter('critical')"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors cursor-pointer"
             :class="filters.severity === 'critical' ? 'bg-rose-50 border-rose-400 ring-2 ring-rose-200' : 'bg-white border-slate-200 hover:border-rose-300'"
           >
             <p class="text-[10px] font-black uppercase tracking-wider text-rose-700">Critical Events (7d)</p>
@@ -40,7 +28,7 @@
           <button
             type="button"
             @click="toggleTriageFilter('lockouts')"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors cursor-pointer"
             :class="filters.event_type === 'AUTH_LOCKOUT' ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200' : 'bg-white border-slate-200 hover:border-amber-300'"
           >
             <p class="text-[10px] font-black uppercase tracking-wider text-amber-800">Account Lockouts (7d)</p>
@@ -51,7 +39,7 @@
           <button
             type="button"
             @click="toggleTriageFilter('failed')"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors cursor-pointer"
             :class="filters.event_type === 'AUTH_LOGIN_FAILED' ? 'bg-orange-50 border-orange-400 ring-2 ring-orange-200' : 'bg-white border-slate-200 hover:border-orange-300'"
           >
             <p class="text-[10px] font-black uppercase tracking-wider text-orange-700">Failed Sign-Ins (7d)</p>
@@ -62,7 +50,7 @@
           <button
             type="button"
             @click="toggleTriageFilter('changes')"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors cursor-pointer"
             :class="filters.category === 'security' && !filters.event_type ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200' : 'bg-white border-slate-200 hover:border-purple-300'"
           >
             <p class="text-[10px] font-black uppercase tracking-wider text-purple-700">Account Changes (7d)</p>
@@ -71,23 +59,10 @@
           </button>
         </div>
 
-        <!-- System & Recovery Quick Link Banner -->
-        <div v-if="activeTab === 'system'" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs text-slate-700">
-            <p class="font-bold text-slate-900">System Snapshots, Restores &amp; Maintenance Events</p>
-            <p class="text-slate-500 mt-0.5">View immutable records of backup schedules, restorations, and maintenance lockouts.</p>
-          </div>
-          <router-link
-            to="/superadmin/backups"
-            class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800 transition-colors shrink-0 self-start sm:self-auto"
-          >
-            Open Backup &amp; Recovery →
-          </router-link>
-        </div>
-
-        <!-- Filter Toolbar -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <!-- Unified Audit Center Container: Search + Actions + Tabs + Filters + Table + Pagination -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Row 1: Search + Action Controls -->
+          <div class="px-4 sm:px-5 pt-3.5 pb-3 border-b border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
             <!-- Search -->
             <div class="relative flex-1">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -101,7 +76,7 @@
                 :data-tour="activeTab === 'operations' ? 'audit-search-input' : 'account-logs-search'"
                 type="text"
                 :placeholder="activeTab === 'operations' ? 'Search ticket ID, actor, action, or details...' : 'Search event, user, email, IP, or device...'"
-                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white min-h-[42px]"
+                class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white min-h-[38px]"
               />
               <button
                 v-if="filters.search"
@@ -116,13 +91,36 @@
 
             <!-- Action Controls -->
             <div class="flex items-center gap-2 flex-wrap shrink-0">
-              <!-- Privacy Mask / Unmask Toggle (Security & System tabs) -->
+              <!-- Analytics Toggle (Security & Access tab) -->
+              <button
+                v-if="activeTab === 'security'"
+                type="button"
+                @click="showAnalytics = !showAnalytics"
+                :aria-expanded="showAnalytics"
+                aria-controls="audit-analytics-strip"
+                class="px-3 py-2 rounded-xl border text-xs font-bold transition-colors flex items-center justify-center gap-1.5 min-h-[38px] cursor-pointer"
+                :class="showAnalytics
+                  ? 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>{{ showAnalytics ? 'Hide Analytics' : 'Show Analytics' }}</span>
+                <span
+                  v-if="!showAnalytics && (triageSummary.critical > 0 || triageSummary.lockouts > 0)"
+                  class="w-2 h-2 rounded-full bg-amber-500 shrink-0"
+                  title="Critical events or lockouts recorded in the last 7 days"
+                ></span>
+              </button>
+
+              <!-- Privacy Mask / Unmask Toggle (Security tab) -->
               <button
                 v-if="activeTab !== 'operations'"
                 type="button"
                 data-tour="account-logs-btn-privacy"
                 @click="handlePrivacyButtonClick"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border cursor-pointer min-h-[42px]"
+                class="px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border cursor-pointer min-h-[38px]"
                 :class="privacyMasked ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'"
               >
                 <svg v-if="privacyMasked" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -141,7 +139,7 @@
                 type="button"
                 @click="fetchCurrentTabLogs"
                 :disabled="loading"
-                class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 min-h-[42px] min-w-[42px] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                class="w-9 h-[38px] rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 flex items-center justify-center cursor-pointer disabled:opacity-50"
                 title="Refresh logs"
                 aria-label="Refresh logs"
               >
@@ -156,7 +154,7 @@
                 :data-tour="activeTab === 'operations' ? 'audit-btn-export' : 'account-logs-btn-export'"
                 @click="handleExportCsv"
                 :disabled="isExporting || pagination.total === 0"
-                class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-2 min-h-[42px] cursor-pointer disabled:opacity-50"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 min-h-[38px] cursor-pointer disabled:opacity-50"
               >
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -168,337 +166,381 @@
               <button
                 type="button"
                 @click="showPolicyModal = true"
-                class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-purple-700 flex items-center justify-center cursor-pointer"
+                class="w-9 h-[38px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-purple-700 flex items-center justify-center cursor-pointer"
                 title="Audit Trail Policy & RA 10173 Info"
                 aria-label="Audit trail policy info"
               >
-                <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </button>
             </div>
           </div>
 
-          <!-- Second Row: Faceted Filters & Date Range -->
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-            <!-- Security & System Filters -->
-            <template v-if="activeTab !== 'operations'">
-              <select
-                v-model="filters.severity"
-                data-tour="account-logs-filter-severity"
-                @change="applyFilters"
-                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[38px]"
-                aria-label="Filter by severity"
-              >
-                <option value="">All Severities</option>
-                <option value="critical">Critical</option>
-                <option value="warning">Warning</option>
-                <option value="notice">Notice</option>
-                <option value="info">Info</option>
-              </select>
-
-              <select
-                v-if="activeTab === 'security'"
-                v-model="filters.category"
-                data-tour="account-logs-filter-category"
-                @change="filters.event_type = ''; applyFilters()"
-                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[38px]"
-                aria-label="Filter by category"
-              >
-                <option value="">All Categories</option>
-                <option value="auth">Authentication</option>
-                <option value="account">Account Lifecycle</option>
-                <option value="security">Security &amp; Audit Access</option>
-              </select>
-            </template>
-
-            <!-- Operations Filters -->
-            <template v-else>
-              <select
-                v-model="filters.unit_id"
-                @change="applyFilters"
-                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[38px]"
-                aria-label="Filter by unit"
-              >
-                <option value="all">All Units</option>
-                <option value="1">FGMU</option>
-                <option value="2">LEAU</option>
-                <option value="3">SSU</option>
-              </select>
-
-              <select
-                v-model="filters.action"
-                @change="applyFilters"
-                class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[38px]"
-                aria-label="Filter by action"
-              >
-                <option value="all">All Actions</option>
-                <option value="create">Created / Submitted</option>
-                <option value="approve">Approved</option>
-                <option value="dispatch">Dispatched / Assigned</option>
-                <option value="complete">Completed / Resolved</option>
-                <option value="decline">Declined</option>
-                <option value="cancel">Cancelled</option>
-              </select>
-            </template>
-
-            <!-- Date Range Presets -->
-            <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 gap-0.5">
+          <!-- Row 2: Integrated Tabs & Faceted Filters Strip -->
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <!-- Audit Category Tabs -->
+            <div class="inline-flex items-center gap-1.5 overflow-x-auto custom-scrollbar" role="tablist" aria-label="Audit trail categories">
               <button
-                v-for="preset in DATE_PRESETS"
-                :key="preset.id"
+                v-for="tab in tabs"
+                :key="tab.id"
                 type="button"
-                @click="applyDatePreset(preset.id)"
-                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
-                :class="datePreset === preset.id ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+                role="tab"
+                :aria-selected="activeTab === tab.id"
+                @click="switchTab(tab.id)"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap min-h-[32px] cursor-pointer shrink-0 flex items-center gap-1.5"
+                :class="activeTab === tab.id ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
               >
-                {{ preset.label }}
+                <span>{{ tab.label }}</span>
               </button>
             </div>
 
-            <!-- Custom Date Inputs -->
-            <div class="flex items-center gap-1.5 text-xs">
-              <input
-                v-model="filters.date_from"
-                @change="datePreset = 'custom'; applyFilters()"
-                type="date"
-                aria-label="From date"
-                class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 min-h-[38px]"
-              />
-              <span class="text-slate-400 font-bold">–</span>
-              <input
-                v-model="filters.date_to"
-                @change="datePreset = 'custom'; applyFilters()"
-                type="date"
-                aria-label="To date"
-                class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 min-h-[38px]"
-              />
-            </div>
-
-            <button
-              v-if="hasActiveFilters"
-              type="button"
-              @click="resetFilters"
-              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer min-h-[38px]"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- Table Card -->
-        <div :data-tour="activeTab === 'operations' ? 'audit-logs-table' : 'account-logs-table'" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- Loading -->
-          <div v-if="loading && logs.length === 0" class="py-16 text-center text-xs font-bold text-slate-500">
-            Loading audit records...
-          </div>
-
-          <!-- Empty -->
-          <div v-else-if="logs.length === 0" class="py-16 text-center px-4">
-            <p class="text-sm font-bold text-slate-700">No audit events found</p>
-            <p class="text-xs text-slate-400 mt-1">Try adjusting your search query or date range.</p>
-          </div>
-
-          <!-- Desktop Table: Security & System -->
-          <div v-else-if="activeTab !== 'operations'" class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                  <th class="px-5 py-3.5">Timestamp (PHT)</th>
-                  <th class="px-4 py-3.5">Event</th>
-                  <th class="px-4 py-3.5">Actor</th>
-                  <th class="px-4 py-3.5">Target</th>
-                  <th class="px-4 py-3.5">Client / IP</th>
-                  <th class="px-5 py-3.5 text-right">Inspect</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                <tr
-                  v-for="log in logs"
-                  :key="log.id"
-                  @click="openDetail(log)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+            <!-- Faceted Filters & Date Range -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Security Filters -->
+              <template v-if="activeTab !== 'operations'">
+                <select
+                  v-model="filters.severity"
+                  data-tour="account-logs-filter-severity"
+                  @change="applyFilters"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[32px]"
+                  aria-label="Filter by severity"
                 >
-                  <td class="px-5 py-3.5 whitespace-nowrap">
-                    <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
-                    <div class="text-[11px] text-slate-500">{{ formatTime(log.created_at) }}</div>
-                  </td>
-                  <td class="px-4 py-3.5 max-w-xs">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-bold text-slate-900">{{ formatEventTitle(log.event_type) }}</span>
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border" :class="getSeverityBadgeClass(log.severity)">
-                        {{ log.severity }}
-                      </span>
-                    </div>
-                    <div class="font-mono text-[10px] text-slate-400 mt-0.5">{{ log.event_type }}</div>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <template v-if="log.actor_first_name || log.actor_last_name">
-                      <div class="font-bold text-slate-800">{{ log.actor_first_name }} {{ log.actor_last_name }}</div>
-                      <div class="font-mono text-[11px] text-slate-500">{{ formatEmail(log.actor_email) }}</div>
-                    </template>
-                    <span v-else class="italic text-slate-400">System / Public</span>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <template v-if="log.target_first_name || log.target_last_name">
-                      <div class="font-bold text-slate-800">{{ log.target_first_name }} {{ log.target_last_name }}</div>
-                      <div class="font-mono text-[11px] text-slate-500">{{ formatEmail(log.target_email) }}</div>
-                    </template>
-                    <span v-else class="text-slate-400">—</span>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <div class="font-semibold text-slate-700">{{ log.device_summary || 'Unknown' }}</div>
-                    <div class="font-mono text-[11px] text-slate-500">{{ formatIp(log.ip_address) }}</div>
-                  </td>
-                  <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      @click.stop="openDetail(log)"
-                      class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 text-xs font-bold cursor-pointer"
-                    >
-                      Details
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  <option value="">All Severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="warning">Warning</option>
+                  <option value="notice">Notice</option>
+                  <option value="info">Info</option>
+                </select>
 
-          <!-- Desktop Table: Operations & Tickets -->
-          <div v-else class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                  <th class="px-5 py-3.5">Timestamp (PHT)</th>
-                  <th class="px-4 py-3.5">Actor</th>
-                  <th class="px-4 py-3.5">Ticket &amp; Unit</th>
-                  <th class="px-4 py-3.5">Action</th>
-                  <th class="px-4 py-3.5">Details</th>
-                  <th class="px-5 py-3.5 text-right">Inspect</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                <tr
-                  v-for="log in logs"
-                  :key="log.id"
-                  @click="openDetail(log)"
-                  class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                <select
+                  v-if="activeTab === 'security'"
+                  v-model="filters.category"
+                  data-tour="account-logs-filter-category"
+                  @change="filters.event_type = ''; applyFilters()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[32px]"
+                  aria-label="Filter by category"
                 >
-                  <td class="px-5 py-3.5 whitespace-nowrap">
-                    <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
-                    <div class="text-[11px] text-slate-500">{{ formatTime(log.created_at) }}</div>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <template v-if="log.first_name || log.last_name">
-                      <div class="font-bold text-slate-800">{{ log.first_name }} {{ log.last_name }}</div>
-                      <div class="text-[11px] text-slate-500 capitalize">{{ log.user_role || '' }}</div>
-                    </template>
-                    <span v-else class="italic text-slate-400">System Automation</span>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                      <span v-if="log.ticket_id" class="font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        #{{ log.ticket_id }}
-                      </span>
-                      <span v-else class="text-slate-400">—</span>
-                      <span v-if="log.unit_code" class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        {{ log.unit_code }}
-                      </span>
-                    </div>
-                  </td>
-                  <td class="px-4 py-3.5 whitespace-nowrap">
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border" :class="getActionBadgeClass(log.action)">
-                      {{ formatActionName(log.action) }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3.5">
-                    <p class="text-slate-600 line-clamp-1 max-w-md">{{ log.details || 'No details logged' }}</p>
-                  </td>
-                  <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      @click.stop="openDetail(log)"
-                      class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 text-xs font-bold cursor-pointer"
-                    >
-                      Details
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  <option value="">All Categories</option>
+                  <option value="auth">Authentication</option>
+                  <option value="account">Account Lifecycle</option>
+                  <option value="security">Security &amp; Audit Access</option>
+                </select>
+              </template>
 
-          <!-- Mobile Card Stack -->
-          <div v-if="logs.length > 0" class="block md:hidden divide-y divide-slate-100">
-            <div
-              v-for="log in logs"
-              :key="'mob-' + log.id"
-              @click="openDetail(log)"
-              class="p-4 space-y-2 hover:bg-slate-50 cursor-pointer"
-            >
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span
-                  v-if="activeTab !== 'operations'"
-                  class="px-2 py-0.5 rounded text-[10px] font-black uppercase border"
-                  :class="getSeverityBadgeClass(log.severity)"
+              <!-- Operations Filters -->
+              <template v-else>
+                <select
+                  v-model="filters.unit_id"
+                  @change="applyFilters"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[32px]"
+                  aria-label="Filter by unit"
                 >
-                  {{ log.severity }}
-                </span>
-                <span
-                  v-else
-                  class="px-2 py-0.5 rounded text-[10px] font-black uppercase border"
-                  :class="getActionBadgeClass(log.action)"
+                  <option value="all">All Units</option>
+                  <option value="1">FGMU</option>
+                  <option value="2">LEAU</option>
+                  <option value="3">SSU</option>
+                </select>
+
+                <select
+                  v-model="filters.action"
+                  @change="applyFilters"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer min-h-[32px]"
+                  aria-label="Filter by action"
                 >
-                  {{ formatActionName(log.action) }}
-                </span>
-                <span class="text-[11px] text-slate-500 font-medium">
-                  {{ formatDate(log.created_at) }} · {{ formatTime(log.created_at) }}
-                </span>
+                  <option value="all">All Actions</option>
+                  <option value="create">Created / Submitted</option>
+                  <option value="approve">Approved</option>
+                  <option value="dispatch">Dispatched / Assigned</option>
+                  <option value="complete">Completed / Resolved</option>
+                  <option value="decline">Declined</option>
+                  <option value="cancel">Cancelled</option>
+                </select>
+              </template>
+
+              <!-- Date Range Presets -->
+              <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-200/70 gap-0.5">
+                <button
+                  v-for="preset in DATE_PRESETS"
+                  :key="preset.id"
+                  type="button"
+                  @click="applyDatePreset(preset.id)"
+                  class="px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer"
+                  :class="datePreset === preset.id ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+                >
+                  {{ preset.label }}
+                </button>
               </div>
-              <p class="text-xs font-black text-slate-900">
-                {{ activeTab !== 'operations' ? formatEventTitle(log.event_type) : (log.ticket_id ? `Ticket #${log.ticket_id}` : 'Ticket Event') }}
-              </p>
-              <p class="text-xs text-slate-600 line-clamp-2">{{ log.details }}</p>
+
+              <!-- Custom Date Inputs -->
+              <div class="flex items-center gap-1 text-xs">
+                <input
+                  v-model="filters.date_from"
+                  @change="datePreset = 'custom'; applyFilters()"
+                  type="date"
+                  aria-label="From date"
+                  class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 min-h-[32px]"
+                />
+                <span class="text-slate-400 font-bold">–</span>
+                <input
+                  v-model="filters.date_to"
+                  @change="datePreset = 'custom'; applyFilters()"
+                  type="date"
+                  aria-label="To date"
+                  class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 min-h-[32px]"
+                />
+              </div>
+
+              <button
+                v-if="hasActiveFilters"
+                type="button"
+                @click="resetFilters"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300/70 text-slate-700 text-xs font-bold cursor-pointer min-h-[32px]"
+              >
+                Reset
+              </button>
             </div>
           </div>
 
-          <!-- Pagination Footer -->
-          <div class="px-4 sm:px-6 py-4 bg-slate-50/50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
-              <span>
-                Showing <strong class="text-slate-900">{{ pagination.total === 0 ? 0 : pagination.offset + 1 }}</strong>–<strong class="text-slate-900">{{ Math.min(pagination.total, pagination.offset + pagination.limit) }}</strong> of
-                <strong class="text-slate-900">{{ pagination.total }}</strong>
-              </span>
-              <select
-                v-model="pagination.limit"
-                @change="pagination.offset = 0; fetchCurrentTabLogs()"
-                class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
-              >
-                <option :value="15">15 / page</option>
-                <option :value="25">25 / page</option>
-                <option :value="50">50 / page</option>
-                <option :value="100">100 / page</option>
-              </select>
+          <!-- Row 3: Embedded Table & Pagination -->
+          <div :data-tour="activeTab === 'operations' ? 'audit-logs-table' : 'account-logs-table'">
+            <!-- Loading -->
+            <div v-if="loading && logs.length === 0" class="py-16 text-center text-xs font-bold text-slate-500">
+              Loading audit records...
             </div>
 
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @click="changePage(currentPage - 1)"
-                :disabled="currentPage <= 1 || loading"
-                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[38px]"
+            <!-- Empty -->
+            <div v-else-if="logs.length === 0" class="py-14 text-center px-4">
+              <p class="text-sm font-bold text-slate-700">No audit events found</p>
+              <p class="text-xs text-slate-400 mt-1">Try adjusting your search query or date range.</p>
+            </div>
+
+            <!-- Desktop Table: Security & Access -->
+            <div v-else-if="activeTab !== 'operations'" class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <th class="px-4 py-2.5">Timestamp (PHT)</th>
+                    <th class="px-4 py-2.5">Event</th>
+                    <th class="px-4 py-2.5">Actor</th>
+                    <th class="px-4 py-2.5">Target</th>
+                    <th class="px-4 py-2.5">Client / IP</th>
+                    <th class="px-4 py-2.5 text-right">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  <tr
+                    v-for="log in logs"
+                    :key="log.id"
+                    @click="openDetail(log)"
+                    class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                  >
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
+                      <div class="text-[11px] text-slate-500">{{ formatTime(log.created_at) }}</div>
+                    </td>
+                    <td class="px-4 py-1.5 max-w-xs leading-tight">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-slate-900">{{ formatEventTitle(log.event_type) }}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border" :class="getSeverityBadgeClass(log.severity)">
+                          {{ log.severity }}
+                        </span>
+                      </div>
+                      <div class="font-mono text-[10px] text-slate-400">{{ log.event_type }}</div>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <template v-if="log.actor_first_name || log.actor_last_name">
+                        <div class="font-bold text-slate-800">{{ log.actor_first_name }} {{ log.actor_last_name }}</div>
+                        <div class="font-mono text-[11px] text-slate-500">{{ formatEmail(log.actor_email) }}</div>
+                      </template>
+                      <span v-else class="italic text-slate-400">System / Public</span>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <template v-if="log.target_first_name || log.target_last_name">
+                        <div class="font-bold text-slate-800">{{ log.target_first_name }} {{ log.target_last_name }}</div>
+                        <div class="font-mono text-[11px] text-slate-500">{{ formatEmail(log.target_email) }}</div>
+                      </template>
+                      <span v-else class="text-slate-400">—</span>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <div class="font-semibold text-slate-700">{{ log.device_summary || 'Unknown' }}</div>
+                      <div class="font-mono text-[11px] text-slate-500">{{ formatIp(log.ip_address) }}</div>
+                    </td>
+                    <td class="px-4 py-1.5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        @click.stop="openDetail(log)"
+                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 text-xs font-bold cursor-pointer min-h-[30px]"
+                      >
+                        Details
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Desktop Table: Operations & Tickets -->
+            <div v-else class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <th class="px-4 py-2.5">Timestamp (PHT)</th>
+                    <th class="px-4 py-2.5">Actor</th>
+                    <th class="px-4 py-2.5">Ticket &amp; Unit</th>
+                    <th class="px-4 py-2.5">Action</th>
+                    <th class="px-4 py-2.5">Details</th>
+                    <th class="px-4 py-2.5 text-right">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  <tr
+                    v-for="log in logs"
+                    :key="log.id"
+                    @click="openDetail(log)"
+                    class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                  >
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
+                      <div class="text-[11px] text-slate-500">{{ formatTime(log.created_at) }}</div>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
+                      <template v-if="log.first_name || log.last_name">
+                        <div class="font-bold text-slate-800">{{ log.first_name }} {{ log.last_name }}</div>
+                        <div class="text-[11px] text-slate-500 capitalize">{{ log.user_role || '' }}</div>
+                      </template>
+                      <span v-else class="italic text-slate-400">System Automation</span>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap">
+                      <div class="flex items-center gap-1.5">
+                        <span v-if="log.ticket_id" class="font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                          #{{ log.ticket_id }}
+                        </span>
+                        <span v-else class="text-slate-400">—</span>
+                        <span v-if="log.unit_code" class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          {{ log.unit_code }}
+                        </span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-1.5 whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border" :class="getActionBadgeClass(log.action)">
+                        {{ formatActionName(log.action) }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-1.5">
+                      <p class="text-slate-600 line-clamp-1 max-w-md">{{ log.details || 'No details logged' }}</p>
+                    </td>
+                    <td class="px-4 py-1.5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        @click.stop="openDetail(log)"
+                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 text-xs font-bold cursor-pointer min-h-[30px]"
+                      >
+                        Details
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Mobile Card Stack -->
+            <div v-if="logs.length > 0" class="block md:hidden divide-y divide-slate-100">
+              <div
+                v-for="log in logs"
+                :key="'mob-' + log.id"
+                @click="openDetail(log)"
+                class="p-3.5 space-y-1.5 hover:bg-slate-50 cursor-pointer"
               >
-                Previous
-              </button>
-              <span class="text-xs font-bold text-slate-600 px-2">{{ currentPage }} / {{ totalPages }}</span>
-              <button
-                type="button"
-                @click="changePage(currentPage + 1)"
-                :disabled="currentPage >= totalPages || loading"
-                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[38px]"
-              >
-                Next
-              </button>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span
+                    v-if="activeTab !== 'operations'"
+                    class="px-2 py-0.5 rounded text-[10px] font-black uppercase border"
+                    :class="getSeverityBadgeClass(log.severity)"
+                  >
+                    {{ log.severity }}
+                  </span>
+                  <span
+                    v-else
+                    class="px-2 py-0.5 rounded text-[10px] font-black uppercase border"
+                    :class="getActionBadgeClass(log.action)"
+                  >
+                    {{ formatActionName(log.action) }}
+                  </span>
+                  <span class="text-[11px] text-slate-500 font-medium">
+                    {{ formatDate(log.created_at) }} · {{ formatTime(log.created_at) }}
+                  </span>
+                </div>
+                <p class="text-xs font-black text-slate-900">
+                  {{ activeTab !== 'operations' ? formatEventTitle(log.event_type) : (log.ticket_id ? `Ticket #${log.ticket_id}` : 'Ticket Event') }}
+                </p>
+                <p class="text-xs text-slate-600 line-clamp-2">{{ log.details }}</p>
+              </div>
+            </div>
+
+            <!-- Row 4: Strict 10-Per-Page Pagination Footer -->
+            <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <span class="text-xs text-slate-500 font-medium">
+                Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
+                <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
+                <strong class="text-slate-800">{{ pagination.total }}</strong> events
+              </span>
+
+              <div class="flex items-center gap-1 flex-wrap justify-center">
+                <button
+                  type="button"
+                  @click="changePage(1)"
+                  :disabled="currentPage <= 1 || loading"
+                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                  title="First page"
+                >
+                  «
+                </button>
+                <button
+                  type="button"
+                  @click="changePage(currentPage - 1)"
+                  :disabled="currentPage <= 1 || loading"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                >
+                  ‹ Prev
+                </button>
+
+                <template v-for="(p, idx) in displayedPages" :key="'apage-' + idx">
+                  <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
+                  <button
+                    v-else
+                    type="button"
+                    @click="changePage(p)"
+                    :disabled="loading"
+                    :class="[
+                      'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
+                      currentPage === p
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                    ]"
+                  >
+                    {{ p }}
+                  </button>
+                </template>
+
+                <button
+                  type="button"
+                  @click="changePage(currentPage + 1)"
+                  :disabled="currentPage >= totalPages || loading"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                >
+                  Next ›
+                </button>
+                <button
+                  type="button"
+                  @click="changePage(totalPages)"
+                  :disabled="currentPage >= totalPages || loading"
+                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                  title="Last page"
+                >
+                  »
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -699,7 +741,7 @@ import { downloadCsvFile } from '@/utils/csvExport';
 const props = defineProps({
   initialTab: {
     type: String,
-    default: 'security', // 'security' | 'operations' | 'system'
+    default: 'security', // 'security' | 'operations'
   },
 });
 
@@ -748,7 +790,6 @@ const EVENT_LABELS = {
 const tabs = [
   { id: 'security', label: 'Security & Access' },
   { id: 'operations', label: 'Operations & Tickets' },
-  { id: 'system', label: 'System & Recovery' },
 ];
 
 const route = useRoute();
@@ -756,7 +797,7 @@ const router = useRouter();
 
 const resolveInitialTab = () => {
   const q = String(route.query.tab || '').toLowerCase();
-  if (['security', 'operations', 'system'].includes(q)) return q;
+  if (['security', 'operations'].includes(q)) return q;
   return props.initialTab || 'security';
 };
 
@@ -767,6 +808,7 @@ const logs = shallowRef([]);
 const selectedLog = ref(null);
 const showRawMetadata = ref(false);
 const showPolicyModal = ref(false);
+const showAnalytics = ref(false);
 
 const triageSummary = reactive({
   critical: 0,
@@ -788,9 +830,11 @@ const filters = reactive({
 
 const datePreset = ref('all');
 
+const PAGE_SIZE = 10;
+
 const pagination = reactive({
   total: 0,
-  limit: 25,
+  limit: PAGE_SIZE,
   offset: 0,
 });
 
@@ -803,6 +847,29 @@ let searchTimeout = null;
 
 const currentPage = computed(() => Math.floor(pagination.offset / pagination.limit) + 1);
 const totalPages = computed(() => Math.max(1, Math.ceil(pagination.total / pagination.limit)));
+
+const paginationRange = computed(() => {
+  if (pagination.total === 0) return { start: 0, end: 0 };
+  const start = pagination.offset + 1;
+  const end = Math.min(pagination.offset + pagination.limit, pagination.total);
+  return { start, end };
+});
+
+const displayedPages = computed(() => {
+  const current = currentPage.value;
+  const total = totalPages.value;
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push('...');
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (current < total - 2) pages.push('...');
+  pages.push(total);
+  return pages;
+});
 
 const hasActiveFilters = computed(() =>
   Boolean(
@@ -863,13 +930,8 @@ const buildSecurityParams = (extra = {}) => {
   if (filters.search.trim()) params.search = filters.search.trim();
   if (filters.severity) params.severity = filters.severity;
   if (filters.event_type) params.event_type = filters.event_type;
-  if (activeTab.value === 'system') {
-    params.category = 'system';
-    params.include_system_backup = '1';
-  } else {
-    if (filters.category) params.category = filters.category;
-    params.include_summary = '1';
-  }
+  if (filters.category) params.category = filters.category;
+  params.include_summary = '1';
   if (filters.date_from) params.date_from = filters.date_from;
   if (filters.date_to) params.date_to = filters.date_to;
   return params;
@@ -1200,7 +1262,7 @@ const getActionBadgeClass = (action) => {
 
 watch(() => route.query.tab, (t) => {
   const clean = String(t || '').toLowerCase();
-  if (['security', 'operations', 'system'].includes(clean) && clean !== activeTab.value) {
+  if (['security', 'operations'].includes(clean) && clean !== activeTab.value) {
     activeTab.value = clean;
     pagination.offset = 0;
     fetchCurrentTabLogs();

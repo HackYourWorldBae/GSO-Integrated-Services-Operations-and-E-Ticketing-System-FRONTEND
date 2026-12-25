@@ -144,46 +144,6 @@
             </button>
           </div>
         </div>
-
-        <!-- System Governance Shortcuts -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-          <div>
-            <h3 class="text-base font-black text-slate-900 tracking-tight">Governance &amp; Operations</h3>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Quick access to system-level recovery and audit consoles.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <router-link
-              to="/superadmin/backups"
-              class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 transition-colors flex items-start gap-3.5 group"
-            >
-              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7zm0 4h16M8 4v4m8-4v4" />
-                </svg>
-              </div>
-              <div>
-                <p class="text-sm font-black text-slate-900 group-hover:text-emerald-800">Backup &amp; Recovery</p>
-                <p class="text-xs text-slate-500 mt-0.5">Snapshots, Google Drive sync, schedule, and maintenance mode.</p>
-              </div>
-            </router-link>
-
-            <router-link
-              to="/superadmin/logs"
-              class="p-4 rounded-2xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/30 transition-colors flex items-start gap-3.5 group"
-            >
-              <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 flex items-center justify-center shrink-0">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <div>
-                <p class="text-sm font-black text-slate-900 group-hover:text-purple-800">Audit Center</p>
-                <p class="text-xs text-slate-500 mt-0.5">Security triage, ticket audit trail, and system recovery events.</p>
-              </div>
-            </router-link>
-          </div>
-        </div>
       </div>
     </template>
   </MainLayout>

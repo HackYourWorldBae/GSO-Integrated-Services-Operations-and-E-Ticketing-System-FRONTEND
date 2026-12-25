@@ -7,52 +7,11 @@
     </template>
 
     <template #main-content>
-      <div class="space-y-6 animate-fade-in relative pb-12">
-        <!-- Queue Tabs & Controls -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <!-- Pending vs Rejected tabs -->
-            <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl gap-1 self-start" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="activeQueueTab === 'pending'"
-                @click="switchQueueTab('pending')"
-                class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer min-h-[38px]"
-                :class="activeQueueTab === 'pending' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
-              >
-                <span>Pending Review</span>
-                <span
-                  v-if="pendingCount > 0"
-                  class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200"
-                >
-                  {{ pendingCount }}
-                </span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="activeQueueTab === 'rejected'"
-                @click="switchQueueTab('rejected')"
-                class="px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer min-h-[38px]"
-                :class="activeQueueTab === 'rejected' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
-              >
-                <span>Rejected</span>
-                <span
-                  v-if="rejectedCount > 0"
-                  class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200"
-                >
-                  {{ rejectedCount }}
-                </span>
-              </button>
-            </div>
-
-            <span class="text-xs font-semibold text-slate-500">
-              {{ activeQueueTab === 'pending' ? 'Sorted oldest first (FIFO)' : 'Sorted newest first' }}
-            </span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="space-y-3 animate-fade-in relative">
+        <!-- Unified Verification Queue Container -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-visible">
+          <!-- Row 1: Search + Role Filter + Refresh -->
+          <div class="px-4 sm:px-5 pt-3.5 pb-3 border-b border-slate-100 flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
             <!-- Search -->
             <div class="relative flex-1">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -65,7 +24,7 @@
                 data-tour="verify-search-input"
                 type="text"
                 placeholder="Search by name, email, or institutional ID..."
-                class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors min-h-[44px]"
+                class="w-full pl-10 pr-10 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors min-h-[38px]"
               />
               <button
                 v-if="searchQuery"
@@ -86,7 +45,7 @@
                 v-model="selectedRole"
                 data-tour="verify-filter-role"
                 @change="queuePage = 1; fetchQueueUsers()"
-                class="flex-1 sm:flex-initial px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors cursor-pointer min-h-[44px]"
+                class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold focus:outline-none focus:border-purple-500 transition-colors cursor-pointer min-h-[38px]"
                 aria-label="Filter by applicant role"
               >
                 <option value="requestors">All Requestors</option>
@@ -98,7 +57,7 @@
                 type="button"
                 @click="handleManualRefresh"
                 :disabled="loading"
-                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px] cursor-pointer shrink-0"
+                class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-50 min-h-[38px] cursor-pointer shrink-0"
                 title="Refresh Queue"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" :class="{ 'animate-spin text-purple-600': loading }" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -108,155 +67,345 @@
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Loading State -->
-        <div v-if="loading" class="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold">
-            <svg class="animate-spin h-4 w-4 text-purple-600" fill="none" viewBox="0 0 24 24">
+          <!-- Row 2: Queue Tabs & Sort Info Strip -->
+          <div class="px-4 sm:px-5 py-2 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <!-- Pending vs Rejected tabs -->
+            <div class="inline-flex items-center gap-1.5" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeQueueTab === 'pending'"
+                @click="switchQueueTab('pending')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer min-h-[32px]"
+                :class="activeQueueTab === 'pending' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'"
+              >
+                <span>Pending Review</span>
+                <span
+                  v-if="pendingCount > 0"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none"
+                  :class="activeQueueTab === 'pending' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800 border border-amber-200'"
+                >
+                  {{ pendingCount }}
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeQueueTab === 'rejected'"
+                @click="switchQueueTab('rejected')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer min-h-[32px]"
+                :class="activeQueueTab === 'rejected' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'"
+              >
+                <span>Rejected</span>
+                <span
+                  v-if="rejectedCount > 0"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none"
+                  :class="activeQueueTab === 'rejected' ? 'bg-rose-400 text-rose-950' : 'bg-rose-100 text-rose-800 border border-rose-200'"
+                >
+                  {{ rejectedCount }}
+                </span>
+              </button>
+            </div>
+
+            <span class="text-[11px] font-semibold text-slate-500">
+              {{ activeQueueTab === 'pending' ? 'Sorted oldest first (FIFO)' : 'Sorted newest first' }}
+            </span>
+          </div>
+
+          <!-- Row 3: Loading State -->
+          <div v-if="loading" class="py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+            <svg class="animate-spin h-7 w-7 text-purple-600" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            Loading verification queue...
+            <span class="text-xs font-bold">Loading verification queue...</span>
           </div>
-        </div>
 
-        <!-- Cards Grid -->
-        <div v-else-if="users.length > 0" class="space-y-4">
-          <div data-tour="verify-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <div
-              v-for="user in users"
-              :key="'queue-' + user.id"
-              class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-purple-200 transition-all flex flex-col justify-between"
-            >
-              <div class="space-y-3">
+          <!-- Row 3: Tabular Queue List -->
+          <div v-else-if="users.length > 0" data-tour="verify-cards-grid">
+            <!-- Desktop Table (6 Scannable Columns) -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <th class="py-2.5 px-4">Applicant</th>
+                    <th class="py-2.5 px-4">ID Number</th>
+                    <th class="py-2.5 px-4">Role &amp; Affiliation</th>
+                    <th class="py-2.5 px-4">ID Preview</th>
+                    <th class="py-2.5 px-4">{{ activeQueueTab === 'pending' ? 'Wait Time' : 'Status' }}</th>
+                    <th class="py-2.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  <tr
+                    v-for="user in users"
+                    :key="'queue-' + user.id"
+                    class="hover:bg-slate-50/70 transition-colors"
+                  >
+                    <!-- 1. Applicant -->
+                    <td class="py-1.5 px-4">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 font-bold flex items-center justify-center shrink-0 border border-purple-100 text-xs">
+                          {{ user.first_name ? user.first_name.charAt(0).toUpperCase() : 'U' }}
+                        </div>
+                        <div class="flex flex-col min-w-0 leading-tight">
+                          <span class="font-bold text-slate-900 truncate">{{ user.first_name }} {{ user.last_name }}</span>
+                          <span class="text-[11px] text-slate-500 truncate">{{ user.email || 'No email provided' }}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- 2. ID Number & Contact -->
+                    <td class="py-1.5 px-4 whitespace-nowrap">
+                      <div class="flex flex-col leading-tight">
+                        <span class="font-bold font-mono text-emerald-700">
+                          {{ user.student_id_number || 'Not Stated' }}
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-400">
+                          {{ user.contact_number || 'No contact' }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- 3. Role & Affiliation -->
+                    <td class="py-1.5 px-4">
+                      <div class="flex flex-col gap-0.5 items-start leading-tight max-w-[220px]">
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border" :class="getRoleBadgeClass(user.role)">
+                            {{ user.role }}
+                          </span>
+                          <span
+                            v-if="user.role === 'student' && getStudentTypeLabel(user.student_type)"
+                            class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200"
+                          >
+                            {{ getStudentTypeLabel(user.student_type) }}
+                          </span>
+                        </div>
+                        <span
+                          class="text-[11px] text-slate-500 truncate max-w-full"
+                          :title="user.organization_name || user.college || ''"
+                        >
+                          {{ user.organization_name || user.college || '—' }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- 4. Clickable ID Thumbnail -->
+                    <td class="py-1.5 px-4 whitespace-nowrap">
+                      <button
+                        type="button"
+                        @click="openInspectModal(user)"
+                        class="w-14 h-9 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 hover:border-purple-400 transition-colors cursor-pointer block focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                        title="Open side-by-side ID inspection"
+                      >
+                        <AuthImage
+                          :src="getIdCardUrl(user.id)"
+                          alt="Institutional ID Preview"
+                          :fallback-src="idPlaceholderSvg"
+                          class="w-full h-full object-contain"
+                        />
+                      </button>
+                    </td>
+
+                    <!-- 5. Status / Wait Time -->
+                    <td class="py-1.5 px-4 whitespace-nowrap">
+                      <div class="flex flex-col items-start gap-0.5 leading-tight">
+                        <span
+                          v-if="activeQueueTab === 'pending'"
+                          class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border"
+                          :class="isWaitingLong(user.created_at) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
+                        >
+                          Waiting {{ formatWaitAge(user.created_at) }}
+                        </span>
+                        <span
+                          v-else
+                          class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200"
+                        >
+                          Rejected
+                        </span>
+                        <span class="text-[11px] text-slate-400 font-medium">
+                          {{ user.created_at ? new Date(user.created_at).toLocaleDateString() : '—' }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- 6. Action -->
+                    <td class="py-1.5 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        data-tour="verify-btn-inspect"
+                        @click="openInspectModal(user)"
+                        class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-bold transition-all shadow-xs inline-flex items-center justify-center min-h-[32px] cursor-pointer"
+                      >
+                        {{ activeQueueTab === 'pending' ? 'Inspect & Verify' : 'Review' }}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Mobile Compact List -->
+            <div class="md:hidden p-3 sm:p-4 space-y-2.5">
+              <div
+                v-for="user in users"
+                :key="'queue-mob-' + user.id"
+                class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 shadow-2xs"
+              >
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border" :class="getRoleBadgeClass(user.role)">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border" :class="getRoleBadgeClass(user.role)">
                       {{ user.role }}
                     </span>
-                    <span v-if="user.role === 'student' && getStudentTypeLabel(user.student_type)" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+                    <span
+                      v-if="user.role === 'student' && getStudentTypeLabel(user.student_type)"
+                      class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200"
+                    >
                       {{ getStudentTypeLabel(user.student_type) }}
                     </span>
                   </div>
 
                   <span
                     v-if="activeQueueTab === 'pending'"
-                    class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border"
+                    class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border"
                     :class="isWaitingLong(user.created_at) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
                   >
                     Waiting {{ formatWaitAge(user.created_at) }}
                   </span>
                   <span
                     v-else
-                    class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200"
+                    class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200"
                   >
                     Rejected
                   </span>
                 </div>
 
-                <div class="flex items-start gap-3 pt-1">
-                  <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center shrink-0 border border-purple-200 text-base">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 font-bold flex items-center justify-center shrink-0 border border-purple-100 text-xs">
                     {{ user.first_name ? user.first_name.charAt(0).toUpperCase() : 'U' }}
                   </div>
-                  <div class="min-w-0 flex-1 space-y-0.5">
-                    <h4 class="text-sm font-black text-slate-900 truncate">{{ user.first_name }} {{ user.last_name }}</h4>
-                    <p class="text-xs font-bold font-mono text-emerald-700">
-                      ID: {{ user.student_id_number || 'Not Stated' }}
+                  <div class="min-w-0 flex-1 leading-tight">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">{{ user.first_name }} {{ user.last_name }}</h4>
+                    <p class="text-[11px] font-bold font-mono text-emerald-700 truncate">
+                      {{ user.student_id_number || 'Not Stated' }}
                     </p>
-                    <p v-if="user.organization_name" class="text-[11px] font-semibold text-purple-700 truncate flex items-center gap-1">
-                      <svg class="w-3.5 h-3.5 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                      <span class="truncate">{{ user.organization_name }}</span>
-                    </p>
-                    <p v-if="user.college" class="text-[11px] font-medium text-slate-600 truncate flex items-center gap-1">
-                      <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
-                      <span class="truncate">{{ user.college }}</span>
-                    </p>
-                    <p class="text-[11px] text-slate-500 truncate">{{ user.email || 'No email provided' }}</p>
-                    <p class="text-[11px] text-slate-500 flex items-center gap-1">
-                      <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                      <span class="font-mono">{{ user.contact_number || 'No contact' }}</span>
+                    <p class="text-[11px] text-slate-500 truncate">
+                      {{ user.organization_name || user.college || user.email || '—' }}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    @click="openInspectModal(user)"
+                    class="w-14 h-9 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 cursor-pointer"
+                    title="Inspect ID"
+                  >
+                    <AuthImage
+                      :src="getIdCardUrl(user.id)"
+                      alt="Institutional ID Preview"
+                      :fallback-src="idPlaceholderSvg"
+                      class="w-full h-full object-contain"
+                    />
+                  </button>
                 </div>
 
-                <!-- Non-cropped Thumbnail Preview -->
-                <button
-                  type="button"
-                  @click="openInspectModal(user)"
-                  class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-900/5 aspect-video relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
-                >
-                  <AuthImage
-                    :src="getIdCardUrl(user.id)"
-                    alt="Institutional ID Preview"
-                    :fallback-src="idPlaceholderSvg"
-                    class="w-full h-full object-contain bg-slate-100"
-                  />
-                  <span class="absolute inset-0 bg-slate-950/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-xs gap-1.5">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                    Side-by-Side Inspection
+                <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-400 font-medium">
+                    {{ user.created_at ? new Date(user.created_at).toLocaleDateString() : '—' }}
                   </span>
-                </button>
+                  <button
+                    type="button"
+                    @click="openInspectModal(user)"
+                    class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold min-h-[38px] cursor-pointer"
+                  >
+                    {{ activeQueueTab === 'pending' ? 'Inspect & Verify' : 'Review' }}
+                  </button>
+                </div>
               </div>
+            </div>
 
-              <!-- Single Clear Card CTA (prevents blind quick-approves) -->
-              <div class="pt-4 border-t border-slate-100 mt-4">
+            <!-- Row 4: Unified 10-Per-Page Pagination Footer -->
+            <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 rounded-b-3xl">
+              <span class="text-xs text-slate-500 font-medium">
+                Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
+                <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
+                <strong class="text-slate-800">{{ totalMatching }}</strong> applicants
+              </span>
+
+              <div class="flex items-center gap-1 flex-wrap justify-center">
                 <button
                   type="button"
-                  data-tour="verify-btn-inspect"
-                  @click="openInspectModal(user)"
-                  class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 min-h-[44px] cursor-pointer"
+                  @click="changePage(1)"
+                  :disabled="queuePage <= 1 || loading"
+                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                  title="First page"
                 >
-                  <span>{{ activeQueueTab === 'pending' ? 'Inspect & Verify' : 'Review Decision' }}</span>
+                  «
+                </button>
+                <button
+                  type="button"
+                  @click="changePage(queuePage - 1)"
+                  :disabled="queuePage <= 1 || loading"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  ‹ Prev
+                </button>
+
+                <template v-for="(p, idx) in displayedPages" :key="'qpage-' + idx">
+                  <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
+                  <button
+                    v-else
+                    type="button"
+                    @click="changePage(p)"
+                    :disabled="loading"
+                    :class="[
+                      'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
+                      queuePage === p
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                    ]"
+                  >
+                    {{ p }}
+                  </button>
+                </template>
+
+                <button
+                  type="button"
+                  @click="changePage(queuePage + 1)"
+                  :disabled="queuePage >= totalPages || loading"
+                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  Next ›
+                </button>
+                <button
+                  type="button"
+                  @click="changePage(totalPages)"
+                  :disabled="queuePage >= totalPages || loading"
+                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                  title="Last page"
+                >
+                  »
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Server-Side Pagination -->
-          <div v-if="totalPages > 1" class="flex items-center justify-between pt-2 px-1">
-            <span class="text-xs font-bold text-slate-500">
-              Page {{ queuePage }} of {{ totalPages }} ({{ totalMatching }} {{ activeQueueTab }})
-            </span>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                :disabled="queuePage <= 1"
-                @click="queuePage--; fetchQueueUsers()"
-                class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[38px]"
-              >
-                Prev
-              </button>
-              <button
-                type="button"
-                :disabled="queuePage >= totalPages"
-                @click="queuePage++; fetchQueueUsers()"
-                class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[38px]"
-              >
-                Next
-              </button>
+          <!-- Empty State -->
+          <div v-else data-tour="verify-empty-state" class="py-14 px-6 text-center">
+            <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-100">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              </svg>
             </div>
+            <h4 class="text-base font-black text-slate-900 mb-1">
+              {{ activeQueueTab === 'pending' ? 'Queue Clear!' : 'No Rejected Accounts' }}
+            </h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              {{ activeQueueTab === 'pending'
+                ? 'There are no applicant accounts currently waiting for institutional identity verification.'
+                : 'No rejected registration records match your current search or filter.' }}
+            </p>
           </div>
-        </div>
-
-        <!-- Empty State -->
-        <div v-else data-tour="verify-empty-state" class="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
-          <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-emerald-100">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <h4 class="text-base font-black text-slate-900 mb-1">
-            {{ activeQueueTab === 'pending' ? 'Queue Clear!' : 'No Rejected Accounts' }}
-          </h4>
-          <p class="text-xs text-slate-500 max-w-md mx-auto">
-            {{ activeQueueTab === 'pending'
-              ? 'There are no applicant accounts currently waiting for institutional identity verification.'
-              : 'No rejected registration records match your current search or filter.' }}
-          </p>
         </div>
       </div>
     </template>
@@ -533,10 +682,39 @@ const rejectedCount = ref(0);
 const searchQuery = ref('');
 const selectedRole = ref('requestors');
 const queuePage = ref(1);
-const queuePerPage = 12;
+const queuePerPage = 10;
 const autoAdvanceNext = ref(true);
 
 const totalPages = computed(() => Math.max(1, Math.ceil(totalMatching.value / queuePerPage)));
+
+const paginationRange = computed(() => {
+  if (totalMatching.value === 0) return { start: 0, end: 0 };
+  const start = (queuePage.value - 1) * queuePerPage + 1;
+  const end = Math.min(queuePage.value * queuePerPage, totalMatching.value);
+  return { start, end };
+});
+
+const displayedPages = computed(() => {
+  const current = queuePage.value;
+  const total = totalPages.value;
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push('...');
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (current < total - 2) pages.push('...');
+  pages.push(total);
+  return pages;
+});
+
+const changePage = (newPage) => {
+  if (newPage < 1 || newPage > totalPages.value || newPage === queuePage.value) return;
+  queuePage.value = newPage;
+  fetchQueueUsers();
+};
 
 const inspectingUser = ref(null);
 const isInspectModalOpen = ref(false);

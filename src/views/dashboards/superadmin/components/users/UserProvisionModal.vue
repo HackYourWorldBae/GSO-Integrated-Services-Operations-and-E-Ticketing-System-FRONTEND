@@ -11,7 +11,7 @@
         >
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 class="text-lg font-black text-slate-900 tracking-tight">Provision New Account</h3>
+              <h3 class="text-lg font-black text-slate-900 tracking-tight">Add New User</h3>
               <p class="text-xs text-slate-500 font-medium">Provision an internal GSO account — admins and staff only. Students and employees sign up on their own.</p>
             </div>
             <button 

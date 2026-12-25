@@ -7,14 +7,18 @@
     </template>
 
     <template #main-content>
-      <div class="space-y-6 animate-fade-in relative pb-12">
+      <div class="space-y-3 animate-fade-in relative">
 
-        <!-- KPI Summary Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- KPI Summary Strip (Hidden by default, toggled via toolbar) -->
+        <div
+          v-if="showAnalytics"
+          id="superadmin-analytics-strip"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-fade-in"
+        >
           <button
             type="button"
             @click="resetAllFilters"
-            class="text-left bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-purple-300 transition-colors cursor-pointer"
+            class="text-left bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs hover:border-purple-300 transition-colors cursor-pointer"
           >
             <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Accounts</p>
             <p class="text-2xl font-black text-slate-900 mt-1 tabular-nums">{{ statsSummary.total_users }}</p>
@@ -23,7 +27,7 @@
 
           <router-link
             to="/superadmin/queues"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors block"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors block"
             :class="statsSummary.unverified_users > 0
               ? 'bg-amber-50/70 border-amber-300 hover:border-amber-400'
               : 'bg-white border-slate-200 hover:border-emerald-300'"
@@ -42,7 +46,7 @@
           <button
             type="button"
             @click="applySegment('locked')"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
+            class="text-left rounded-2xl border p-3.5 shadow-xs transition-colors cursor-pointer"
             :class="statsSummary.locked_users > 0
               ? 'bg-rose-50/70 border-rose-300 hover:border-rose-400'
               : 'bg-white border-slate-200 hover:border-purple-300'"
@@ -57,177 +61,185 @@
               {{ statsSummary.locked_users > 0 ? 'Filter locked →' : 'None locked' }}
             </p>
           </button>
-
-          <button
-            type="button"
-            @click="openArchiveInactiveModal"
-            class="text-left rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer"
-            :class="inactiveCount > 0
-              ? 'bg-amber-50/50 border-amber-200 hover:border-amber-400'
-              : 'bg-white border-slate-200 hover:border-purple-300'"
-          >
-            <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Inactive (6+ mo)</p>
-            <p class="text-2xl font-black text-slate-900 mt-1 tabular-nums">{{ inactiveCount }}</p>
-            <p class="text-[11px] font-bold mt-0.5" :class="inactiveCount > 0 ? 'text-amber-700' : 'text-slate-500'">
-              {{ inactiveCount > 0 ? 'Review archive →' : 'All active' }}
-            </p>
-          </button>
         </div>
 
-        <!-- Action Header Bar -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <!-- Live Search Bar -->
-          <div class="relative flex-1">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+        <!-- Unified Users Container: Search + Actions + Filters + Table + Pagination -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-visible">
+          <!-- Row 1: Search + Analytics Toggle + Add New User -->
+          <div class="px-4 sm:px-5 pt-3.5 pb-3 border-b border-slate-100 flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+            <!-- Live Search Bar -->
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                v-model="filters.search"
+                @input="handleSearch"
+                data-tour="superadmin-search-input"
+                type="text"
+                placeholder="Search by name, email, employee or student ID number"
+                class="w-full pl-10 pr-10 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors min-h-[38px]"
+              />
+              <button
+                v-if="filters.search"
+                @click="filters.search = ''; pagination.page = 1; fetchUsers()"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label="Clear search"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <input
-              v-model="filters.search"
-              @input="handleSearch"
-              data-tour="superadmin-search-input"
-              type="text"
-              placeholder="Search by name, email, employee or student ID number"
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:bg-white transition-colors min-h-[44px]"
-            />
-            <button
-              v-if="filters.search"
-              @click="filters.search = ''; fetchUsers()"
-              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-              aria-label="Clear search"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+
+            <!-- Action Group: Analytics Toggle + Primary CTA -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                @click="showAnalytics = !showAnalytics"
+                :aria-expanded="showAnalytics"
+                aria-controls="superadmin-analytics-strip"
+                class="flex-1 md:flex-initial px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors flex items-center justify-center gap-2 min-h-[38px] touch-manipulation cursor-pointer"
+                :class="showAnalytics
+                  ? 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>{{ showAnalytics ? 'Hide Analytics' : 'Show Analytics' }}</span>
+                <span
+                  v-if="!showAnalytics && (statsSummary.unverified_users > 0 || statsSummary.locked_users > 0)"
+                  class="w-2 h-2 rounded-full bg-amber-500 shrink-0"
+                  title="Pending verifications or locked accounts need attention"
+                ></span>
+              </button>
+
+              <button
+                data-tour="superadmin-btn-provision"
+                @click="openCreateModal"
+                class="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors flex items-center justify-center gap-2 active:scale-95 min-h-[38px] touch-manipulation shrink-0 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Add New User</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Primary CTA -->
-          <button
-            data-tour="superadmin-btn-provision"
-            @click="openCreateModal"
-            class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors flex items-center justify-center gap-2 active:scale-95 min-h-[44px] touch-manipulation shrink-0 cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Provision User</span>
-          </button>
+          <!-- Row 2: Integrated Filter Strip (Quick Segment Pills + Compact Dropdowns) -->
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <!-- Quick Segment Pills -->
+            <div data-tour="superadmin-role-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 w-full lg:w-auto max-w-full flex-nowrap">
+              <button
+                v-for="seg in segmentOptions"
+                :key="seg.value"
+                type="button"
+                @click="applySegment(seg.value)"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap min-h-[32px] touch-manipulation cursor-pointer shrink-0"
+                :class="activeSegment === seg.value ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 hover:bg-slate-100 text-slate-600'"
+              >
+                {{ seg.label }}
+              </button>
+            </div>
+
+            <!-- Role, Unit, Status, Sort Dropdowns -->
+            <div class="flex items-center gap-1.5 w-full lg:w-auto justify-start lg:justify-end flex-wrap sm:flex-nowrap">
+              <select
+                v-model="filters.role"
+                @change="onDropdownRoleChange"
+                class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[32px]"
+                aria-label="Filter by role"
+              >
+                <option value="all">All Roles</option>
+                <option value="internal">Internal Staff</option>
+                <option value="requestors">Requestors</option>
+                <option value="worker">Personnel</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="director">Director</option>
+                <option value="employee">Employee</option>
+                <option value="student">Student</option>
+                <option value="superadmin">System Admin</option>
+              </select>
+
+              <select
+                v-model="filters.unit_id"
+                @change="handleFilterChange"
+                class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[32px]"
+                aria-label="Filter by sub-unit"
+              >
+                <option value="all">All Units</option>
+                <option value="1">FGMU</option>
+                <option value="2">LEAU</option>
+                <option value="3">SSU</option>
+                <option value="none">Global / No Unit</option>
+              </select>
+
+              <select
+                v-model="filters.status"
+                @change="handleFilterChange"
+                class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[32px]"
+                aria-label="Filter by status"
+              >
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Suspended">Suspended</option>
+                <option value="Archived">Archived</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+
+              <select
+                v-model="sortOption"
+                @change="handleSortChange"
+                class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[32px]"
+                aria-label="Sort accounts"
+              >
+                <option value="created_at:desc">Newest First</option>
+                <option value="created_at:asc">Oldest First</option>
+                <option value="first_name:asc">Name A–Z</option>
+              </select>
+
+              <button
+                v-if="hasActiveFilters"
+                type="button"
+                @click="resetAllFilters"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300/70 text-slate-700 text-xs font-bold min-h-[32px] cursor-pointer shrink-0"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 3: Embedded Users Table & Pagination -->
+          <UsersTableAndCards
+            :users="users"
+            :is-loading="isLoading"
+            :fetch-error="fetchError"
+            :pagination="pagination"
+            :pagination-range="paginationRange"
+            :displayed-pages="displayedPages"
+            :can-view-id="canViewId"
+            :change-page="changePage"
+            :fetch-users="fetchUsers"
+            :format-role="formatRole"
+            :get-avatar-url="getAvatarUrl"
+            :get-role-badge-class="getRoleBadgeClass"
+            :get-status-badge-class="getStatusBadgeClass"
+            :is-current-user="isCurrentUser"
+            :is-registered-user="isRegisteredUser"
+            :is-user-locked="isUserLocked"
+            :is-user-verified="isUserVerified"
+            :open-edit-modal="openEditModal"
+            :open-inspect-modal="openInspectModal"
+            :open-status-modal="openStatusModal"
+            :open-unlock-modal="openUnlockModal"
+          />
         </div>
-
-        <!-- Consolidated Filters Bar (Quick Segment Pills + Compact Dropdowns) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <!-- Quick Segment Pills -->
-          <div data-tour="superadmin-role-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 w-full lg:w-auto max-w-full flex-nowrap">
-            <button
-              v-for="seg in segmentOptions"
-              :key="seg.value"
-              type="button"
-              @click="applySegment(seg.value)"
-              class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap min-h-[38px] touch-manipulation cursor-pointer shrink-0"
-              :class="activeSegment === seg.value ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
-            >
-              {{ seg.label }}
-            </button>
-          </div>
-
-          <!-- Role, Unit, Status, Sort Dropdowns -->
-          <div class="flex items-center gap-2 w-full lg:w-auto justify-start lg:justify-end flex-wrap sm:flex-nowrap">
-            <select
-              v-model="filters.role"
-              @change="onDropdownRoleChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
-              aria-label="Filter by role"
-            >
-              <option value="all">All Roles</option>
-              <option value="internal">Internal Staff</option>
-              <option value="requestors">Requestors</option>
-              <option value="worker">Personnel</option>
-              <option value="admin">Admin</option>
-              <option value="staff">Staff</option>
-              <option value="director">Director</option>
-              <option value="employee">Employee</option>
-              <option value="student">Student</option>
-              <option value="superadmin">System Admin</option>
-            </select>
-
-            <select
-              v-model="filters.unit_id"
-              @change="handleFilterChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
-              aria-label="Filter by sub-unit"
-            >
-              <option value="all">All Units</option>
-              <option value="1">FGMU</option>
-              <option value="2">LEAU</option>
-              <option value="3">SSU</option>
-              <option value="none">Global / No Unit</option>
-            </select>
-
-            <select
-              v-model="filters.status"
-              @change="handleFilterChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
-              aria-label="Filter by status"
-            >
-              <option value="all">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Pending">Pending</option>
-              <option value="Suspended">Suspended</option>
-              <option value="Archived">Archived</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-
-            <select
-              v-model="sortOption"
-              @change="handleSortChange"
-              class="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold focus:outline-none focus:border-purple-500 cursor-pointer min-h-[38px]"
-              aria-label="Sort accounts"
-            >
-              <option value="created_at:desc">Newest First</option>
-              <option value="created_at:asc">Oldest First</option>
-              <option value="first_name:asc">Name A–Z</option>
-              <option value="last_login_at:desc">Recent Login</option>
-            </select>
-
-            <button
-              v-if="hasActiveFilters"
-              type="button"
-              @click="resetAllFilters"
-              class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold min-h-[38px] cursor-pointer shrink-0"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <UsersTableAndCards
-          :users="users"
-          :is-loading="isLoading"
-          :fetch-error="fetchError"
-          :pagination="pagination"
-          :pagination-range="paginationRange"
-          :displayed-pages="displayedPages"
-          :can-view-id="canViewId"
-          :change-page="changePage"
-          :fetch-users="fetchUsers"
-          :format-role="formatRole"
-          :get-avatar-url="getAvatarUrl"
-          :get-role-badge-class="getRoleBadgeClass"
-          :get-status-badge-class="getStatusBadgeClass"
-          :handle-per-page-change="handlePerPageChange"
-          :is-current-user="isCurrentUser"
-          :is-registered-user="isRegisteredUser"
-          :is-user-locked="isUserLocked"
-          :is-user-verified="isUserVerified"
-          :open-edit-modal="openEditModal"
-          :open-inspect-modal="openInspectModal"
-          :open-status-modal="openStatusModal"
-          :open-strict-delete-modal="openStrictDeleteModal"
-          :open-unlock-modal="openUnlockModal"
-          @update:per-page="pagination.per_page = $event; handlePerPageChange()"
-        />
       </div>
     </template>
 
@@ -270,7 +282,6 @@
           :active-inspect-doc-tab="activeInspectDocTab"
           :is-action-loading="isActionLoading"
           :can-view-id="canViewId"
-          :format-relative-date="formatRelativeDate"
           :format-role="formatRole"
           :get-avatar-url="getAvatarUrl"
           :get-id-card-url="getIdCardUrl"
@@ -313,27 +324,6 @@
           ></textarea>
         </div>
       </ConfirmModal>
-
-      <!-- Strict Multistep Account Deletion Modal -->
-      <StrictDeleteModal
-        :is-open="strictDeleteModal.isOpen"
-        :user="strictDeleteModal.user"
-        :is-loading="strictDeleteModal.isLoading"
-        :error-message="strictDeleteModal.errorMessage"
-        @close="closeStrictDeleteModal"
-        @suspend-instead="handleSuspendFromDeleteModal"
-        @deactivate-instead="handleSuspendFromDeleteModal"
-        @confirm-delete="handleStrictDeleteConfirm"
-      />
-
-        <UserArchiveInactiveModal
-          :is-archive-modal-open="isArchiveModalOpen"
-          :inactive-candidates="inactiveCandidates"
-          :is-fetching-candidates="isFetchingCandidates"
-          :is-archiving-loading="isArchivingLoading"
-          :close-archive-inactive-modal="closeArchiveInactiveModal"
-          :handle-archive-inactive-confirm="handleArchiveInactiveConfirm"
-        />
       </Teleport>
     </template>
   </MainLayout>
@@ -344,12 +334,10 @@ import { ref, reactive, computed, watch, onMounted } from 'vue';
 import { toast } from 'vue3-toastify';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
-import StrictDeleteModal from '@/components/StrictDeleteModal.vue';
 import UsersTableAndCards from './components/users/UsersTableAndCards.vue';
 import UserProvisionModal from './components/users/UserProvisionModal.vue';
 import UserEditModal from './components/users/UserEditModal.vue';
 import UserProfileDetailModal from './components/users/UserProfileDetailModal.vue';
-import UserArchiveInactiveModal from './components/users/UserArchiveInactiveModal.vue';
 import { openAuthMediaInNewTab } from '@/utils/authMediaHelper';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -357,13 +345,10 @@ import {
   fetchUsers as apiFetchUsers,
   createUser as apiCreateUser,
   updateUser as apiUpdateUser,
-  deleteUser as apiDeleteUser,
   verifyUser as apiVerifyUser,
   rejectVerification as apiRejectVerification,
   updateUserStatus as apiUpdateUserStatus,
   unlockUser as apiUnlockUser,
-  archiveInactiveUsers as apiArchiveInactiveUsers,
-  fetchInactiveSummary as apiFetchInactiveSummary,
   fetchPersonnelCategories as apiFetchPersonnelCategories
 } from '@/api/superadmin';
 
@@ -425,7 +410,8 @@ const inspectingUser = ref(null);
 const isInspectModalOpen = ref(false);
 const isActionLoading = ref(false);
 
-// KPI stats summary
+// KPI stats summary (analytics strip hidden by default)
+const showAnalytics = ref(false);
 const statsSummary = reactive({
   total_users: 0,
   active_users: 0,
@@ -445,64 +431,6 @@ const fetchStatsSummary = async () => {
     statsSummary.archived_users = Number(u.archived_users ?? 0);
   } catch {
     // Non-blocking KPI fetch
-  }
-};
-
-// Inactive user management states (6+ months threshold)
-const inactiveCount = ref(0);
-const inactiveCandidates = ref([]);
-const isArchiveModalOpen = ref(false);
-const isFetchingCandidates = ref(false);
-const isArchivingLoading = ref(false);
-
-const formatRelativeDate = (dateStr) => {
-  if (!dateStr) return 'Never';
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return 'Never';
-  const now = new Date();
-  const diffSec = Math.floor((now - d) / 1000);
-  if (diffSec < 60) return 'Just now';
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-  const days = Math.floor(diffSec / 86400);
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
-};
-
-const openArchiveInactiveModal = async () => {
-  isArchiveModalOpen.value = true;
-  isFetchingCandidates.value = true;
-  try {
-    const res = await apiFetchInactiveSummary();
-    const payload = res.data?.data || res.data || {};
-    inactiveCandidates.value = payload.candidates || [];
-    inactiveCount.value = Number(payload.count ?? inactiveCandidates.value.length);
-  } catch (_err) {
-    toast.error('Failed to load inactive user account candidates.');
-  } finally {
-    isFetchingCandidates.value = false;
-  }
-};
-
-const closeArchiveInactiveModal = () => {
-  if (isArchivingLoading.value) return;
-  isArchiveModalOpen.value = false;
-};
-
-const handleArchiveInactiveConfirm = async () => {
-  if (isArchivingLoading.value) return;
-  isArchivingLoading.value = true;
-  try {
-    const res = await apiArchiveInactiveUsers();
-    toast.success(res.data?.message || 'Inactive user accounts have been successfully archived.');
-    isArchiveModalOpen.value = false;
-    notifyStatsChanged();
-    await fetchUsers();
-  } catch (err) {
-    toast.error(err.response?.data?.message || 'Failed to archive inactive users.');
-  } finally {
-    isArchivingLoading.value = false;
   }
 };
 
@@ -679,60 +607,12 @@ const handleConfirmAction = async () => {
   }
 };
 
-// Strict Multistep Deletion Modal state & handlers
-const strictDeleteModal = reactive({
-  isOpen: false,
-  user: null,
-  isLoading: false,
-  errorMessage: ''
-});
+const PAGE_SIZE = 10;
 
-const openStrictDeleteModal = (user) => {
-  if (!user) return;
-  if (isCurrentUser(user)) {
-    toast.error('Cannot delete your own active System Admin account.');
-    return;
-  }
-  strictDeleteModal.user = user;
-  strictDeleteModal.isLoading = false;
-  strictDeleteModal.errorMessage = '';
-  strictDeleteModal.isOpen = true;
-};
-
-const closeStrictDeleteModal = (force = false) => {
-  if (!force && strictDeleteModal.isLoading) return;
-  strictDeleteModal.isOpen = false;
-  strictDeleteModal.isLoading = false;
-  strictDeleteModal.user = null;
-  strictDeleteModal.errorMessage = '';
-};
-
-const handleStrictDeleteConfirm = async ({ user, reason }) => {
-  strictDeleteModal.isLoading = true;
-  strictDeleteModal.errorMessage = '';
-  try {
-    const res = await apiDeleteUser(user.id, reason);
-    toast.success(res.data?.message || 'User account permanently deleted.');
-    closeStrictDeleteModal(true);
-    notifyStatsChanged();
-    await fetchUsers();
-  } catch (err) {
-    const message = err.response?.data?.message || 'Failed to permanently delete account.';
-    strictDeleteModal.errorMessage = message;
-    toast.error(message);
-  } finally {
-    strictDeleteModal.isLoading = false;
-  }
-};
-
-const handleSuspendFromDeleteModal = (user) => {
-  closeStrictDeleteModal();
-  openStatusModal(user, 'Suspended');
-};
 const pagination = reactive({
   total: 0,
   page: 1,
-  per_page: 15,
+  per_page: PAGE_SIZE,
   total_pages: 1
 });
 
@@ -1065,11 +945,6 @@ const displayedPages = computed(() => {
   return pages;
 });
 
-const handlePerPageChange = () => {
-  pagination.page = 1;
-  fetchUsers();
-};
-
 const handleFilterChange = () => {
   pagination.page = 1;
   fetchUsers();
@@ -1087,7 +962,7 @@ const fetchUsers = async () => {
   try {
     const params = {
       page: pagination.page,
-      per_page: pagination.per_page,
+      per_page: PAGE_SIZE,
       search: filters.search || '',
       role: filters.role || 'all',
       unit_id: filters.unit_id || 'all',
@@ -1101,9 +976,6 @@ const fetchUsers = async () => {
     const payload = res.data?.data || res.data;
     if (payload) {
       users.value = payload.users || res.data?.users || [];
-      if (typeof payload.inactive_count !== 'undefined') {
-        inactiveCount.value = Number(payload.inactive_count);
-      }
       const pg = payload.pagination || res.data?.pagination;
       if (pg) {
         pagination.total = pg.total ?? 0;

@@ -22,11 +22,6 @@
                 <div v-else class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 font-extrabold flex items-center justify-center border border-purple-100 text-lg shadow-2xs">
                   {{ inspectingUser.first_name ? inspectingUser.first_name.charAt(0).toUpperCase() : 'U' }}
                 </div>
-                <span 
-                  class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white"
-                  :class="inspectingUser.session_status === 'online' ? 'bg-emerald-500' : 'bg-slate-300'"
-                  :title="inspectingUser.session_status === 'online' ? 'Online' : 'Offline'"
-                ></span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -64,7 +59,7 @@
           </div>
 
           <!-- Segmented Navigation Tabs -->
-          <div class="flex items-center gap-2 border-b border-slate-100 pb-3 overflow-x-auto custom-scrollbar">
+          <div v-if="canViewId(inspectingUser)" class="flex items-center gap-2 border-b border-slate-100 pb-3 overflow-x-auto custom-scrollbar">
             <button
               type="button"
               @click="$emit('update:activeInspectMainTab', 'overview')"
@@ -78,7 +73,6 @@
             </button>
 
             <button
-              v-if="canViewId(inspectingUser)"
               type="button"
               @click="$emit('update:activeInspectMainTab', 'documents')"
               class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative shrink-0"
@@ -95,18 +89,6 @@
               >
                 Pending
               </span>
-            </button>
-
-            <button
-              type="button"
-              @click="$emit('update:activeInspectMainTab', 'activity')"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
-              :class="activeInspectMainTab === 'activity' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Recent Activity</span>
             </button>
           </div>
 
@@ -206,17 +188,17 @@
               </div>
             </div>
 
-            <!-- Card 2: Contact, Activity & Account Health -->
+            <!-- Card 2: Contact & Account Details -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
               <div class="flex items-center gap-1.5 text-slate-800 font-bold text-xs uppercase tracking-wider">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Contact & Account Health</span>
+                <span>Contact &amp; Account Details</span>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div class="col-span-2 sm:col-span-1">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
                   <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Email Address</span>
                   <a 
                     v-if="inspectingUser.email"
@@ -241,21 +223,9 @@
                   <span v-else class="text-slate-400 mt-0.5 block">N/A</span>
                 </div>
                 <div>
-                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Service Requests</span>
-                  <span class="font-bold text-indigo-700 mt-0.5 block">
-                    {{ inspectingUser.request_count || 0 }} filed
-                  </span>
-                </div>
-                <div>
                   <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Member Since</span>
                   <span class="font-medium text-slate-700 mt-0.5 block">
                     {{ inspectingUser.created_at ? new Date(inspectingUser.created_at).toLocaleDateString() : '—' }}
-                  </span>
-                </div>
-                <div class="col-span-2">
-                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Session Activity</span>
-                  <span class="font-medium text-slate-700 mt-0.5 block">
-                    {{ inspectingUser.session_status === 'online' ? 'Active Now (Online)' : (inspectingUser.resolved_last_login_at ? formatRelativeDate(inspectingUser.resolved_last_login_at) : 'Never logged in') }}
                   </span>
                 </div>
               </div>
@@ -343,44 +313,7 @@
             </div>
           </div>
 
-          <!-- TAB 3: Recent Security & Lifecycle Activity -->
-          <div v-else-if="activeInspectMainTab === 'activity'" class="space-y-3">
-            <div v-if="isLoadingActivity" class="py-10 text-center text-xs font-bold text-slate-400">
-              Loading recent account activity...
-            </div>
-            <div v-else-if="activityLogs.length === 0" class="py-10 text-center bg-slate-50 rounded-2xl border border-slate-200">
-              <p class="text-xs font-bold text-slate-600">No recent activity recorded for this account.</p>
-            </div>
-            <ul v-else class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden max-h-[340px] overflow-y-auto custom-scrollbar">
-              <li
-                v-for="ev in activityLogs"
-                :key="ev.id"
-                class="p-3.5 bg-white hover:bg-slate-50/70 flex items-start justify-between gap-3 text-xs"
-              >
-                <div class="min-w-0 space-y-0.5">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-bold text-slate-900">{{ formatEventTitle(ev.event_type) }}</span>
-                    <span
-                      class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border"
-                      :class="ev.severity === 'critical' ? 'bg-rose-50 text-rose-700 border-rose-200' : ev.severity === 'warning' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
-                    >
-                      {{ ev.severity }}
-                    </span>
-                  </div>
-                  <p class="text-[11px] text-slate-600 leading-snug">{{ ev.details }}</p>
-                  <p class="text-[10px] text-slate-400 font-medium">
-                    {{ ev.device_summary || 'Unknown device' }}
-                    <span v-if="ev.ip_address"> · <span class="font-mono">{{ ev.ip_address }}</span></span>
-                  </p>
-                </div>
-                <span class="text-[10px] text-slate-400 font-semibold whitespace-nowrap shrink-0">
-                  {{ formatRelativeDate(ev.created_at) }}
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Modal Footer: Contextual Actions & Verification Controls -->
+            <!-- Modal Footer: Contextual Actions & Verification Controls -->
           <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <!-- Left Side: Contextual Edit Button -->
             <div class="w-full sm:w-auto flex items-center gap-2">
@@ -444,18 +377,15 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
 import AuthImage from '@/components/common/AuthImage.vue';
-import { fetchAccountActivityLogs } from '@/api/superadmin';
 
-const props = defineProps({
+defineProps({
   isInspectModalOpen: Boolean,
   inspectingUser: { type: Object, default: null },
   activeInspectMainTab: { type: String, default: 'overview' },
   activeInspectDocTab: { type: String, default: 'front' },
   isActionLoading: Boolean,
   canViewId: { type: Function, required: true },
-  formatRelativeDate: { type: Function, required: true },
   formatRole: { type: Function, required: true },
   getAvatarUrl: { type: Function, required: true },
   getIdCardUrl: { type: Function, required: true },
@@ -473,58 +403,4 @@ const props = defineProps({
 });
 
 defineEmits(['close', 'update:activeInspectMainTab', 'update:activeInspectDocTab']);
-
-const activityLogs = ref([]);
-const isLoadingActivity = ref(false);
-let loadedForUserId = null;
-
-const loadUserActivity = async () => {
-  const uid = props.inspectingUser?.id;
-  if (!uid || loadedForUserId === uid) return;
-  isLoadingActivity.value = true;
-  try {
-    const res = await fetchAccountActivityLogs({ target_user_id: uid, limit: 15 });
-    const payload = res.data?.data || res.data || {};
-    activityLogs.value = payload.logs || [];
-    loadedForUserId = uid;
-  } catch {
-    activityLogs.value = [];
-  } finally {
-    isLoadingActivity.value = false;
-  }
-};
-
-watch(
-  () => [props.isInspectModalOpen, props.activeInspectMainTab, props.inspectingUser?.id],
-  ([open, tab, uid]) => {
-    if (!open) {
-      loadedForUserId = null;
-      activityLogs.value = [];
-      return;
-    }
-    if (uid !== loadedForUserId) {
-      loadedForUserId = null;
-      activityLogs.value = [];
-    }
-    if (tab === 'activity') {
-      loadUserActivity();
-    }
-  }
-);
-
-const formatEventTitle = (eventType) => {
-  const map = {
-    AUTH_LOGIN_SUCCESS: 'Successful Sign-In',
-    AUTH_LOGIN_FAILED: 'Failed Sign-In',
-    AUTH_LOCKOUT: 'Account Locked',
-    AUTH_UNLOCK: 'Account Unlocked',
-    ACCOUNT_VERIFIED: 'Identity Verified',
-    ACCOUNT_VERIFICATION_REJECTED: 'Verification Rejected',
-    ACCOUNT_STATUS_CHANGED: 'Status Changed',
-    ACCOUNT_UPDATED: 'Account Updated',
-    ACCOUNT_PROFILE_UPDATED: 'Profile Updated',
-    ACCOUNT_PASSWORD_CHANGED: 'Password Changed',
-  };
-  return map[eventType] || String(eventType || 'Event').replace(/_/g, ' ');
-};
 </script>

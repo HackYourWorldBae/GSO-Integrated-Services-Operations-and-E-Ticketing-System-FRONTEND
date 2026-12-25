@@ -212,25 +212,8 @@
         />
 
         <BackupAuditTrailCard
-          :recent-logs="recentLogs"
-          :filtered-logs="filteredLogs"
-          :paginated-logs="paginatedLogs"
-          :current-log-page="currentLogPage"
-          :total-log-pages="totalLogPages"
-          :log-page-size="logPageSize"
-          :log-event-type-filter="logEventTypeFilter"
-          :log-search="logSearch"
-          :change-log-page="changeLogPage"
-          :clear-log-filters="clearLogFilters"
+          :refresh-key="auditRefreshKey"
           :format-date="formatDate"
-          :format-log-event-name="formatLogEventName"
-          :get-log-badge-class="getLogBadgeClass"
-          :handle-log-filter-change="handleLogFilterChange"
-          :handle-log-search-input="handleLogSearchInput"
-          :open-log-detail-modal="openLogDetailModal"
-          @update:log-search="logSearch = $event"
-          @update:log-event-type-filter="logEventTypeFilter = $event"
-          @update:log-page-size="logPageSize = $event"
         />
 
         <BackupRestoreModal
@@ -312,14 +295,6 @@
           :handle-save-schedule="handleSaveSchedule"
           @close="showScheduleModal = false"
         />
-
-        <BackupLogDetailModal
-          :selected-log-for-detail="selectedLogForDetail"
-          :close-log-detail-modal="closeLogDetailModal"
-          :format-date="formatDate"
-          :format-log-event-name="formatLogEventName"
-          :get-log-badge-class="getLogBadgeClass"
-        />
       </div>
     </template>
   </MainLayout>
@@ -336,7 +311,6 @@ import BackupGoogleDriveModal from './components/backup/BackupGoogleDriveModal.v
 import BackupMaintenanceModal from './components/backup/BackupMaintenanceModal.vue';
 import BackupCreateSnapshotModal from './components/backup/BackupCreateSnapshotModal.vue';
 import BackupScheduleModal from './components/backup/BackupScheduleModal.vue';
-import BackupLogDetailModal from './components/backup/BackupLogDetailModal.vue';
 import { useAuthStore } from '@/stores/auth';
 import {
   fetchBackups,
@@ -509,108 +483,10 @@ const canExecuteRestore = computed(() => {
   );
 });
 
-// Disaster Recovery Operations Logs State
-const recentLogs = ref([]);
-const logSearch = ref('');
-const logEventTypeFilter = ref('ALL');
-const currentLogPage = ref(1);
-const logPageSize = ref(10);
-const selectedLogForDetail = ref(null);
-
-const filteredLogs = computed(() => {
-  let list = recentLogs.value || [];
-
-  if (logEventTypeFilter.value !== 'ALL') {
-    list = list.filter((log) => log.event_type === logEventTypeFilter.value);
-  }
-
-  const query = logSearch.value.trim().toLowerCase();
-  if (query) {
-    list = list.filter((log) => {
-      const details = (log.details || '').toLowerCase();
-      const actor = (log.actor_name || '').toLowerCase();
-      const eventType = (log.event_type || '').toLowerCase();
-      const ip = (log.ip_address || '').toLowerCase();
-      return details.includes(query) || actor.includes(query) || eventType.includes(query) || ip.includes(query);
-    });
-  }
-
-  return list;
-});
-
-const totalLogPages = computed(() => {
-  return Math.max(1, Math.ceil(filteredLogs.value.length / logPageSize.value));
-});
-
-const paginatedLogs = computed(() => {
-  const start = (currentLogPage.value - 1) * logPageSize.value;
-  return filteredLogs.value.slice(start, start + logPageSize.value);
-});
-
-const handleLogSearchInput = () => {
-  currentLogPage.value = 1;
-};
-
-const handleLogFilterChange = () => {
-  currentLogPage.value = 1;
-};
-
-const changeLogPage = (page) => {
-  if (page >= 1 && page <= totalLogPages.value) {
-    currentLogPage.value = page;
-  }
-};
-
-const clearLogFilters = () => {
-  logSearch.value = '';
-  logEventTypeFilter.value = 'ALL';
-  currentLogPage.value = 1;
-};
-
-const openLogDetailModal = (log) => {
-  selectedLogForDetail.value = log;
-};
-
-const closeLogDetailModal = () => {
-  selectedLogForDetail.value = null;
-};
-
-const formatLogEventName = (eventType) => {
-  switch (eventType) {
-    case 'SYSTEM_BACKUP_CREATED':
-      return 'Snapshot Created';
-    case 'SYSTEM_RESTORE_EXECUTED':
-      return 'System Restored';
-    case 'SYSTEM_BACKUP_SYNCED':
-      return 'Drive Synced';
-    case 'SYSTEM_BACKUP_DELETED':
-      return 'Snapshot Deleted';
-    case 'SYSTEM_BACKUP_SCHEDULE_UPDATED':
-      return 'Schedule Updated';
-    case 'SYSTEM_BACKUP_PURGED_RETENTION':
-      return 'Retention Purged';
-    default:
-      return eventType || 'System Event';
-  }
-};
-
-const getLogBadgeClass = (eventType) => {
-  switch (eventType) {
-    case 'SYSTEM_BACKUP_CREATED':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    case 'SYSTEM_RESTORE_EXECUTED':
-      return 'bg-amber-50 text-amber-800 border-amber-200';
-    case 'SYSTEM_BACKUP_SYNCED':
-      return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'SYSTEM_BACKUP_DELETED':
-      return 'bg-rose-50 text-rose-700 border-rose-200';
-    case 'SYSTEM_BACKUP_SCHEDULE_UPDATED':
-      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-    case 'SYSTEM_BACKUP_PURGED_RETENTION':
-      return 'bg-slate-100 text-slate-700 border-slate-200';
-    default:
-      return 'bg-slate-100 text-slate-700 border-slate-200';
-  }
+// Unified System & Recovery Audit Trail refresh trigger
+const auditRefreshKey = ref(0);
+const triggerAuditRefresh = () => {
+  auditRefreshKey.value += 1;
 };
 
 // Google Drive Config Modal State
@@ -730,6 +606,7 @@ const handleActivateMaintenance = async () => {
       
       // Start eviction countdown based on duration
       startEvictionCountdown(parsed.countdown_seconds || duration);
+      triggerAuditRefresh();
       
       toast.success(`Emergency maintenance activated. Active users are now being evicted (${duration}s countdown).`);
     }
@@ -762,6 +639,7 @@ const confirmDeactivateMaintenance = async () => {
         authStore.setMaintenanceStatus(false);
         stopEvictionCountdown();
         evictionCountdownRemaining.value = 0;
+        triggerAuditRefresh();
         toast.success('Maintenance mode deactivated. System restored to normal operations.');
       }
     } catch (err) {
@@ -788,6 +666,7 @@ const handleGenerateBackup = async () => {
       showCreateBackupModal.value = false;
       toast.success(res.data.message || 'Full system snapshot created and synced successfully!');
       await loadBackups();
+      triggerAuditRefresh();
     }
   } catch (err) {
     toast.error(formatErrorMessage(err.response?.data?.message || 'Failed to generate full snapshot.'));
@@ -806,7 +685,6 @@ const loadBackups = async () => {
     if (res.data?.status) {
       backups.value = res.data.data.backups || [];
       stats.value = res.data.data.stats || {};
-      recentLogs.value = res.data.data.recent_logs || [];
       googleDrive.value = res.data.data.google_drive || {};
       driveForm.value.folderId = googleDrive.value.folder_id || '';
       oauthForm.value.folderId = googleDrive.value.folder_id || '';
@@ -854,6 +732,7 @@ const loadBackups = async () => {
 
 const handleManualRefresh = async () => {
   await loadBackups();
+  triggerAuditRefresh();
   toast.success('Page refreshed');
 };
 
@@ -882,6 +761,7 @@ const handleSaveSchedule = async () => {
         schedule.value = res.data.data.schedule;
       }
       showScheduleModal.value = false;
+      triggerAuditRefresh();
       toast.success(res.data.message || 'Automated backup schedule updated successfully.');
     }
   } catch (err) {
@@ -898,6 +778,7 @@ const handleRunAutoBackup = async () => {
     if (res.data?.status) {
       toast.success(res.data.message || 'Automated snapshot executed successfully.');
       await loadBackups();
+      triggerAuditRefresh();
     }
   } catch (err) {
     toast.error(formatErrorMessage(err.response?.data?.message || 'Failed to trigger automated backup.'));
@@ -937,6 +818,7 @@ const handleSyncDrive = async (item) => {
     if (res.data?.status) {
       toast.success('Successfully synced backup to Google Drive!');
       await loadBackups();
+      triggerAuditRefresh();
     }
   } catch (err) {
     toast.error(formatErrorMessage(err.response?.data?.message || 'Google Drive sync failed.'));
@@ -963,6 +845,7 @@ const handleDelete = async (item) => {
       if (res.data?.status) {
         toast.success(res.data.message || 'Backup removed.');
         await loadBackups();
+        triggerAuditRefresh();
       }
     } catch (err) {
       toast.error(formatErrorMessage(err.response?.data?.message || 'Failed to delete backup.'));
@@ -1019,6 +902,7 @@ const executeRestore = async () => {
         confirmButtonColor: '#059669'
       });
       await loadBackups();
+      triggerAuditRefresh();
     }
   } catch (err) {
     toast.error(formatErrorMessage(err.response?.data?.message || 'Restoration failed.'));

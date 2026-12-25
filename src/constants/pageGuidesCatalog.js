@@ -2293,7 +2293,7 @@ export const pageGuidesCatalog = {
           {
             title: 'Campus User Directory Table',
             desc: 'Searchable master account ledger',
-            details: 'Displays User Identity (name, email, ID number, phone), Role (with sub-tag, e.g., Personnel: Plumber), Unit Affiliation (FGMU, LEAU, SSU, Global), Verification Status, Account Status (Active, Suspended, Archived), Online/Offline session status, and total requests submitted.'
+            details: 'Displays User Identity (name, email, ID number, phone), Role (with sub-tag, e.g., Personnel: Plumber), Unit Affiliation (FGMU, LEAU, SSU, Global), Verification Status, Account Status (Active, Suspended, Archived), and Joined date.'
           },
           {
             title: 'Search & Role Tabs Filter',
@@ -2304,11 +2304,6 @@ export const pageGuidesCatalog = {
             title: 'Provision Internal Account Modal',
             desc: 'Creating staff and administrative credentials',
             details: 'Creates internal accounts (Admin, Staff, Personnel, Director, System Admin) with assigned unit affiliation, trade specialty, email, and initial password. Students and employees self-register.'
-          },
-          {
-            title: 'Archive Inactive Users Tool',
-            desc: 'Automated account hygiene',
-            details: 'Identifies accounts with no logins or ticket submissions for 180+ days (6 months). Ends active sessions and disables portal access while preserving historical work logs and accountability records permanently.'
           }
         ],
         tabs: [
@@ -2322,16 +2317,10 @@ export const pageGuidesCatalog = {
         ],
         buttons: [
           {
-            label: 'Provision User',
+            label: 'Add New User',
             type: 'primary',
-            desc: 'Opens the Provision New Account modal to create an internal GSO staff, admin, director, or worker account.',
+            desc: 'Opens the Add New User modal to create an internal GSO staff, admin, director, or worker account.',
             result: 'Creates internal account with assigned unit and role.'
-          },
-          {
-            label: 'Archive Inactive',
-            type: 'warning',
-            desc: 'Opens the Inactive Accounts modal to archive users with 180+ days of inactivity.',
-            result: 'Disables inactive accounts while preserving audit records.'
           },
           {
             label: 'Suspend / Reactivate',
@@ -2350,20 +2339,12 @@ export const pageGuidesCatalog = {
           {
             title: 'How to Provision an Internal GSO Staff Account',
             steps: [
-              'Click "Provision User" in the top action bar.',
+              'Click "Add New User" in the top action bar.',
               'Enter First Name, Last Name, and institutional email address.',
               'Select the System Role (Admin, Staff, Personnel, Director, System Admin).',
               'Select the Assigned Sub-Unit (Facilities, Landscaping, Security, or Global).',
               'For personnel: specify their trade specialty (e.g., Plumber, Electrician).',
               'Set initial password (min 8 characters) and click "Confirm & Create".'
-            ]
-          },
-          {
-            title: 'How to Archive Inactive Accounts',
-            steps: [
-              'Click "Archive Inactive" in the toolbar.',
-              'Review the list of accounts with no activity for 180+ days.',
-              'Click "Confirm Archival". Active sessions are terminated and access is disabled permanently without deleting historical ticket logs.'
             ]
           }
         ],
@@ -2390,9 +2371,9 @@ export const pageGuidesCatalog = {
             details: 'Displays the number of self-registered accounts awaiting identity credential verification. Shows "Queue Clear" when all accounts are processed.'
           },
           {
-            title: 'Registrant Cards Grid',
-            desc: 'Itemized verification request cards',
-            details: 'Displays user role badges (Student, RSO, Faculty, Staff), status "Awaiting Verification", full name, student ID (7 digits) or employee ID, organization/affiliation, academic college, email, phone, and uploaded ID thumbnail.'
+            title: 'Verification Queue Table',
+            desc: 'Compact tabular list of applicants awaiting verification',
+            details: 'Displays Applicant name and email, ID Number and contact, Role & Affiliation (Student, RSO/SSG, Employee, organization/college), clickable ID Preview thumbnail, Wait Time or Rejected status, and Inspect & Verify action.'
           },
           {
             title: 'Verify Account Identity Inspection Modal',
@@ -2429,7 +2410,7 @@ export const pageGuidesCatalog = {
             title: 'How to Review and Approve an Identity Verification',
             steps: [
               'Click "User Queues" in the System Admin sidebar.',
-              'Click "Inspect & Verify" on a pending registrant card.',
+              'Click "Inspect & Verify" on a pending applicant row.',
               'Review applicant details: student 7-digit ID or employee ID, RSO affiliation, and college.',
               'Inspect Photo 1 (Front ID Card) and Photo 2 (Selfie with ID) to verify face and text legibility.',
               'Click "Approve & Verify Identity". The user is instantly unlocked for service requests.'
@@ -2616,7 +2597,7 @@ export const pageGuidesCatalog = {
         ],
         tabs: [
           { name: 'Snapshot Repository', badge: 'Active Backups', desc: 'Catalog of verified database and file dump snapshots.' },
-          { name: 'Recovery Activity Logs', badge: 'Audit Trail', desc: 'History of backup creations, restorations, uploads, and deletions.' }
+          { name: 'System & Recovery Audit Trail', badge: 'Unified Audit', desc: 'Merged audit log of database snapshots, cloud syncs, restorations, retention purges, and maintenance mode events with filtering and CSV export.' }
         ],
         buttons: [
           {
