@@ -284,6 +284,63 @@
 
         <!-- TAB 2: Security & Login -->
         <div v-show="activeTab === 'security'" class="divide-y divide-slate-100">
+          <!-- Two-Factor Authentication Section (Hidden for username-only personnel accounts) -->
+          <div
+            v-if="!isPersonnel"
+            :data-tour="mfaTourAttr"
+            class="p-5 sm:p-6 flex items-start justify-between gap-4"
+          >
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                :class="form.isMfaEnabled ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'"
+              >
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-sm font-black text-slate-900">Two-Factor Authentication (Email OTP)</h4>
+                  <span
+                    class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border"
+                    :class="form.isMfaEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                  >
+                    {{ form.isMfaEnabled ? 'Enabled' : 'Off' }}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Requires both your password and a 6-digit code sent to <strong>{{ form.email || 'your email' }}</strong> when signing in. Changes save immediately.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              :aria-checked="form.isMfaEnabled"
+              :aria-label="form.isMfaEnabled ? 'Disable two-factor authentication' : 'Enable two-factor authentication'"
+              :disabled="isInitiatingMfa"
+              @click="handleToggleMfa"
+              class="relative inline-flex items-center cursor-pointer shrink-0 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full p-1"
+            >
+              <div
+                class="w-11 h-6 rounded-full transition-colors relative"
+                :class="form.isMfaEnabled ? 'bg-emerald-600' : 'bg-slate-300'"
+              >
+                <span
+                  class="absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 shadow-xs transition-transform flex items-center justify-center"
+                  :class="form.isMfaEnabled ? 'translate-x-5' : 'translate-x-0'"
+                >
+                  <svg v-if="isInitiatingMfa" class="animate-spin h-3 w-3 text-emerald-600" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                </span>
+              </div>
+            </button>
+          </div>
+
           <!-- Isolated Change Password Form -->
           <form @submit.prevent="handleChangePassword">
             <div class="px-5 sm:px-6 py-4 border-b border-slate-100">
@@ -423,63 +480,6 @@
               </button>
             </div>
           </form>
-
-          <!-- Two-Factor Authentication Section (Hidden for username-only personnel accounts) -->
-          <div
-            v-if="!isPersonnel"
-            :data-tour="mfaTourAttr"
-            class="p-5 sm:p-6 flex items-start justify-between gap-4"
-          >
-            <div class="flex items-start gap-3.5 min-w-0">
-              <div
-                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                :class="form.isMfaEnabled ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'"
-              >
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <div class="space-y-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="text-sm font-black text-slate-900">Two-Factor Authentication (Email OTP)</h4>
-                  <span
-                    class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border"
-                    :class="form.isMfaEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
-                  >
-                    {{ form.isMfaEnabled ? 'Enabled' : 'Off' }}
-                  </span>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                  Requires both your password and a 6-digit code sent to <strong>{{ form.email || 'your email' }}</strong> when signing in. Changes save immediately.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              role="switch"
-              :aria-checked="form.isMfaEnabled"
-              :aria-label="form.isMfaEnabled ? 'Disable two-factor authentication' : 'Enable two-factor authentication'"
-              :disabled="isInitiatingMfa"
-              @click="handleToggleMfa"
-              class="relative inline-flex items-center cursor-pointer shrink-0 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full p-1"
-            >
-              <div
-                class="w-11 h-6 rounded-full transition-colors relative"
-                :class="form.isMfaEnabled ? 'bg-emerald-600' : 'bg-slate-300'"
-              >
-                <span
-                  class="absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 shadow-xs transition-transform flex items-center justify-center"
-                  :class="form.isMfaEnabled ? 'translate-x-5' : 'translate-x-0'"
-                >
-                  <svg v-if="isInitiatingMfa" class="animate-spin h-3 w-3 text-emerald-600" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                </span>
-              </div>
-            </button>
-          </div>
         </div>
 
         <!-- TAB 3: Preferences & Alerts -->
