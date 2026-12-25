@@ -149,58 +149,69 @@
       </button>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="loading && logs.length === 0" class="py-12 flex flex-col items-center justify-center gap-2.5 text-slate-400">
-      <svg class="animate-spin h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-      </svg>
-      <span class="text-xs font-bold">Loading system &amp; recovery logs...</span>
-    </div>
+    <!-- Stable-Height Table Body Region -->
+    <div class="relative md:min-h-[516px] flex flex-col">
+      <!-- Non-shifting top progress bar during page/filter changes -->
+      <div
+        v-if="loading && logs.length > 0"
+        class="absolute inset-x-0 top-0 h-0.5 bg-purple-500 animate-pulse z-10 pointer-events-none"
+      ></div>
 
-    <!-- Empty State -->
-    <div v-else-if="logs.length === 0" class="py-10 px-6 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <!-- Loading State -->
+      <div v-if="loading && logs.length === 0" class="flex-1 py-12 flex flex-col items-center justify-center gap-2.5 text-slate-400">
+        <svg class="animate-spin h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
+        <span class="text-xs font-bold">Loading system &amp; recovery logs...</span>
       </div>
-      <p class="text-sm font-bold text-slate-700">
-        {{ hasActiveFilters ? 'No audit events match your filters.' : 'No system or recovery logs recorded yet.' }}
-      </p>
-      <p class="text-xs text-slate-400 mt-1">
-        {{ hasActiveFilters ? 'Try adjusting your search query, event type, or date range.' : 'Snapshot creation, Drive syncs, restorations, and maintenance mode changes will appear here.' }}
-      </p>
-      <button
-        v-if="hasActiveFilters"
-        type="button"
-        @click="resetFilters"
-        class="mt-3 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-      >
-        Reset Filters
-      </button>
-    </div>
 
-    <!-- Desktop Compact Table (5 Columns) -->
-    <div v-else>
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
-              <th class="py-2.5 px-4">Timestamp</th>
-              <th class="py-2.5 px-4">Event &amp; Severity</th>
-              <th class="py-2.5 px-4">Initiated By</th>
-              <th class="py-2.5 px-4">Details</th>
-              <th class="py-2.5 px-4 text-right">View</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 text-xs">
-            <tr
-              v-for="log in logs"
-              :key="log.id"
-              @click="openDetail(log)"
-              class="hover:bg-purple-50/30 transition-colors cursor-pointer group"
+      <!-- Empty State -->
+      <div v-else-if="logs.length === 0" class="flex-1 py-10 px-6 flex flex-col items-center justify-center text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-700">
+          {{ hasActiveFilters ? 'No audit events match your filters.' : 'No system or recovery logs recorded yet.' }}
+        </p>
+        <p class="text-xs text-slate-400 mt-1">
+          {{ hasActiveFilters ? 'Try adjusting your search query, event type, or date range.' : 'Snapshot creation, Drive syncs, restorations, and maintenance mode changes will appear here.' }}
+        </p>
+        <button
+          v-if="hasActiveFilters"
+          type="button"
+          @click="resetFilters"
+          class="mt-3 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+
+      <!-- Desktop Compact Table (5 Columns) -->
+      <div v-else>
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <th class="py-2.5 px-4">Timestamp</th>
+                <th class="py-2.5 px-4">Event &amp; Severity</th>
+                <th class="py-2.5 px-4">Initiated By</th>
+                <th class="py-2.5 px-4">Details</th>
+                <th class="py-2.5 px-4 text-right">View</th>
+              </tr>
+            </thead>
+            <tbody
+              class="divide-y divide-slate-100 text-xs transition-opacity duration-150"
+              :class="{ 'opacity-50 pointer-events-none': loading }"
             >
+              <tr
+                v-for="log in logs"
+                :key="log.id"
+                @click="openDetail(log)"
+                class="h-12 hover:bg-purple-50/30 transition-colors cursor-pointer group"
+              >
               <td class="py-2 px-4 font-mono text-slate-600 whitespace-nowrap">
                 {{ formatDate(log.created_at) }}
               </td>
@@ -248,7 +259,10 @@
       </div>
 
       <!-- Mobile Card Stack -->
-      <div class="block md:hidden divide-y divide-slate-100">
+      <div
+        class="block md:hidden divide-y divide-slate-100 transition-opacity duration-150"
+        :class="{ 'opacity-50 pointer-events-none': loading }"
+      >
         <div
           v-for="log in logs"
           :key="'mob-' + log.id"
@@ -280,70 +294,71 @@
           </div>
         </div>
       </div>
+      </div>
+    </div>
 
-      <!-- Strict 10-Per-Page Pagination Footer -->
-      <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <span class="text-xs text-slate-500 font-medium">
-          Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
-          <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
-          <strong class="text-slate-800">{{ pagination.total }}</strong> events
-        </span>
+    <!-- Strict 10-Per-Page Pagination Footer -->
+    <div v-if="logs.length > 0" class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      <span class="text-xs text-slate-500 font-medium">
+        Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
+        <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
+        <strong class="text-slate-800">{{ pagination.total }}</strong> events
+      </span>
 
-        <div class="flex items-center gap-1 flex-wrap justify-center">
-          <button
-            type="button"
-            @click="changePage(1)"
-            :disabled="currentPage <= 1 || loading"
-            class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-            title="First page"
-          >
-            «
-          </button>
-          <button
-            type="button"
-            @click="changePage(currentPage - 1)"
-            :disabled="currentPage <= 1 || loading"
-            class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-          >
-            ‹ Prev
-          </button>
+      <div class="flex items-center gap-1 flex-wrap justify-center">
+        <button
+          type="button"
+          @click="changePage(1)"
+          :disabled="currentPage <= 1 || loading"
+          class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+          title="First page"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          @click="changePage(currentPage - 1)"
+          :disabled="currentPage <= 1 || loading"
+          class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+        >
+          ‹ Prev
+        </button>
 
-          <template v-for="(p, idx) in displayedPages" :key="'syspage-' + idx">
-            <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
-            <button
-              v-else
-              type="button"
-              @click="changePage(p)"
-              :disabled="loading"
-              :class="[
-                'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
-                currentPage === p
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-              ]"
-            >
-              {{ p }}
-            </button>
-          </template>
+        <template v-for="(p, idx) in displayedPages" :key="'syspage-' + idx">
+          <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
+          <button
+            v-else
+            type="button"
+            @click="changePage(p)"
+            :disabled="loading"
+            :class="[
+              'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
+              currentPage === p
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+            ]"
+          >
+            {{ p }}
+          </button>
+        </template>
 
-          <button
-            type="button"
-            @click="changePage(currentPage + 1)"
-            :disabled="currentPage >= totalPages || loading"
-            class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-          >
-            Next ›
-          </button>
-          <button
-            type="button"
-            @click="changePage(totalPages)"
-            :disabled="currentPage >= totalPages || loading"
-            class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-            title="Last page"
-          >
-            »
-          </button>
-        </div>
+        <button
+          type="button"
+          @click="changePage(currentPage + 1)"
+          :disabled="currentPage >= totalPages || loading"
+          class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+        >
+          Next ›
+        </button>
+        <button
+          type="button"
+          @click="changePage(totalPages)"
+          :disabled="currentPage >= totalPages || loading"
+          class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+          title="Last page"
+        >
+          »
+        </button>
       </div>
     </div>
 

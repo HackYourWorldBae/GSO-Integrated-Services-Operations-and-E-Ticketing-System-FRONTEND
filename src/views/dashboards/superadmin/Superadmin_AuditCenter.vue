@@ -304,37 +304,48 @@
 
           <!-- Row 3: Embedded Table & Pagination -->
           <div :data-tour="activeTab === 'operations' ? 'audit-logs-table' : 'account-logs-table'">
-            <!-- Loading -->
-            <div v-if="loading && logs.length === 0" class="py-16 text-center text-xs font-bold text-slate-500">
-              Loading audit records...
-            </div>
+            <!-- Stable-Height Table Body Region -->
+            <div class="relative md:min-h-[516px] flex flex-col">
+              <!-- Non-shifting top progress bar during page/filter changes -->
+              <div
+                v-if="loading && logs.length > 0"
+                class="absolute inset-x-0 top-0 h-0.5 bg-purple-500 animate-pulse z-10 pointer-events-none"
+              ></div>
 
-            <!-- Empty -->
-            <div v-else-if="logs.length === 0" class="py-14 text-center px-4">
-              <p class="text-sm font-bold text-slate-700">No audit events found</p>
-              <p class="text-xs text-slate-400 mt-1">Try adjusting your search query or date range.</p>
-            </div>
+              <!-- Loading -->
+              <div v-if="loading && logs.length === 0" class="flex-1 py-16 flex flex-col items-center justify-center text-center text-xs font-bold text-slate-500">
+                Loading audit records...
+              </div>
 
-            <!-- Desktop Table: Security & Access -->
-            <div v-else-if="activeTab !== 'operations'" class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    <th class="px-4 py-2.5">Timestamp (PHT)</th>
-                    <th class="px-4 py-2.5">Event</th>
-                    <th class="px-4 py-2.5">Actor</th>
-                    <th class="px-4 py-2.5">Target</th>
-                    <th class="px-4 py-2.5">Client / IP</th>
-                    <th class="px-4 py-2.5 text-right">Inspect</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
-                  <tr
-                    v-for="log in logs"
-                    :key="log.id"
-                    @click="openDetail(log)"
-                    class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+              <!-- Empty -->
+              <div v-else-if="logs.length === 0" class="flex-1 py-14 flex flex-col items-center justify-center text-center px-4">
+                <p class="text-sm font-bold text-slate-700">No audit events found</p>
+                <p class="text-xs text-slate-400 mt-1">Try adjusting your search query or date range.</p>
+              </div>
+
+              <!-- Desktop Table: Security & Access -->
+              <div v-else-if="activeTab !== 'operations'" class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      <th class="px-4 py-2.5">Timestamp (PHT)</th>
+                      <th class="px-4 py-2.5">Event</th>
+                      <th class="px-4 py-2.5">Actor</th>
+                      <th class="px-4 py-2.5">Target</th>
+                      <th class="px-4 py-2.5">Client / IP</th>
+                      <th class="px-4 py-2.5 text-right">Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    class="divide-y divide-slate-100 text-xs transition-opacity duration-150"
+                    :class="{ 'opacity-50 pointer-events-none': loading }"
                   >
+                    <tr
+                      v-for="log in logs"
+                      :key="log.id"
+                      @click="openDetail(log)"
+                      class="h-12 hover:bg-slate-50/80 transition-colors cursor-pointer"
+                    >
                     <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
                       <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
                       <div class="text-[11px] text-slate-500">{{ formatTime(log.created_at) }}</div>
@@ -393,12 +404,15 @@
                     <th class="px-4 py-2.5 text-right">Inspect</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
+                <tbody
+                  class="divide-y divide-slate-100 text-xs transition-opacity duration-150"
+                  :class="{ 'opacity-50 pointer-events-none': loading }"
+                >
                   <tr
                     v-for="log in logs"
                     :key="log.id"
                     @click="openDetail(log)"
-                    class="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                    class="h-12 hover:bg-slate-50/80 transition-colors cursor-pointer"
                   >
                     <td class="px-4 py-1.5 whitespace-nowrap leading-tight">
                       <div class="font-bold text-slate-900">{{ formatDate(log.created_at) }}</div>
@@ -445,7 +459,11 @@
             </div>
 
             <!-- Mobile Card Stack -->
-            <div v-if="logs.length > 0" class="block md:hidden divide-y divide-slate-100">
+            <div
+              v-if="logs.length > 0"
+              class="block md:hidden divide-y divide-slate-100 transition-opacity duration-150"
+              :class="{ 'opacity-50 pointer-events-none': loading }"
+            >
               <div
                 v-for="log in logs"
                 :key="'mob-' + log.id"
@@ -476,6 +494,7 @@
                 </p>
                 <p class="text-xs text-slate-600 line-clamp-2">{{ log.details }}</p>
               </div>
+            </div>
             </div>
 
             <!-- Row 4: Strict 10-Per-Page Pagination Footer -->

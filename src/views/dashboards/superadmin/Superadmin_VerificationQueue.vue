@@ -113,36 +113,47 @@
             </span>
           </div>
 
-          <!-- Row 3: Loading State -->
-          <div v-if="loading" class="py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
-            <svg class="animate-spin h-7 w-7 text-purple-600" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span class="text-xs font-bold">Loading verification queue...</span>
-          </div>
+          <!-- Row 3: Stable-Height Table Body Region -->
+          <div class="relative md:min-h-[516px] flex flex-col">
+            <!-- Non-shifting top progress bar during page/filter changes -->
+            <div
+              v-if="loading && users.length > 0"
+              class="absolute inset-x-0 top-0 h-0.5 bg-purple-500 animate-pulse z-10 pointer-events-none"
+            ></div>
 
-          <!-- Row 3: Tabular Queue List -->
-          <div v-else-if="users.length > 0" data-tour="verify-cards-grid">
-            <!-- Desktop Table (6 Scannable Columns) -->
-            <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left">
-                <thead>
-                  <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    <th class="py-2.5 px-4">Applicant</th>
-                    <th class="py-2.5 px-4">ID Number</th>
-                    <th class="py-2.5 px-4">Role &amp; Affiliation</th>
-                    <th class="py-2.5 px-4">ID Preview</th>
-                    <th class="py-2.5 px-4">{{ activeQueueTab === 'pending' ? 'Wait Time' : 'Status' }}</th>
-                    <th class="py-2.5 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
-                  <tr
-                    v-for="user in users"
-                    :key="'queue-' + user.id"
-                    class="hover:bg-slate-50/70 transition-colors"
+            <!-- Initial Loading State -->
+            <div v-if="loading && users.length === 0" class="flex-1 py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+              <svg class="animate-spin h-7 w-7 text-purple-600" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span class="text-xs font-bold">Loading verification queue...</span>
+            </div>
+
+            <!-- Tabular Queue List -->
+            <div v-else-if="users.length > 0" data-tour="verify-cards-grid">
+              <!-- Desktop Table (6 Scannable Columns) -->
+              <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left">
+                  <thead>
+                    <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <th class="py-2.5 px-4">Applicant</th>
+                      <th class="py-2.5 px-4">ID Number</th>
+                      <th class="py-2.5 px-4">Role &amp; Affiliation</th>
+                      <th class="py-2.5 px-4">ID Preview</th>
+                      <th class="py-2.5 px-4">{{ activeQueueTab === 'pending' ? 'Wait Time' : 'Status' }}</th>
+                      <th class="py-2.5 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    class="divide-y divide-slate-100 text-xs transition-opacity duration-150"
+                    :class="{ 'opacity-50 pointer-events-none': loading }"
                   >
+                    <tr
+                      v-for="user in users"
+                      :key="'queue-' + user.id"
+                      class="h-12 hover:bg-slate-50/70 transition-colors"
+                    >
                     <!-- 1. Applicant -->
                     <td class="py-1.5 px-4">
                       <div class="flex items-center gap-2.5 min-w-0">
@@ -247,7 +258,10 @@
             </div>
 
             <!-- Mobile Compact List -->
-            <div class="md:hidden p-3 sm:p-4 space-y-2.5">
+            <div
+              class="md:hidden p-3 sm:p-4 space-y-2.5 transition-opacity duration-150"
+              :class="{ 'opacity-50 pointer-events-none': loading }"
+            >
               <div
                 v-for="user in users"
                 :key="'queue-mob-' + user.id"
@@ -323,88 +337,89 @@
                 </div>
               </div>
             </div>
+            </div>
 
-            <!-- Row 4: Unified 10-Per-Page Pagination Footer -->
-            <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 rounded-b-3xl">
-              <span class="text-xs text-slate-500 font-medium">
-                Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
-                <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
-                <strong class="text-slate-800">{{ totalMatching }}</strong> applicants
-              </span>
-
-              <div class="flex items-center gap-1 flex-wrap justify-center">
-                <button
-                  type="button"
-                  @click="changePage(1)"
-                  :disabled="queuePage <= 1 || loading"
-                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-                  title="First page"
-                >
-                  «
-                </button>
-                <button
-                  type="button"
-                  @click="changePage(queuePage - 1)"
-                  :disabled="queuePage <= 1 || loading"
-                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  ‹ Prev
-                </button>
-
-                <template v-for="(p, idx) in displayedPages" :key="'qpage-' + idx">
-                  <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
-                  <button
-                    v-else
-                    type="button"
-                    @click="changePage(p)"
-                    :disabled="loading"
-                    :class="[
-                      'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
-                      queuePage === p
-                        ? 'bg-purple-600 text-white shadow-xs'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-                    ]"
-                  >
-                    {{ p }}
-                  </button>
-                </template>
-
-                <button
-                  type="button"
-                  @click="changePage(queuePage + 1)"
-                  :disabled="queuePage >= totalPages || loading"
-                  class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  Next ›
-                </button>
-                <button
-                  type="button"
-                  @click="changePage(totalPages)"
-                  :disabled="queuePage >= totalPages || loading"
-                  class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
-                  title="Last page"
-                >
-                  »
-                </button>
+            <!-- Empty State -->
+            <div v-else data-tour="verify-empty-state" class="flex-1 py-14 px-6 flex flex-col items-center justify-center text-center">
+              <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-100">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
               </div>
+              <h4 class="text-base font-black text-slate-900 mb-1">
+                {{ activeQueueTab === 'pending' ? 'Queue Clear!' : 'No Rejected Accounts' }}
+              </h4>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">
+                {{ activeQueueTab === 'pending'
+                  ? 'There are no applicant accounts currently waiting for institutional identity verification.'
+                  : 'No rejected registration records match your current search or filter.' }}
+              </p>
             </div>
           </div>
 
-          <!-- Empty State -->
-          <div v-else data-tour="verify-empty-state" class="py-14 px-6 text-center">
-            <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-100">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-              </svg>
+          <!-- Row 4: Unified 10-Per-Page Pagination Footer -->
+          <div v-if="users.length > 0" class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 rounded-b-3xl">
+            <span class="text-xs text-slate-500 font-medium">
+              Showing <strong class="text-slate-800">{{ paginationRange.start }}</strong> to
+              <strong class="text-slate-800">{{ paginationRange.end }}</strong> of
+              <strong class="text-slate-800">{{ totalMatching }}</strong> applicants
+            </span>
+
+            <div class="flex items-center gap-1 flex-wrap justify-center">
+              <button
+                type="button"
+                @click="changePage(1)"
+                :disabled="queuePage <= 1 || loading"
+                class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                title="First page"
+              >
+                «
+              </button>
+              <button
+                type="button"
+                @click="changePage(queuePage - 1)"
+                :disabled="queuePage <= 1 || loading"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                ‹ Prev
+              </button>
+
+              <template v-for="(p, idx) in displayedPages" :key="'qpage-' + idx">
+                <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
+                <button
+                  v-else
+                  type="button"
+                  @click="changePage(p)"
+                  :disabled="loading"
+                  :class="[
+                    'w-7 h-7 rounded-lg text-xs font-black transition-all cursor-pointer',
+                    queuePage === p
+                      ? 'bg-purple-600 text-white shadow-xs'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                  ]"
+                >
+                  {{ p }}
+                </button>
+              </template>
+
+              <button
+                type="button"
+                @click="changePage(queuePage + 1)"
+                :disabled="queuePage >= totalPages || loading"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                Next ›
+              </button>
+              <button
+                type="button"
+                @click="changePage(totalPages)"
+                :disabled="queuePage >= totalPages || loading"
+                class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
+                title="Last page"
+              >
+                »
+              </button>
             </div>
-            <h4 class="text-base font-black text-slate-900 mb-1">
-              {{ activeQueueTab === 'pending' ? 'Queue Clear!' : 'No Rejected Accounts' }}
-            </h4>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
-              {{ activeQueueTab === 'pending'
-                ? 'There are no applicant accounts currently waiting for institutional identity verification.'
-                : 'No rejected registration records match your current search or filter.' }}
-            </p>
           </div>
         </div>
       </div>

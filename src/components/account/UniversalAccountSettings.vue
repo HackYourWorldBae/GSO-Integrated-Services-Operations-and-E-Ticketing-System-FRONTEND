@@ -7,7 +7,7 @@
     </template>
 
     <template #main-content>
-      <div class="max-w-4xl mx-auto space-y-6 animate-fade-in pb-12">
+      <div class="max-w-4xl mx-auto space-y-4 animate-fade-in">
         <!-- Acting Unit Head Coverage Banner (when Director assumes a unit head dashboard) -->
         <div
           v-if="authStore.isActingHead"
@@ -39,11 +39,13 @@
           </button>
         </div>
 
-        <!-- Identity Summary Card -->
-        <div
-          data-tour="settings-profile-card"
-          class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
+        <!-- Unified Account Settings Container -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Identity Summary Header Strip -->
+          <div
+            data-tour="settings-profile-card"
+            class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
           <div class="flex items-center gap-4 min-w-0">
             <button
               type="button"
@@ -101,24 +103,24 @@
           </div>
         </div>
 
-        <!-- Section Navigation Tabs -->
-        <div
-          class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-2xs flex items-center gap-1 overflow-x-auto custom-scrollbar"
-          role="tablist"
-          aria-label="Account settings sections"
-        >
-          <button
-            v-for="tab in visibleTabs"
-            :key="tab.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeTab === tab.id"
-            @click="switchTab(tab.id)"
-            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 whitespace-nowrap min-h-[44px] cursor-pointer shrink-0"
-            :class="activeTab === tab.id
-              ? 'bg-slate-900 text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+          <!-- Integrated Section Navigation Tabs -->
+          <div
+            class="px-4 sm:px-6 py-2.5 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar"
+            role="tablist"
+            aria-label="Account settings sections"
           >
+            <button
+              v-for="tab in visibleTabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === tab.id"
+              @click="switchTab(tab.id)"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 whitespace-nowrap min-h-[36px] cursor-pointer shrink-0"
+              :class="activeTab === tab.id
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+            >
             <svg v-if="tab.id === 'profile'" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -147,9 +149,8 @@
         <form
           v-show="activeTab === 'profile'"
           @submit.prevent="handleSaveProfile"
-          class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm"
         >
-          <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 flex-wrap">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h3 class="text-base font-black text-slate-900 tracking-tight">Profile &amp; Identity</h3>
               <p class="text-xs text-slate-500 font-medium mt-0.5">Update your display name and sign-in identifier.</p>
@@ -263,31 +264,6 @@
               <p v-if="authStore.user?.college" class="text-xs font-semibold text-teal-800">{{ authStore.user.college }}</p>
               <p class="text-[11px] text-slate-500 font-medium">Your account can request campus services and track tickets across university units.</p>
             </div>
-
-            <div v-else-if="isUnitAdmin" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider">{{ unitFullName }}</h4>
-              <p class="text-xs text-slate-600 font-medium">
-                {{ isSsu ? 'Your admin scope covers incident tickets and security personnel dispatch within SSU.' : `Your admin scope covers tickets, scheduling, materials, and inventory within ${unitCode}.` }}
-              </p>
-            </div>
-
-            <div v-else-if="isDirector" class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1">
-              <h4 class="text-xs font-black text-emerald-950 uppercase tracking-wider">Executive Directorate Privileges</h4>
-              <p class="text-xs text-emerald-800 font-medium">Oversees FGMU, LEAU, and SSU operations, reports, and material logs across campus.</p>
-            </div>
-
-            <div v-else-if="isSuperadmin" class="p-4 rounded-2xl bg-slate-900 text-slate-200 flex items-start justify-between gap-4 flex-wrap">
-              <div class="space-y-1">
-                <h4 class="text-xs font-black text-emerald-400 uppercase tracking-wider">Root System Administrator</h4>
-                <p class="text-xs text-slate-300 font-medium">Handles user lifecycle, audit oversight, and disaster recovery. Platform email delivery lives in System Configuration.</p>
-              </div>
-              <router-link
-                to="/superadmin/system-config"
-                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition-colors shrink-0"
-              >
-                Open System Config →
-              </router-link>
-            </div>
           </div>
 
           <div class="px-5 sm:px-8 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-3">
@@ -307,13 +283,10 @@
         </form>
 
         <!-- TAB 2: Security & Login -->
-        <div v-show="activeTab === 'security'" class="space-y-6">
+        <div v-show="activeTab === 'security'" class="divide-y divide-slate-100">
           <!-- Isolated Change Password Form -->
-          <form
-            @submit.prevent="handleChangePassword"
-            class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm"
-          >
-            <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
+          <form @submit.prevent="handleChangePassword">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100">
               <h3 class="text-base font-black text-slate-900 tracking-tight">Change Password</h3>
               <p class="text-xs text-slate-500 font-medium mt-0.5">Updating your password immediately signs out any previous sessions.</p>
             </div>
@@ -451,11 +424,11 @@
             </div>
           </form>
 
-          <!-- Two-Factor Authentication Card (Hidden for username-only personnel accounts) -->
+          <!-- Two-Factor Authentication Section (Hidden for username-only personnel accounts) -->
           <div
             v-if="!isPersonnel"
             :data-tour="mfaTourAttr"
-            class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex items-start justify-between gap-4"
+            class="p-5 sm:p-6 flex items-start justify-between gap-4"
           >
             <div class="flex items-start gap-3.5 min-w-0">
               <div
@@ -507,77 +480,11 @@
               </div>
             </button>
           </div>
-
-          <!-- Active Session & Recent Sign-In Activity -->
-          <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-            <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
-              <div>
-                <h3 class="text-base font-black text-slate-900 tracking-tight">Active Session &amp; Recent Sign-Ins</h3>
-                <p class="text-xs text-slate-500 font-medium mt-0.5">Single-session enforcement automatically closes older logins when you sign in elsewhere.</p>
-              </div>
-              <button
-                type="button"
-                @click="loadSecuritySummary"
-                :disabled="isLoadingSecurity"
-                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer disabled:opacity-50"
-              >
-                {{ isLoadingSecurity ? 'Loading...' : 'Refresh' }}
-              </button>
-            </div>
-
-            <div class="p-5 sm:p-6 space-y-5">
-              <div v-if="isLoadingSecurity && !securitySummary.session && securitySummary.recent_activity.length === 0" class="py-6 text-center text-xs font-semibold text-slate-400">
-                Loading session details...
-              </div>
-              <template v-else>
-                <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between gap-3 flex-wrap">
-                  <div class="flex items-center gap-3">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                    <div>
-                      <p class="text-xs font-black text-slate-900">
-                        {{ securitySummary.session?.device_summary || 'Current Browser Session' }}
-                      </p>
-                      <p class="text-[11px] text-slate-600 font-mono">
-                        IP: {{ securitySummary.session?.ip_address || 'Local' }}
-                        <span v-if="securitySummary.session?.created_at" class="font-sans"> · Signed in {{ formatDateTime(securitySummary.session.created_at) }}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black uppercase tracking-wider">
-                    Only Active Session
-                  </span>
-                </div>
-
-                <div v-if="securitySummary.recent_activity.length > 0" class="space-y-2">
-                  <h4 class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Last 5 Security Events</h4>
-                  <ul class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
-                    <li
-                      v-for="ev in securitySummary.recent_activity"
-                      :key="ev.id"
-                      class="p-3.5 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/70 text-xs"
-                    >
-                      <div class="min-w-0">
-                        <p class="font-bold text-slate-900 truncate">{{ formatEventLabel(ev.event_type) }}</p>
-                        <p class="text-[11px] text-slate-500 truncate">
-                          {{ ev.device_summary || 'Unknown device' }}
-                          <span v-if="ev.ip_address"> · <span class="font-mono">{{ ev.ip_address }}</span></span>
-                        </p>
-                      </div>
-                      <span class="text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">
-                        {{ formatDateTime(ev.created_at) }}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-                <p v-else class="text-xs text-slate-400 text-center py-2">No recent security events recorded yet.</p>
-              </template>
-            </div>
-          </div>
         </div>
 
         <!-- TAB 3: Preferences & Alerts -->
-        <div v-show="activeTab === 'preferences'" class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-          <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
+        <div v-show="activeTab === 'preferences'">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-100">
             <h3 class="text-base font-black text-slate-900 tracking-tight">Preferences &amp; Alerts</h3>
             <p class="text-xs text-slate-500 font-medium mt-0.5">All preferences on this tab save automatically when toggled.</p>
           </div>
@@ -681,9 +588,8 @@
           v-if="showSignatureTab"
           v-show="activeTab === 'signature'"
           :data-tour="signatureTourAttr"
-          class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm"
         >
-          <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 flex-wrap">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h3 class="text-base font-black text-slate-900 tracking-tight">Official Digital Signature</h3>
               <p class="text-xs text-slate-500 font-medium mt-0.5">
@@ -759,6 +665,7 @@
         <!-- TAB 5: Sub-Unit Head Coverage (Director Only) -->
         <div v-if="isDirector" v-show="activeTab === 'coverage'">
           <DirectorCoverageTab />
+        </div>
         </div>
       </div>
 
@@ -890,11 +797,6 @@ const unitCode = computed(() => {
 });
 
 const isSsu = computed(() => unitCode.value === 'SSU');
-const unitFullName = computed(() => {
-  if (unitCode.value === 'LEAU') return 'Landscaping & Environmental Aesthetics Unit (LEAU)';
-  if (unitCode.value === 'SSU') return 'Security Services Unit (SSU)';
-  return 'Facilities & Grounds Maintenance Unit (FGMU)';
-});
 
 const showSignatureTab = computed(() => (isDirector.value || (isUnitAdmin.value && !isSsu.value)));
 
@@ -932,9 +834,6 @@ const {
   onSignatureSaved,
   openRemoveSignatureModal,
   confirmRemoveSignature,
-  securitySummary,
-  isLoadingSecurity,
-  loadSecuritySummary,
   handleSaveProfile,
   handleChangePassword,
 } = useAccountSettings(authStore, {
@@ -988,9 +887,6 @@ const activeTab = ref('profile');
 
 const switchTab = (tabId) => {
   activeTab.value = tabId;
-  if (tabId === 'security' && !isLoadingSecurity.value && !securitySummary.value.session && securitySummary.value.recent_activity.length === 0) {
-    loadSecuritySummary();
-  }
 };
 
 watch(() => route.query.tab, (t) => {
@@ -1018,29 +914,4 @@ const emailTourAttr = computed(() =>
 const signatureTourAttr = computed(() =>
   isDirector.value ? 'director-settings-signature' : 'admin-settings-signature'
 );
-
-const formatEventLabel = (eventType) => {
-  const map = {
-    AUTH_LOGIN_SUCCESS: 'Signed in',
-    AUTH_LOGIN_FAILED: 'Failed sign-in attempt',
-    ACCOUNT_PASSWORD_CHANGED: 'Password changed',
-    AUTH_2FA_ENABLED: 'Two-factor authentication enabled',
-    AUTH_2FA_DISABLED: 'Two-factor authentication disabled',
-    ACCOUNT_PROFILE_UPDATED: 'Profile updated',
-  };
-  return map[eventType] || String(eventType || 'Security event').replace(/_/g, ' ');
-};
-
-const formatDateTime = (dateStr) => {
-  if (!dateStr) return '—';
-  const d = new Date(String(dateStr).replace(' ', 'T'));
-  if (Number.isNaN(d.getTime())) return String(dateStr);
-  return d.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
-};
 </script>

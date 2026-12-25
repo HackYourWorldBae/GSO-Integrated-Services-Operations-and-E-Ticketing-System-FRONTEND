@@ -1,39 +1,51 @@
 <template>
   <!-- User Accounts Table / Responsive Card Stack (5 scannable columns) -->
   <div data-tour="superadmin-users-table" class="overflow-visible">
-    <!-- Loading State -->
-    <div v-if="isLoading" class="py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
-      <svg class="animate-spin h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-      </svg>
-      <span class="text-sm font-bold">Loading user accounts...</span>
-    </div>
+    <!-- Stable-Height Table Body Region -->
+    <div class="relative md:min-h-[516px] flex flex-col">
+      <!-- Non-shifting top progress bar during page/filter changes -->
+      <div
+        v-if="isLoading && users.length > 0"
+        class="absolute inset-x-0 top-0 h-0.5 bg-purple-500 animate-pulse z-10 pointer-events-none"
+      ></div>
 
-    <!-- Error State -->
-    <div v-else-if="fetchError" class="py-16 flex flex-col items-center justify-center gap-3 text-rose-500">
-      <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <p class="text-sm font-bold">Failed to load users</p>
-      <p class="text-xs text-slate-500">{{ fetchError }}</p>
-      <button @click="fetchUsers" class="mt-2 px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition-colors cursor-pointer">Retry</button>
-    </div>
+      <!-- Initial Loading State -->
+      <div v-if="isLoading && users.length === 0" class="flex-1 py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+        <svg class="animate-spin h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-sm font-bold">Loading user accounts...</span>
+      </div>
 
-    <!-- Desktop Table (5 Scannable Columns) -->
-    <div v-else class="hidden md:block md:overflow-x-auto lg:overflow-visible">
-      <table class="w-full text-left">
-        <thead>
-          <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-            <th class="py-2.5 px-4">User</th>
-            <th class="py-2.5 px-4">Role &amp; Unit</th>
-            <th class="py-2.5 px-4">Status</th>
-            <th class="py-2.5 px-4">Joined</th>
-            <th class="py-2.5 px-4 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 text-xs">
-          <tr v-for="(user, idx) in users" :key="user.id" class="hover:bg-slate-50/70 transition-colors">
+      <!-- Error State -->
+      <div v-else-if="fetchError && users.length === 0" class="flex-1 py-16 flex flex-col items-center justify-center gap-3 text-rose-500">
+        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="text-sm font-bold">Failed to load users</p>
+        <p class="text-xs text-slate-500">{{ fetchError }}</p>
+        <button @click="fetchUsers" class="mt-2 px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition-colors cursor-pointer">Retry</button>
+      </div>
+
+      <template v-else>
+        <!-- Desktop Table (5 Scannable Columns) -->
+        <div class="hidden md:block md:overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-slate-50/40 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <th class="py-2.5 px-4">User</th>
+                <th class="py-2.5 px-4">Role &amp; Unit</th>
+                <th class="py-2.5 px-4">Status</th>
+                <th class="py-2.5 px-4">Joined</th>
+                <th class="py-2.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody
+              class="divide-y divide-slate-100 text-xs transition-opacity duration-150"
+              :class="{ 'opacity-50 pointer-events-none': isLoading }"
+            >
+              <tr v-for="(user, idx) in users" :key="user.id" class="h-12 hover:bg-slate-50/70 transition-colors">
             <!-- 1. User (Avatar + Name + Email/@username) -->
             <td class="py-1.5 px-4">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -215,8 +227,11 @@
       </table>
     </div>
 
-    <!-- Mobile Cards View -->
-    <div v-if="!isLoading && !fetchError" class="md:hidden p-3 sm:p-4 space-y-2.5">
+        <!-- Mobile Cards View -->
+        <div
+          class="md:hidden p-3 sm:p-4 space-y-2.5 transition-opacity duration-150"
+          :class="{ 'opacity-50 pointer-events-none': isLoading }"
+        >
       <div v-for="user in users" :key="'mob-' + user.id" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 shadow-2xs">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -316,6 +331,8 @@
       <div v-if="users.length === 0" class="py-8 text-center text-slate-400 font-bold text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
         No user accounts found matching your filters.
       </div>
+        </div>
+      </template>
     </div>
 
     <!-- Pagination Footer -->
@@ -330,6 +347,7 @@
 
       <div class="flex items-center gap-1 flex-wrap justify-center">
         <button
+          type="button"
           @click="changePage(1)"
           :disabled="pagination.page <= 1 || isLoading"
           class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"
@@ -338,6 +356,7 @@
           «
         </button>
         <button
+          type="button"
           @click="changePage(pagination.page - 1)"
           :disabled="pagination.page <= 1 || isLoading"
           class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
@@ -349,6 +368,7 @@
           <span v-if="p === '...'" class="px-1.5 text-slate-400 font-bold text-xs">...</span>
           <button
             v-else
+            type="button"
             @click="changePage(p)"
             :disabled="isLoading"
             :class="[
@@ -363,6 +383,7 @@
         </template>
 
         <button
+          type="button"
           @click="changePage(pagination.page + 1)"
           :disabled="pagination.page >= pagination.total_pages || isLoading"
           class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold flex items-center gap-1 cursor-pointer"
@@ -370,6 +391,7 @@
           Next ›
         </button>
         <button
+          type="button"
           @click="changePage(pagination.total_pages)"
           :disabled="pagination.page >= pagination.total_pages || isLoading"
           class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs font-bold cursor-pointer"

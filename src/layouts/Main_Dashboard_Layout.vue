@@ -155,52 +155,6 @@
 
         <div class="flex items-center gap-1 sm:gap-3 shrink-0">
           <slot name="header-actions">
-            <!-- Comfort View / Senior Accessibility Mode Toggle -->
-            <button
-              type="button"
-              id="tour-comfort-btn"
-              @click="toggleComfortView"
-              :title="isComfortView ? 'Comfort View is ON (Larger text & high contrast). Click to turn OFF' : 'Click to turn ON Comfort View (Larger text & high contrast for seniors)'"
-              aria-label="Comfort View"
-              :aria-pressed="isComfortView"
-              :class="[
-                'relative p-2 sm:px-3 sm:py-2 rounded-xl transition-colors border min-w-[36px] min-h-[36px] sm:min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 cursor-pointer font-bold text-xs sm:text-sm select-none',
-                isComfortView
-                  ? 'bg-emerald-700 text-white border-emerald-800 shadow-md ring-2 ring-emerald-500/50'
-                  : 'bg-slate-100 text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 border-slate-300'
-              ]"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 sm:h-5 sm:w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <span class="hidden sm:inline">{{ isComfortView ? 'Comfort View ON' : 'Comfort View' }}</span>
-              <span v-if="isComfortView" class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse hidden sm:inline-block"></span>
-              <span v-if="isComfortView" class="absolute -top-0.5 -right-0.5 sm:hidden flex h-2 w-2">
-                <span class=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-            </button>
-
-            <!-- Sound Alert Toggle (Dashboard Audio Notification Chimes) -->
-            <button
-              type="button"
-              id="tour-sound-btn"
-              @click="toggleSound"
-              :title="soundActive ? 'Notification sound enabled (Click to mute)' : 'Notification sound muted (Click to unmute)'"
-              class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors focus:outline-none border border-slate-300 min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
-            >
-              <!-- Sound On -->
-              <svg v-if="soundActive" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 sm:h-5 sm:w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
-              </svg>
-              <!-- Sound Off -->
-              <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 sm:h-5 sm:w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-              </svg>
-            </button>
-
             <!-- In-Website Manual / Tutorial Tour Button -->
             <button
               type="button"
@@ -427,8 +381,7 @@ import ConfirmModal from '@/components/ConfirmModal.vue';
 import AppSidebar from '@/components/navigation/AppSidebar.vue';
 import AppBreadcrumbs from '@/components/navigation/AppBreadcrumbs.vue';
 import { useNetworkStatus } from '@/utils/networkMonitor';
-import { isSoundEnabled, toggleSoundEnabled } from '@/utils/sound';
-import { useAccessibility } from '@/composables/useAccessibility';
+import '@/composables/useAccessibility';
 import { useTutorial } from '@/composables/useTutorial';
 
 const SystemTutorialModal = defineAsyncComponent(() => import('@/components/common/SystemTutorialModal.vue'));
@@ -440,7 +393,6 @@ const authStore = useAuthStore();
 const notificationsStore = useNotificationsStore();
 const userName = computed(() => authStore.fullName || 'User');
 const userRole = computed(() => authStore.capitalizedRole);
-const { isComfortView, toggleComfortView } = useAccessibility();
 const { openTutorialModal, isTutorialModalOpen, isTourActive } = useTutorial();
 
 // Persistent Layout Context for child DashboardPageShell instances
@@ -612,11 +564,6 @@ const executeConfirm = () => {
     confirmModalState.onConfirm();
   }
   closeConfirmModal();
-};
-
-const soundActive = ref(isSoundEnabled());
-const toggleSound = () => {
-  soundActive.value = toggleSoundEnabled();
 };
 
 const notifications = computed(() => notificationsStore.notifications);
