@@ -3,6 +3,9 @@
         <Transition name="modal">
           <div
             v-if="showCancelModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-ticket-modal-title"
             class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
             @click.self="$emit('close')"
           >
@@ -14,8 +17,8 @@
                   </svg>
                 </div>
                 <div>
-                  <h3 class="text-lg font-black text-slate-900 leading-tight">Cancel Service Request</h3>
-                  <p class="text-xs text-slate-500 font-medium">Ticket <span class="font-mono font-bold text-slate-700">#{{ ticketToCancel?.ticketId }}</span></p>
+                  <h3 id="cancel-ticket-modal-title" class="text-lg font-black text-slate-900 leading-tight">Cancel Service Request</h3>
+                  <p class="text-xs text-slate-600 font-medium">Ticket <span class="font-mono font-bold text-slate-800">#{{ ticketToCancel?.ticketId }}</span></p>
                 </div>
               </div>
 
@@ -25,24 +28,25 @@
 
               <!-- Quick Reasons -->
               <div class="mb-3">
-                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">Reason for Cancellation</label>
+                <label for="cancel-reason-textarea" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Reason for Cancellation</label>
                 <div class="flex flex-wrap gap-1.5 mb-2">
                   <button
                     v-for="r in ['Problem already solved', 'Submitted by mistake', 'Duplicate request', 'Schedule conflict']"
                     :key="r"
                     type="button"
                     @click="cancellationReason = r"
-                    class="px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all"
-                    :class="cancellationReason === r ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+                    class="px-3 py-1.5 min-h-[36px] text-xs font-bold rounded-lg border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    :class="cancellationReason === r ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
                   >
                     {{ r }}
                   </button>
                 </div>
                 <textarea
+                  id="cancel-reason-textarea"
                   v-model="cancellationReason"
                   rows="2"
                   placeholder="Optional details or reason..."
-                  class="w-full text-xs p-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-400 focus:ring-0 transition-all placeholder:text-slate-400"
+                  class="w-full text-xs p-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all placeholder:text-slate-400"
                 ></textarea>
               </div>
 
@@ -51,7 +55,7 @@
                 <button
                   type="button"
                   @click="$emit('close')"
-                  class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all"
+                  class="min-h-[44px] px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                   :disabled="isCancelling"
                 >
                   Keep Request
@@ -59,7 +63,7 @@
                 <button
                   type="button"
                   @click="executeCancelTicket"
-                  class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md shadow-rose-600/20 active:scale-95 flex items-center gap-2"
+                  class="min-h-[44px] px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md shadow-rose-600/20 active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-1"
                   :disabled="isCancelling"
                 >
                   <svg v-if="isCancelling" class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

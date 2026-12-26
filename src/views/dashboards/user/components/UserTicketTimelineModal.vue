@@ -3,6 +3,9 @@
           <Transition name="modal">
             <div
               v-if="selectedTicket"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ticket-timeline-modal-title"
               class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 animate-fade-in overflow-y-auto pointer-events-auto"
               @click.self="closeTimeline"
             >
@@ -18,16 +21,16 @@
                       </svg>
                     </div>
                     <div>
-                      <h3 class="text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.title || selectedTicket.service }}</h3>
+                      <h3 id="ticket-timeline-modal-title" class="text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.title || selectedTicket.service }}</h3>
                       
                       <!-- Categories / Service Type in Modal -->
                       <div class="flex flex-wrap gap-1.5 mt-2" v-if="selectedTicket.title && selectedTicket.title !== selectedTicket.service">
                         <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-wider border border-slate-200">{{ selectedTicket.service }}</span>
                       </div>
                       <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span class="text-xs font-mono font-bold text-slate-400">#{{ selectedTicket.ticketId }}</span>
-                        <span class="text-slate-300">·</span>
-                        <span class="text-xs font-bold text-slate-500">{{ selectedTicket.unit }}</span>
+                        <span class="text-xs font-mono font-bold text-slate-600">#{{ selectedTicket.ticketId }}</span>
+                        <span class="text-slate-400">·</span>
+                        <span class="text-xs font-bold text-slate-600">{{ selectedTicket.unit }}</span>
                         <span v-if="selectedTicket.is_approval_delayed" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide border bg-amber-100 text-amber-900 border-amber-300 shadow-2xs">
                           <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                           Approval Delayed
@@ -79,8 +82,13 @@
                       </svg>
                       {{ isIncidentTicket(selectedTicket) ? 'Cancel Report' : 'Cancel Request' }}
                     </button>
-                    <button @click="closeTimeline" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all active:scale-95 flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button
+                      type="button"
+                      @click="closeTimeline"
+                      aria-label="Close ticket timeline"
+                      class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all active:scale-95 flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
@@ -237,7 +245,70 @@
                       </div>
                     </div>
 
-                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">{{ isIncidentTicket(selectedTicket) ? 'Report Progress' : 'Request Progress' }}</p>
+                    <!-- Compact Key Request Details Summary & Form Toggle (Always Accessible) -->
+                    <div class="mb-5 p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <p class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Request Summary</p>
+                        <button
+                          type="button"
+                          @click="$emit('toggle-digital-form')"
+                          class="px-3 py-1.5 min-h-[34px] bg-white border border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                          {{ showDigitalForm ? (isIncidentTicket(selectedTicket) ? 'Hide Report' : 'Hide Digital Ticket') : (isIncidentTicket(selectedTicket) ? 'View Report' : 'View Digital Ticket') }}
+                        </button>
+                      </div>
+
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div v-if="selectedTicket.location || selectedTicket.where">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Location</span>
+                          <span class="font-bold text-slate-900">{{ selectedTicket.location || selectedTicket.where }}</span>
+                        </div>
+                        <div v-if="selectedTicket.office_room && !isIncidentTicket(selectedTicket)">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Office / Room</span>
+                          <span class="font-bold text-slate-900">{{ selectedTicket.office_room }}</span>
+                        </div>
+                        <div v-if="!isUnscheduledTicket(selectedTicket) && selectedTicket.implementationDate">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Scheduled Date</span>
+                          <span class="font-bold text-emerald-800">{{ selectedTicket.implementationDate }}</span>
+                        </div>
+                        <div v-if="!isUnscheduledTicket(selectedTicket) && (selectedTicket.effective_target_date || selectedTicket.target_completion_date)">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Target Completion</span>
+                          <span class="font-bold text-slate-900">{{ formatDate(selectedTicket.effective_target_date || selectedTicket.target_completion_date) }}</span>
+                        </div>
+                        <div v-if="!isUnscheduledTicket(selectedTicket) && selectedTicket.assignedWorker">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Assigned Team</span>
+                          <span class="font-bold text-slate-900">{{ selectedTicket.assignedWorker }}</span>
+                        </div>
+                        <div v-if="selectedTicket.borrowing?.date_needed">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Pickup Date</span>
+                          <span class="font-bold text-slate-900">{{ formatDate(selectedTicket.borrowing.date_needed) }}</span>
+                        </div>
+                        <div v-if="selectedTicket.borrowing?.expected_return_date">
+                          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Return Due</span>
+                          <span class="font-bold text-slate-900">{{ formatDate(selectedTicket.borrowing.expected_return_date) }}</span>
+                        </div>
+                      </div>
+
+                      <div v-if="showDigitalForm" class="pt-2 border-t border-slate-200 animate-fade-in">
+                        <div v-if="selectedTicket.unit === 'SSU' || isIncidentTicket(selectedTicket)" class="space-y-3">
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <FormRow label="Incident Type" :value="selectedTicket.incident_type || selectedTicket.title || 'Security Incident'" />
+                            <FormRow v-if="selectedTicket.who" label="Person(s) Involved" :value="selectedTicket.who" />
+                            <FormRow label="When" :value="selectedTicket.when" />
+                            <FormRow label="Where" :value="selectedTicket.where" />
+                            <FormRow v-if="selectedTicket.incident_issues" label="Related Issues" :value="selectedTicket.incident_issues" />
+                            <FormRow label="Narrative (How)" :value="selectedTicket.how || selectedTicket.description" full />
+                          </div>
+                          <AttachmentList v-if="selectedTicket.attachments?.length" :attachments="selectedTicket.attachments" @download="downloadAttachment" />
+                        </div>
+                        <DigitalFormCard v-else :ticket="selectedTicket" color="emerald" @download="downloadAttachment" />
+                      </div>
+                    </div>
+
+                    <p class="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-4">{{ isIncidentTicket(selectedTicket) ? 'Report Progress' : 'Request Progress' }}</p>
                     <div class="relative space-y-6">
                       <!-- Continuous vertical connecting line behind all dots -->
                       <div class="absolute top-4 bottom-4 left-4 -translate-x-1/2 w-0.5 bg-slate-200 pointer-events-none"></div>
@@ -271,46 +342,20 @@
                               Completed
                             </span>
                           </div>
-                          <!-- Only show subtext if ticket was declined with an explanation -->
-                          <p v-if="step.label === 'Ticket Declined'" class="text-xs text-rose-600 font-semibold leading-relaxed mt-1">
+                          <!-- Dynamic step description for completed & active steps -->
+                          <p
+                            v-if="step.label === 'Ticket Declined' || step.label === 'Request Cancelled'"
+                            class="text-xs font-semibold leading-relaxed mt-1"
+                            :class="step.label === 'Ticket Declined' ? 'text-rose-700' : 'text-slate-700'"
+                          >
                             {{ getStepDescription(selectedTicket, step, index) }}
                           </p>
-
-                          <!-- ---- FGMU/LEAU: View Digital Ticket (Step 2) ---- -->
-                          <template v-if="(selectedTicket.unit === 'FGMU' || selectedTicket.unit === 'LEAU') && index === 1">
-                            <button v-if="selectedTicket.currentStep >= 2" @click="$emit('toggle-digital-form')" class="mt-3 px-3.5 py-2 bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-xs font-bold rounded-lg transition-all flex items-center gap-2 shadow-sm active:scale-95">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                              </svg>
-                              {{ showDigitalForm ? 'Hide Ticket Form' : 'View Digital Ticket' }}
-                            </button>
-                            <div v-if="showDigitalForm" class="mt-3 animate-fade-in">
-                              <DigitalFormCard :ticket="selectedTicket" color="emerald" @download="downloadAttachment" />
-                            </div>
-                          </template>
-
-                          <!-- ---- SSU: Incident Report (Step 1) ---- -->
-                          <template v-if="(selectedTicket.unit === 'SSU' || isIncidentTicket(selectedTicket)) && index === 0">
-                            <button v-if="selectedTicket.currentStep >= 1" @click="$emit('toggle-digital-form')" class="mt-3 px-3.5 py-2 bg-white border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold rounded-lg transition-all flex items-center gap-2 shadow-sm active:scale-95">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                              </svg>
-                              {{ showDigitalForm ? 'Hide Report' : 'View Report' }}
-                            </button>
-                            <div v-if="showDigitalForm" class="mt-3 animate-fade-in">
-                              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                  <FormRow label="Incident Type" :value="selectedTicket.incident_type || selectedTicket.title || 'Security Incident'" />
-                                  <FormRow v-if="selectedTicket.who" label="Person(s) Involved" :value="selectedTicket.who" />
-                                  <FormRow label="When" :value="selectedTicket.when" />
-                                  <FormRow label="Where" :value="selectedTicket.where" />
-                                  <FormRow v-if="selectedTicket.incident_issues" label="Related Issues" :value="selectedTicket.incident_issues" />
-                                  <FormRow label="Narrative (How)" :value="selectedTicket.how || selectedTicket.description" full />
-                                </div>
-                                <AttachmentList v-if="selectedTicket.attachments?.length" :attachments="selectedTicket.attachments" @download="downloadAttachment" />
-                              </div>
-                            </div>
-                          </template>
+                          <p
+                            v-else-if="isStepCompleted(selectedTicket, index) || isStepActive(selectedTicket, index)"
+                            class="text-xs text-slate-600 font-medium leading-relaxed mt-1"
+                          >
+                            {{ getStepDescription(selectedTicket, step, index) }}
+                          </p>
 
                           <!-- ---- SSU: Incident Report Step 3 — Dynamic investigation/notation tags ---- -->
                           <template v-if="(selectedTicket.unit === 'SSU' || isIncidentTicket(selectedTicket)) && index === 2 && selectedTicket.currentStep >= 3">

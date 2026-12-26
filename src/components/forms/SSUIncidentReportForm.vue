@@ -57,7 +57,12 @@ const accountIdentity = computed(() => {
 
   if (userRole === 'student') {
     // SSG / RSO students
-    const orgType = u.organization_type || u.org_type || 'Student';
+    const cleanType = String(u.student_type || '').toLowerCase().trim();
+    const typeBadge = cleanType === 'ssg' ? 'SSG' : (cleanType === 'rso' ? 'RSO' : '');
+    const orgName = u.organization_name || '';
+    const orgType = typeBadge
+      ? (orgName ? `${typeBadge} — ${orgName}` : typeBadge)
+      : (u.organization_type || u.org_type || 'Student');
     const college = u.college || u.university || '';
     return {
       label: orgType,

@@ -3,11 +3,14 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { fetchSuperadminStats } from '@/api/superadmin';
+import { fetchMyRequests } from '@/api/tickets';
+import { getRequesterActionItems } from '@/utils/userRatingPolicy';
 
 const route = useRoute();
 const authStore = useAuthStore();
 
 const pendingVerificationCount = ref(0);
+const requesterActionCount = ref(0);
 
 const loadSuperadminBadge = async () => {
   if ((authStore.role || '').toLowerCase() !== 'superadmin') return;
@@ -20,26 +23,52 @@ const loadSuperadminBadge = async () => {
   }
 };
 
+const loadRequesterBadge = async (event = null) => {
+  const r = (authStore.role || '').toLowerCase();
+  if (!['student', 'employee'].includes(r)) return;
+  if (typeof event?.detail?.actionCount === 'number') {
+    requesterActionCount.value = event.detail.actionCount;
+    return;
+  }
+  try {
+    const res = await fetchMyRequests();
+    const list = res.data?.data?.tickets || [];
+    requesterActionCount.value = getRequesterActionItems(list).length;
+  } catch {
+    // Non-blocking badge fetch
+  }
+};
+
 const handleStatsChanged = () => {
   loadSuperadminBadge();
 };
 
+const handleRequesterTicketsChanged = (e) => {
+  loadRequesterBadge(e);
+};
+
 onMounted(() => {
   loadSuperadminBadge();
+  loadRequesterBadge();
   if (typeof window !== 'undefined') {
     window.addEventListener('gso:superadmin-stats-changed', handleStatsChanged);
+    window.addEventListener('gso:requester-tickets-changed', handleRequesterTicketsChanged);
   }
 });
 
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('gso:superadmin-stats-changed', handleStatsChanged);
+    window.removeEventListener('gso:requester-tickets-changed', handleRequesterTicketsChanged);
   }
 });
 
 watch(() => authStore.role, (r) => {
-  if ((r || '').toLowerCase() === 'superadmin') {
+  const roleLower = (r || '').toLowerCase();
+  if (roleLower === 'superadmin') {
     loadSuperadminBadge();
+  } else if (['student', 'employee'].includes(roleLower)) {
+    loadRequesterBadge();
   }
 });
 
@@ -493,10 +522,18 @@ const rawNavGroups = computed(() => {
           icon: 'home'
         },
         {
+          label: 'New Service Request',
+          to: '/services',
+          exact: true,
+          icon: 'request',
+          permission: 'tickets.create'
+        },
+        {
           label: 'My Service Requests',
           to: '/user/tickets',
           exact: true,
-          icon: 'queue'
+          icon: 'queue',
+          badge: requesterActionCount.value > 0 ? requesterActionCount.value : null
         },
         {
           label: 'Completed Tickets',

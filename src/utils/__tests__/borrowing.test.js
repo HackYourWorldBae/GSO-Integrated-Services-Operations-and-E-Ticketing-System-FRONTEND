@@ -214,6 +214,29 @@ describe('borrowing utils', () => {
     expect(desc5).toContain('2026-09-30');
   });
 
+  it('generates FGMU-specific office references for FGMU tool/equipment borrowing tickets', () => {
+    const fgmuTicket = {
+      id: 'FGMU-TIC-7-2026',
+      unit: 'FGMU',
+      unit_id: 1,
+      service_type: 'Borrowing of tools/ equipment',
+      currentStep: 6,
+      borrowing: {
+        item_name_requested: 'Extension Ladder',
+        quantity_needed: 1,
+        assigned_quantity: 1,
+        date_needed: '2026-10-01',
+        expected_return_date: '2026-10-02',
+        status: 'overdue',
+      },
+    };
+
+    expect(getBorrowingStepDescription(fgmuTicket, BORROWING_STEPS[3], 3)).toContain('FGMU allocated 1 unit(s)');
+    expect(getBorrowingStepDescription(fgmuTicket, BORROWING_STEPS[4], 4)).toContain('FGMU office');
+    expect(getBorrowingStepDescription(fgmuTicket, BORROWING_STEPS[5], 5)).toContain('FGMU office');
+    expect(getBorrowingStepDescription({ ...fgmuTicket, isClosed: true, status: 'closed' }, BORROWING_STEPS[6], 6)).toContain('returned to FGMU');
+  });
+
   describe('getBorrowingStatusLabel', () => {
     it('defensively overrides stale Queued for Dispatch label', () => {
       expect(getBorrowingStatusLabel({

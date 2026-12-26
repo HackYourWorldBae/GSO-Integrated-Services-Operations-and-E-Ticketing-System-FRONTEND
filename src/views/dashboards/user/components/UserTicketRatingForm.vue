@@ -31,13 +31,13 @@
                       v-for="option in completionOptions"
                       :key="option.value"
                       :class="[
-                        'flex items-center gap-3.5 p-4 border-2 rounded-2xl cursor-pointer transition-all duration-150 select-none group',
+                        'flex items-center gap-3.5 p-4 border-2 rounded-2xl cursor-pointer transition-all duration-150 select-none group focus-within:ring-2 focus-within:ring-emerald-500 focus-within:ring-offset-1',
                         satisfactionForm.completionStatus === option.value
                           ? option.activeClass
                           : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/80 shadow-2xs hover:shadow-xs'
                       ]"
                     >
-                      <input type="radio" v-model="satisfactionForm.completionStatus" :value="option.value" class="hidden" />
+                      <input type="radio" v-model="satisfactionForm.completionStatus" :value="option.value" class="sr-only" />
                       <div
                         class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
                         :class="satisfactionForm.completionStatus === option.value ? option.indicatorClass : 'border-slate-300 bg-white group-hover:border-slate-400'"

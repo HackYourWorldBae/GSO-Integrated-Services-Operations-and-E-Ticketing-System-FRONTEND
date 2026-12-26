@@ -190,7 +190,7 @@ const removeFile = (idx) => {
               Tap or drag photos/documents <span class="text-xs font-normal text-slate-400">(Optional)</span>
             </p>
             <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 mt-1 uppercase tracking-wider">
-              Supports PNG, JPG, PDF, DOCX up to 10MB each
+              Supports PNG, JPG, PDF, DOCX up to 5MB each
             </p>
           </div>
 

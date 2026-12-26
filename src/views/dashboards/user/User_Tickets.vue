@@ -16,7 +16,7 @@
             <!-- Search -->
             <div class="relative flex-1">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </span>
@@ -24,9 +24,21 @@
                 data-tour="user-search-input"
                 type="text"
                 v-model="searchQuery"
-                placeholder="Search by ID, service, or unit..."
-                class="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors outline-none min-h-[44px] shadow-2xs"
+                placeholder="Search by ID, service, description, location, or unit..."
+                aria-label="Search tickets"
+                class="block w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors outline-none min-h-[44px] shadow-2xs"
               />
+              <button
+                v-if="searchQuery"
+                type="button"
+                @click="searchQuery = ''; debouncedSearchQuery = ''"
+                aria-label="Clear search"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
 
             <!-- Status Filter -->
@@ -66,7 +78,19 @@
             </button>
 
             <!-- New Request -->
+            <div
+              v-if="!isUserVerified"
+              data-tour="user-btn-new-ticket"
+              class="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 text-slate-600 font-bold rounded-xl border border-slate-300 text-xs sm:text-sm whitespace-nowrap min-h-[44px]"
+              title="ID verification pending"
+            >
+              <svg class="h-4 w-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>ID Verification Pending</span>
+            </div>
             <button
+              v-else
               data-tour="user-btn-new-ticket"
               @click="handleNewRequestClick"
               :class="[
@@ -77,10 +101,10 @@
               ]"
               :title="awaitingRatingCount > 0 ? 'Policy: Rate previous jobs before requesting new service' : 'Submit new service request'"
             >
-              <svg v-if="awaitingRatingCount === 0" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg v-if="awaitingRatingCount === 0" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
               </svg>
-              <span v-else class="text-base leading-none">★</span>
+              <span v-else class="text-base leading-none" aria-hidden="true">★</span>
               <span>{{ awaitingRatingCount > 0 ? 'New Request (Rating Required)' : 'New Request' }}</span>
             </button>
           </div>
@@ -121,18 +145,63 @@
           </button>
         </div>
 
+        <!-- Error Banner -->
+        <div
+          v-if="loadError"
+          role="alert"
+          class="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <p class="text-sm font-semibold text-rose-900">{{ loadError }}</p>
+          <button
+            type="button"
+            @click="fetchTickets(true)"
+            class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider shrink-0 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+
+        <!-- ===================== LOADING SKELETON ===================== -->
+        <div v-if="isInitialLoading" class="space-y-3.5" aria-busy="true" aria-label="Loading your service tickets">
+          <div v-for="n in 3" :key="n" class="bg-white border border-slate-200 rounded-2xl p-6 animate-pulse space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="h-5 w-28 bg-slate-200 rounded"></div>
+              <div class="h-5 w-16 bg-slate-200 rounded"></div>
+              <div class="h-6 w-28 bg-slate-100 rounded-full ml-auto"></div>
+            </div>
+            <div class="h-5 w-2/3 bg-slate-200 rounded"></div>
+            <div class="flex gap-2">
+              <div class="h-6 w-36 bg-slate-100 rounded-lg"></div>
+              <div class="h-6 w-36 bg-slate-100 rounded-lg"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- ===================== EMPTY STATE ===================== -->
-        <div v-if="filteredTickets.length === 0" data-tour="user-empty-state" class="bg-white border border-slate-300 rounded-2xl p-12 sm:p-16 flex flex-col items-center text-center shadow-sm">
+        <div v-else-if="filteredTickets.length === 0" data-tour="user-empty-state" class="bg-white border border-slate-300 rounded-2xl p-12 sm:p-16 flex flex-col items-center text-center shadow-sm">
           <div class="w-16 h-16 bg-slate-100 border border-slate-300 rounded-2xl flex items-center justify-center mb-5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
             </svg>
           </div>
           <p class="text-lg font-black text-slate-900 mb-1">No tickets found</p>
-          <p class="text-sm text-slate-500 font-medium mb-6">
+          <p class="text-sm text-slate-600 font-medium mb-6">
             {{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Submit your first service request to get started.' }}
           </p>
-          <button @click="handleNewRequestClick" class="px-6 py-3 bg-emerald-600 text-white font-black rounded-xl text-sm sm:text-base hover:bg-emerald-700 transition-colors min-h-[44px] cursor-pointer">
+          <button
+            v-if="searchQuery || statusFilter !== 'all'"
+            type="button"
+            @click="searchQuery = ''; debouncedSearchQuery = ''; statusFilter = 'all'"
+            class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-sm transition-colors min-h-[44px] cursor-pointer"
+          >
+            Clear Filters
+          </button>
+          <button
+            v-else-if="isUserVerified"
+            type="button"
+            @click="handleNewRequestClick"
+            class="px-6 py-3 bg-emerald-600 text-white font-black rounded-xl text-sm sm:text-base hover:bg-emerald-700 transition-colors min-h-[44px] cursor-pointer"
+          >
             New Service Request
           </button>
         </div>
@@ -314,8 +383,30 @@ import {
   getBorrowingStatusLabel,
 } from '@/utils/borrowing';
 import { hasOcularInspectionCompleted, isTicketUnderInspection } from '@/utils/requiredMaterials';
+import {
+  isFeedbackEligible as checkFeedbackEligible,
+  isTicketActionRequired,
+  validateEvaluationForm,
+  getRequesterActionItems,
+} from '@/utils/userRatingPolicy';
 
 const router = useRouter();
+
+const isUserVerified = computed(() => {
+  const v = authStore.user?.is_verified;
+  return v === 1 || v === true || v === '1';
+});
+
+const isInitialLoading = ref(true);
+const loadError = ref('');
+
+const emitRequesterTicketsChanged = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gso:requester-tickets-changed', {
+      detail: { actionCount: getRequesterActionItems(tickets.value).length },
+    }));
+  }
+};
 
 const { onReconnected } = useNetworkStatus();
 const isSyncingTicket = ref(false);
@@ -744,16 +835,11 @@ const fetchTickets = async (force = false) => {
       ticketsRetryTimer = null;
     }
     syncDegraded.value = false;
+    loadError.value = '';
 
     const activeList = activeRes.data?.data?.tickets || [];
     tickets.value = activeList.map(mapTicketData);
-
-    const ackMap = JSON.parse(localStorage.getItem('gso_ssu_acknowledged_incidents') || '{}');
-    tickets.value.forEach(t => {
-      if (ackMap[t.ticketId]) {
-        Object.assign(t, ackMap[t.ticketId]);
-      }
-    });
+    emitRequesterTicketsChanged();
 
     // Update the timeline modal ticket if it is currently open (type-safe comparison)
     if (selectedTicket.value) {
@@ -771,9 +857,11 @@ const fetchTickets = async (force = false) => {
     if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError' || error?.name === 'AbortError') return;
     console.warn('[User_Tickets] Failed to fetch tickets:', error?.message || error);
     syncDegraded.value = true;
+    loadError.value = 'Unable to load your latest tickets. Retrying automatically...';
     scheduleTicketsRetry();
   } finally {
     isFetchingTickets = false;
+    isInitialLoading.value = false;
   }
 };
 
@@ -899,8 +987,32 @@ const handleFocusOrVisibility = () => {
   }
 };
 
+const handleRouteStatusFilter = () => {
+  const raw = String(route.query.status || '').toLowerCase().trim();
+  if (!raw) return;
+  const allowed = ['all', 'action_required', 'pending', 'approved', 'processing', 'resolved', 'completed', 'cancelled'];
+  if (allowed.includes(raw)) {
+    statusFilter.value = raw;
+  }
+};
+
+const handleKeydown = (e) => {
+  if (e.key === 'Escape') {
+    if (showCancelModal.value) {
+      showCancelModal.value = false;
+    } else if (selectedTicket.value) {
+      closeTimeline();
+    }
+  }
+};
+
+watch(() => route.query.status, () => {
+  handleRouteStatusFilter();
+});
+
 onMounted(() => {
   isTicketsAlive = true;
+  handleRouteStatusFilter();
   handleRouteTicket();
 
   userName.value = authStore.user?.first_name || authStore.fullName || 'User';
@@ -914,6 +1026,7 @@ onMounted(() => {
   // Tab Focus & Visibility change recovery (3s shared cooldown prevents double-fire)
   window.addEventListener('focus', handleFocusOrVisibility);
   document.addEventListener('visibilitychange', handleFocusOrVisibility);
+  window.addEventListener('keydown', handleKeydown);
 
   // Single reconnect handler (networkMonitor already listens to browser 'online')
   unregisterReconnected = onReconnected(() => {
@@ -930,6 +1043,7 @@ onUnmounted(() => {
   isFetchingTickets = false;
   window.removeEventListener('focus', handleFocusOrVisibility);
   document.removeEventListener('visibilitychange', handleFocusOrVisibility);
+  window.removeEventListener('keydown', handleKeydown);
   if (unregisterReconnected) unregisterReconnected();
   if (pollingInterval) clearInterval(pollingInterval);
   if (modalSyncTimer) clearInterval(modalSyncTimer);
@@ -953,21 +1067,29 @@ watch(searchQuery, (val) => {
 });
 
 const statusCounts = computed(() => ({
-  all:        tickets.value.length,
-  pending:    tickets.value.filter(t => t.status === 'pending').length,
-  processing: tickets.value.filter(t => t.status === 'processing').length,
-  resolved:   tickets.value.filter(t => t.status === 'resolved').length,
-  completed:  tickets.value.filter(t => t.status === 'completed' || t.status === 'closed').length,
-  cancelled:  tickets.value.filter(t => t.status === 'cancelled').length,
+  all:             tickets.value.length,
+  action_required: tickets.value.filter(t => isTicketActionRequired(t)).length,
+  pending:         tickets.value.filter(t => t.status === 'pending').length,
+  approved:        tickets.value.filter(t => t.status === 'approved').length,
+  processing:      tickets.value.filter(t => t.status === 'processing').length,
+  resolved:        tickets.value.filter(t => isFeedbackEligible(t)).length,
+  completed:       tickets.value.filter(t => t.status === 'completed' || t.status === 'closed').length,
+  cancelled:       tickets.value.filter(t => t.status === 'cancelled').length,
 }));
 
 const statusTabs = computed(() => {
   const tabs = [
-    { value: 'all',        label: 'All',             count: statusCounts.value.all,        activeClass: 'bg-slate-900 text-white border-slate-900 shadow-sm', activeBadgeClass: 'bg-white text-slate-950' },
+    { value: 'all', label: 'All', count: statusCounts.value.all, activeClass: 'bg-slate-900 text-white border-slate-900 shadow-sm', activeBadgeClass: 'bg-white text-slate-950' },
+  ];
+  if (statusCounts.value.action_required > 0 || statusFilter.value === 'action_required') {
+    tabs.push({ value: 'action_required', label: 'Action Needed', count: statusCounts.value.action_required, activeClass: 'bg-amber-600 text-white border-amber-600 shadow-sm', activeBadgeClass: 'bg-white text-amber-950' });
+  }
+  tabs.push(
     { value: 'pending',    label: 'Pending',         count: statusCounts.value.pending,    activeClass: 'bg-amber-600 text-white border-amber-600 shadow-sm', activeBadgeClass: 'bg-white text-amber-950' },
+    { value: 'approved',   label: 'Approved',        count: statusCounts.value.approved,   activeClass: 'bg-indigo-600 text-white border-indigo-600 shadow-sm', activeBadgeClass: 'bg-white text-indigo-950' },
     { value: 'processing', label: 'In Progress',     count: statusCounts.value.processing, activeClass: 'bg-blue-600 text-white border-blue-600 shadow-sm', activeBadgeClass: 'bg-white text-blue-950' },
     { value: 'resolved',   label: 'Awaiting Rating', count: statusCounts.value.resolved,   activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-sm', activeBadgeClass: 'bg-white text-emerald-950' },
-  ];
+  );
   if (statusCounts.value.completed > 0) {
     tabs.push({ value: 'completed', label: 'Completed', count: statusCounts.value.completed, activeClass: 'bg-slate-800 text-white border-slate-800 shadow-sm', activeBadgeClass: 'bg-white text-slate-950' });
   }
@@ -982,13 +1104,21 @@ const filteredTickets = computed(() => {
   return tickets.value.filter(ticket => {
     const matchesSearch = !query
       || (ticket.ticketId || '').toLowerCase().includes(query)
+      || (ticket.title || '').toLowerCase().includes(query)
       || (ticket.service || '').toLowerCase().includes(query)
+      || (ticket.description || '').toLowerCase().includes(query)
+      || (ticket.location || '').toLowerCase().includes(query)
+      || (ticket.office_room || '').toLowerCase().includes(query)
       || (ticket.unit || '').toLowerCase().includes(query);
     const matchesStatus = statusFilter.value === 'all'
       ? true
-      : statusFilter.value === 'completed'
-        ? (ticket.status === 'completed' || ticket.status === 'closed')
-        : ticket.status === statusFilter.value;
+      : statusFilter.value === 'action_required'
+        ? isTicketActionRequired(ticket)
+        : statusFilter.value === 'resolved'
+          ? isFeedbackEligible(ticket)
+          : statusFilter.value === 'completed'
+            ? (ticket.status === 'completed' || ticket.status === 'closed')
+            : ticket.status === statusFilter.value;
     return matchesSearch && matchesStatus;
   });
 });
@@ -1340,19 +1470,7 @@ const resetForm = () => {
   };
 };
 
-const isFeedbackEligible = (ticket) => {
-  if (!ticket || ticket.isClosed || ticket.status === 'closed' || ticket.status === 'completed') return false;
-  if (isBorrowingService(ticket)) return false;
-  // Ratings supported for FGMU and LEAU at completed step 7 or resolved status
-  const unit = String(ticket.unit || ticket.unit_code || '').toUpperCase();
-  const unitId = Number(ticket.unit_id);
-  const isTargetUnit = unit === 'FGMU' || unit === 'LEAU' || unitId === 1 || unitId === 2;
-  if (isTargetUnit) {
-    const step = Number(ticket.currentStep ?? ticket.current_step);
-    return step >= 7 || ticket.status === 'resolved' || (ticket.status !== 'pending' && step >= 6);
-  }
-  return false;
-};
+const isFeedbackEligible = (ticket) => checkFeedbackEligible(ticket);
 
 const isStepCompleted = (ticket, index) => {
   if (!ticket) return false;
@@ -1388,23 +1506,7 @@ const isStepActive = (ticket, index) => {
   return ticket.currentStep === (index + 1);
 };
 
-const isFormValid = computed(() => {
-  const form = satisfactionForm.value;
-  if (!form.completionStatus) return false;
-
-  // Policy: Remarks are mandatory for evaluation
-  if (!form.remarks || !form.remarks.trim()) return false;
-
-  if (form.completionStatus === 'early' || form.completionStatus === 'on-time' || form.completionStatus === 'beyond-time') {
-    const r = form.ratings;
-    return r.quality > 0 && r.efficiency > 0 && r.timeliness > 0;
-  }
-  if (form.completionStatus === 'not-completed') {
-    const nr = form.notCompletedReasons;
-    return nr.lackWorkingDays || nr.lackMaterials || nr.lackSkills;
-  }
-  return false;
-});
+const isFormValid = computed(() => validateEvaluationForm(satisfactionForm.value));
 
 const closeTicket = async (ticket) => {
   if (!ticket || !isFormValid.value || isSubmittingFeedback.value) return;
@@ -1479,8 +1581,8 @@ const getStatusAccent = (status) => {
     pending:       'bg-amber-400',
     processing:    'bg-blue-500',
     'in-progress': 'bg-blue-500',
-    approved:      'bg-blue-500',
-    scheduled:     'bg-blue-500',
+    approved:      'bg-indigo-500',
+    scheduled:     'bg-indigo-500',
     completed:     'bg-emerald-500',
     resolved:      'bg-emerald-500',
     closed:        'bg-slate-400',
@@ -1495,8 +1597,8 @@ const getStatusBg = (status) => {
     pending:       'bg-amber-50',
     processing:    'bg-blue-50',
     'in-progress': 'bg-blue-50',
-    approved:      'bg-blue-50',
-    scheduled:     'bg-blue-50',
+    approved:      'bg-indigo-50',
+    scheduled:     'bg-indigo-50',
     completed:     'bg-emerald-50',
     resolved:      'bg-emerald-50',
     closed:        'bg-slate-100',
@@ -1508,36 +1610,36 @@ const getStatusBg = (status) => {
 
 const getStatusColor = (status) => {
   const map = {
-    pending:       'text-amber-500',
-    processing:    'text-blue-500',
-    'in-progress': 'text-blue-500',
-    approved:      'text-blue-500',
-    scheduled:     'text-blue-500',
+    pending:       'text-amber-600',
+    processing:    'text-blue-600',
+    'in-progress': 'text-blue-600',
+    approved:      'text-indigo-600',
+    scheduled:     'text-indigo-600',
     completed:     'text-emerald-600',
     resolved:      'text-emerald-600',
-    closed:        'text-slate-500',
-    cancelled:     'text-slate-400',
-    declined:      'text-rose-500',
-    rejected:      'text-rose-500',
+    closed:        'text-slate-600',
+    cancelled:     'text-slate-500',
+    declined:      'text-rose-600',
+    rejected:      'text-rose-600',
   };
-  return map[status] || 'text-slate-500';
+  return map[status] || 'text-slate-600';
 };
 
 const getStatusBadge = (status) => {
   const map = {
-    pending:       'bg-amber-50 text-amber-600 border-amber-200',
-    processing:    'bg-blue-50 text-blue-600 border-blue-200',
-    'in-progress': 'bg-blue-50 text-blue-600 border-blue-200',
-    approved:      'bg-blue-50 text-blue-600 border-blue-200',
-    scheduled:     'bg-blue-50 text-blue-600 border-blue-200',
-    completed:     'bg-emerald-50 text-emerald-600 border-emerald-200',
-    resolved:      'bg-emerald-50 text-emerald-600 border-emerald-200',
-    closed:        'bg-slate-100 text-slate-500 border-slate-300',
-    cancelled:     'bg-slate-100 text-slate-600 border-slate-200',
-    declined:      'bg-rose-50 text-rose-600 border-rose-200',
-    rejected:      'bg-rose-50 text-rose-600 border-rose-200',
+    pending:       'bg-amber-50 text-amber-800 border-amber-200',
+    processing:    'bg-blue-50 text-blue-700 border-blue-200',
+    'in-progress': 'bg-blue-50 text-blue-700 border-blue-200',
+    approved:      'bg-indigo-50 text-indigo-700 border-indigo-200',
+    scheduled:     'bg-indigo-50 text-indigo-700 border-indigo-200',
+    completed:     'bg-emerald-50 text-emerald-700 border-emerald-200',
+    resolved:      'bg-emerald-50 text-emerald-700 border-emerald-200',
+    closed:        'bg-slate-100 text-slate-700 border-slate-300',
+    cancelled:     'bg-slate-100 text-slate-700 border-slate-200',
+    declined:      'bg-rose-50 text-rose-700 border-rose-200',
+    rejected:      'bg-rose-50 text-rose-700 border-rose-200',
   };
-  return map[status] || 'bg-slate-50 text-slate-500 border-slate-200';
+  return map[status] || 'bg-slate-50 text-slate-700 border-slate-200';
 };
 
 const getStatusDot = (status) => {

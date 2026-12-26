@@ -59,24 +59,24 @@
                   <!-- Key Dates & Operational Timeline Row -->
                   <div class="flex flex-wrap items-center gap-2 pt-1 text-xs sm:text-sm">
                     <!-- Submitted Date -->
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium border border-slate-200/80">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium border border-slate-200/80">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
                       </svg>
-                      <span>{{ isIncidentTicket(ticket) ? 'Reported:' : 'Requested:' }} <strong class="text-slate-800 font-semibold">{{ ticket.date }}</strong></span>
+                      <span>{{ isIncidentTicket(ticket) ? 'Reported:' : 'Requested:' }} <strong class="text-slate-900 font-semibold">{{ ticket.date }}</strong></span>
                     </span>
 
                     <!-- Scheduled Date -->
                     <span v-if="!isUnscheduledTicket(ticket) && ticket.implementationDate" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-medium border border-emerald-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                       </svg>
                       <span>Scheduled: <strong class="text-emerald-900 font-bold">{{ ticket.implementationDate }}</strong></span>
                     </span>
 
                     <!-- Target Working Days & Extension -->
                     <span v-if="!isUnscheduledTicket(ticket) && ticket.workingDays" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-medium border border-amber-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <span>Est. Duration: <strong class="text-amber-950 font-bold">{{ ticket.workingDays }} Day{{ ticket.workingDays > 1 ? 's' : '' }}</strong></span>
@@ -87,41 +87,79 @@
 
                     <!-- Target Completion Date -->
                     <span v-if="!isUnscheduledTicket(ticket) && (ticket.effective_target_date || ticket.target_completion_date)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium border border-slate-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z" />
                       </svg>
                       <span>Target: <strong class="text-slate-900 font-bold">{{ formatDate(ticket.effective_target_date || ticket.target_completion_date) }}</strong></span>
                     </span>
                   </div>
 
-                  <!-- Unified Important Update Banner (Prioritized single callout to eliminate multi-card clutter) -->
-                  <!-- 1. Action Required: Rating & Evaluation for Completed tickets -->
-                  <div v-if="isFeedbackEligible(ticket)" class="mt-3.5 flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-amber-50 to-amber-100/60 border border-amber-300 rounded-xl shadow-2xs">
+                  <!-- Compact Step Progress Bar (Visible on mobile/tablet < xl) -->
+                  <div v-if="ticket.status !== 'declined' && ticket.status !== 'rejected' && ticket.status !== 'cancelled'" class="mt-3 flex xl:hidden items-center gap-2.5">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+                      <div
+                        class="h-full rounded-full transition-all duration-500"
+                        :class="getStepFill(ticket.status)"
+                        :style="{ width: `${Math.min(100, Math.round((ticket.currentStep / Math.max(1, getSteps(ticket).length)) * 100))}%` }"
+                      ></div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 shrink-0 tabular-nums">
+                      Step {{ ticket.currentStep }}/{{ getSteps(ticket).length }}
+                    </span>
+                  </div>
+
+                  <!-- Primary Action Callout Banners -->
+                  <div v-if="borrowingAction === 'overdue_return'" class="mt-3.5 flex items-start gap-3 p-3.5 bg-rose-50 border border-rose-300 rounded-xl shadow-2xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="text-xs sm:text-sm">
+                      <p class="text-[11px] font-black uppercase tracking-wider text-rose-800">Action Required &bull; Overdue for Return</p>
+                      <p class="text-rose-900 font-medium">
+                        Please return borrowed item(s) to the <strong>{{ ticket.unit || 'GSO' }} office</strong> as soon as possible<span v-if="ticket.borrowing?.expected_return_date"> (due {{ formatDate(ticket.borrowing.expected_return_date) }})</span>.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div v-else-if="borrowingAction === 'ready_for_pickup'" class="mt-3.5 flex items-start gap-3 p-3.5 bg-emerald-50 border border-emerald-300 rounded-xl shadow-2xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <div class="text-xs sm:text-sm">
+                      <p class="text-[11px] font-black uppercase tracking-wider text-emerald-800">Ready for Pickup</p>
+                      <p class="text-emerald-950 font-medium">
+                        Your item(s) are prepared at the <strong>{{ ticket.unit || 'GSO' }} office</strong><span v-if="ticket.borrowing?.date_needed"> (pickup date: {{ formatDate(ticket.borrowing.date_needed) }})</span>.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Action Required: Rating & Evaluation for Completed tickets -->
+                  <div v-else-if="isFeedbackEligible(ticket)" class="mt-3.5 flex items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-amber-50 to-amber-100/60 border border-amber-300 rounded-xl shadow-2xs">
                     <div class="flex items-center gap-3">
                       <div class="w-8 h-8 rounded-lg bg-amber-200/80 flex items-center justify-center shrink-0 text-amber-800">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                         </svg>
                       </div>
                       <div>
                         <p class="text-xs font-black uppercase tracking-wider text-amber-900">Action Required &bull; Service Completed</p>
-                        <p class="text-xs sm:text-sm text-amber-950 font-medium">Please tap <strong class="font-bold underline decoration-amber-400">Rate Service</strong> to submit your service evaluation and finalize this ticket.</p>
+                        <p class="text-xs sm:text-sm text-amber-950 font-medium">Please tap <strong class="font-bold underline decoration-amber-400">Rate Service &amp; Close</strong> to submit your evaluation and finalize this ticket.</p>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 2. Cancellation / Decline reason -->
+                  <!-- Cancellation / Decline reason -->
                   <div v-else-if="ticket.declineReason && (ticket.status === 'cancelled' || String(ticket.statusLabel || '').toLowerCase().includes('cancel'))" class="mt-3.5 flex items-start gap-3 p-3 bg-slate-100 border border-slate-300 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div>
-                      <p class="text-[11px] font-black uppercase tracking-wider text-slate-600">Reason for Cancellation</p>
+                      <p class="text-[11px] font-black uppercase tracking-wider text-slate-700">Reason for Cancellation</p>
                       <p class="text-xs sm:text-sm font-semibold text-slate-800">{{ ticket.declineReason }}</p>
                     </div>
                   </div>
                   <div v-else-if="(ticket.status === 'declined' || ticket.status === 'rejected') && ticket.declineReason" class="mt-3.5 flex items-start gap-3 p-3 bg-rose-50 border border-rose-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <div>
@@ -130,10 +168,10 @@
                     </div>
                   </div>
 
-                  <!-- 3. Approval Delay / Deferred Notice -->
+                  <!-- Approval Delay / Deferred Notice -->
                   <div v-else-if="ticket.is_approval_delayed" class="mt-3.5 p-3 bg-amber-50/90 border border-amber-200 rounded-xl space-y-2">
                     <div class="flex items-start gap-3">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <div class="text-xs sm:text-sm">
@@ -142,39 +180,32 @@
                       </div>
                     </div>
                     <div v-if="isOcularNotation(ticket.notation)" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 bg-sky-100/80 px-2.5 py-1 rounded-lg border border-sky-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                       </svg>
                       <span>Site inspection findings communicated below</span>
                     </div>
                   </div>
 
-                  <!-- 4. Schedule Adjustment (Extension) Notice -->
-                  <div v-else-if="!isUnscheduledTicket(ticket) && ticket.is_extended && ticket.extension_days > 0" class="mt-3.5 flex items-start gap-3 p-3 bg-amber-50/80 border border-amber-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <!-- Secondary Operational Notices (never suppressed by primary action banners) -->
+                  <div v-if="!isUnscheduledTicket(ticket) && ticket.is_extended && ticket.extension_days > 0" class="mt-2.5 flex items-start gap-2.5 p-2.5 bg-amber-50/80 border border-amber-200 rounded-xl text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <div class="text-xs sm:text-sm">
-                      <p class="text-[11px] font-black uppercase tracking-wider text-amber-900">Timeline Extended (+{{ ticket.extension_days }} Working Day{{ ticket.extension_days > 1 ? 's' : '' }})</p>
-                      <p class="text-amber-950 font-medium">
-                        Target completion moved to <strong>{{ formatDate(ticket.effective_target_date || ticket.target_completion_date) }}</strong>.
-                        <span v-if="ticket.extension_reason" class="italic text-amber-900 ml-1">"{{ ticket.extension_reason }}"</span>
-                      </p>
-                    </div>
+                    <p class="text-amber-950 font-medium">
+                      <strong class="font-black uppercase tracking-wider text-[11px] text-amber-900 mr-1">Extended +{{ ticket.extension_days }}d:</strong>
+                      Adjusted target: <strong>{{ formatDate(ticket.effective_target_date || ticket.target_completion_date) }}</strong><span v-if="ticket.extension_reason" class="italic text-amber-900 ml-1">"{{ ticket.extension_reason }}"</span>
+                    </p>
                   </div>
 
-                  <!-- 5. Work Nature Adjustment (Recategorized) Notice -->
-                  <div v-else-if="ticket.is_recategorized" class="mt-3.5 flex items-start gap-3 p-3 bg-sky-50 border border-sky-200 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-sky-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div v-if="ticket.is_recategorized" class="mt-2.5 flex items-start gap-2.5 p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
-                    <div class="text-xs sm:text-sm">
-                      <p class="text-[11px] font-black uppercase tracking-wider text-sky-900">Service Category Adjusted</p>
-                      <p class="text-sky-950 font-medium">
-                        Administration updated nature of work from <span class="line-through text-slate-500">{{ ticket.original_service_type || 'previous service' }}</span> to <strong class="text-sky-900">{{ ticket.service }}</strong> to assign proper resources.
-                        <span v-if="ticket.recategorization_reason" class="italic text-sky-800 ml-1">"{{ ticket.recategorization_reason }}"</span>
-                      </p>
-                    </div>
+                    <p class="text-sky-950 font-medium">
+                      <strong class="font-black uppercase tracking-wider text-[11px] text-sky-900 mr-1">Category Adjusted:</strong>
+                      From <span class="line-through text-slate-600">{{ ticket.original_service_type || 'previous service' }}</span> to <strong class="text-sky-900">{{ ticket.service }}</strong><span v-if="ticket.recategorization_reason" class="italic text-sky-900 ml-1">"{{ ticket.recategorization_reason }}"</span>
+                    </p>
                   </div>
                 </div>
 
@@ -322,10 +353,12 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import RequestorMaterialsChecklist from '@/components/RequestorMaterialsChecklist.vue';
 import UserTicketRatingForm from './UserTicketRatingForm.vue';
+import { getBorrowingActionType } from '@/utils/userRatingPolicy';
 
-defineProps({
+const props = defineProps({
   ticket: { type: Object, required: true },
   highlightedTicket: { type: String, default: null },
   ratingTicketId: { type: String, default: null },
@@ -353,4 +386,6 @@ defineProps({
 });
 
 const satisfactionForm = defineModel('satisfactionForm', { type: Object, required: true });
+
+const borrowingAction = computed(() => getBorrowingActionType(props.ticket));
 </script>

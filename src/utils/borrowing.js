@@ -350,6 +350,23 @@ export function getBorrowingCurrentStep(ticket) {
 }
 
 /**
+ * Resolve the responsible unit code ('FGMU' | 'LEAU') for a borrowing ticket.
+ */
+function resolveBorrowingUnitCode(ticket) {
+  if (!ticket || typeof ticket !== 'object') return 'LEAU';
+  const explicit = String(ticket.unit || ticket.unit_code || '').toUpperCase().trim();
+  if (explicit === 'FGMU' || explicit === 'LEAU') return explicit;
+  if (Number(ticket.unit_id) === 1) return 'FGMU';
+  if (Number(ticket.unit_id) === 2) return 'LEAU';
+  const idStr = String(ticket.id || ticket.ticketId || '').toUpperCase();
+  if (idStr.startsWith('FGMU')) return 'FGMU';
+  if (idStr.startsWith('LEAU')) return 'LEAU';
+  const srv = String(ticket.service || ticket.service_type || ticket.title || '').toLowerCase();
+  if (srv.includes('tool') || srv.includes('equipment')) return 'FGMU';
+  return 'LEAU';
+}
+
+/**
  * Dynamic description for each step of a borrowing ticket.
  */
 export function getBorrowingStepDescription(ticket, step, index, formatDateFn = null) {
@@ -357,6 +374,7 @@ export function getBorrowingStepDescription(ticket, step, index, formatDateFn = 
   const b = ticket.borrowing || ticket.details || {};
   const format = typeof formatDateFn === 'function' ? formatDateFn : (d) => d;
   const stepNum = ticket.currentStep || getBorrowingCurrentStep(ticket);
+  const unitCode = resolveBorrowingUnitCode(ticket);
 
   switch (index) {
     case 0: { // Digital Submission
@@ -380,24 +398,24 @@ export function getBorrowingStepDescription(ticket, step, index, formatDateFn = 
       if (stepNum > 4 || ['inventory_assigned', 'ready_for_pickup', 'picked_up', 'overdue', 'returned'].includes(b.status)) {
         const assignedQty = b.assigned_quantity || b.quantity_needed || 1;
         const itemName = b.item_name_requested || 'requested item(s)';
-        return `LEAU allocated ${assignedQty} unit(s) of "${itemName}". Ready for preparation.`;
+        return `${unitCode} allocated ${assignedQty} unit(s) of "${itemName}". Ready for preparation.`;
       }
-      return step?.description || 'LEAU checks and allocates requested inventory item(s).';
+      return step?.description || `${unitCode} checks and allocates requested inventory item(s).`;
     }
     case 4: { // Ready for Pickup
       if (stepNum >= 5) {
         const pickupDate = b.date_needed ? format(b.date_needed) : null;
         if (pickupDate) {
-          return `Item(s) prepared and ready for pickup at the LEAU office (Pickup Date: ${pickupDate}).`;
+          return `Item(s) prepared and ready for pickup at the ${unitCode} office (Pickup Date: ${pickupDate}).`;
         }
-        return 'Item(s) prepared and ready for pickup at the LEAU office.';
+        return `Item(s) prepared and ready for pickup at the ${unitCode} office.`;
       }
-      return step?.description || 'Item(s) prepped and ready for pickup at the LEAU office.';
+      return step?.description || `Item(s) prepped and ready for pickup at the ${unitCode} office.`;
     }
     case 5: { // Item Picked Up
       if (b.status === 'overdue') {
         const returnDate = b.expected_return_date ? format(b.expected_return_date) : '';
-        return `Item is OVERDUE for return${returnDate ? ` (Due: ${returnDate})` : ''}. Please return to the LEAU office immediately.`;
+        return `Item is OVERDUE for return${returnDate ? ` (Due: ${returnDate})` : ''}. Please return to the ${unitCode} office immediately.`;
       }
       if (stepNum >= 6) {
         const returnDate = b.expected_return_date ? format(b.expected_return_date) : null;
@@ -412,9 +430,9 @@ export function getBorrowingStepDescription(ticket, step, index, formatDateFn = 
       const isClosed = ticket.isClosed || ['closed', 'completed'].includes(ticket.status) || b.status === 'returned';
       if (isClosed) {
         const cond = b.return_condition ? ` (Condition: ${String(b.return_condition).toUpperCase()})` : '';
-        return `Item(s) successfully returned to LEAU and inspected${cond}. Request finalized and archived.`;
+        return `Item(s) successfully returned to ${unitCode} and inspected${cond}. Request finalized and archived.`;
       }
-      return step?.description || 'Item(s) returned to LEAU, inspected, and request finalized.';
+      return step?.description || `Item(s) returned to ${unitCode}, inspected, and request finalized.`;
     }
     default:
       return step?.description || '';

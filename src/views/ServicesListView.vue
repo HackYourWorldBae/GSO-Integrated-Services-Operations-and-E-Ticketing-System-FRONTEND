@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted, reactive, computed, watch, defineAsyncComp
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { fetchMyRequests } from '@/api/tickets';
+import { isFeedbackEligible } from '@/utils/userRatingPolicy';
 import { fireSwal } from '@/utils/swal';
 import { toast } from 'vue3-toastify';
 import ConfirmModal from '@/components/ConfirmModal.vue';
@@ -541,18 +542,7 @@ onMounted(async () => {
     try {
       const res = await fetchMyRequests();
       const activeList = res.data?.data?.tickets || [];
-      const unrated = activeList.filter(t => {
-        const unit = String(t.unit_code || t.unit || '').toUpperCase();
-        const unitId = Number(t.unit_id);
-        const isTargetUnit = unit === 'FGMU' || unit === 'LEAU' || unitId === 1 || unitId === 2;
-        if (!isTargetUnit) return false;
-        const s = String(t.service_type || t.title || '').toLowerCase();
-        if (s.includes('borrowing') || s.includes('borrow')) return false;
-        const isClosed = t.is_archived === 1 || t.status === 'closed' || t.status === 'completed';
-        if (isClosed) return false;
-        const step = Number(t.current_step);
-        return (step >= 6 || t.status === 'resolved') && !t.feedback;
-      });
+      const unrated = activeList.filter(t => isFeedbackEligible(t));
 
       if (unrated.length > 0) {
         await fireSwal({
@@ -615,7 +605,7 @@ const toggleService = (unitId, catTitle, service) => {
 const handleSubmit = () => {
   const hasSelection = Object.values(selectedServices).some(v => v === true);
   if (!hasSelection) {
-    alert("Please select at least one service.");
+    toast.warning('Please select at least one service.');
     return;
   }
 
@@ -887,8 +877,14 @@ const handleSubmit = () => {
                 <!-- Service Card (Interactive or Restricted) -->
                 <div
                   data-tour="services-card-item"
+                  role="checkbox"
+                  :aria-checked="Boolean(selectedServices[`${category.title}-${service}`])"
+                  :aria-disabled="!isServiceAllowed(getServiceUnitId(service), service)"
+                  tabindex="0"
                   @click="toggleService(getServiceUnitId(service), category.title, service)"
-                  class="group relative select-none rounded-2xl sm:rounded-[1.5rem] p-3.5 sm:p-5 transition-all duration-300 border-2 flex flex-col items-center justify-center gap-2 sm:gap-3 text-center min-h-[120px] sm:min-h-[145px] active:scale-[0.98]"
+                  @keydown.enter.prevent="toggleService(getServiceUnitId(service), category.title, service)"
+                  @keydown.space.prevent="toggleService(getServiceUnitId(service), category.title, service)"
+                  class="group relative select-none rounded-2xl sm:rounded-[1.5rem] p-3.5 sm:p-5 transition-all duration-300 border-2 flex flex-col items-center justify-center gap-2 sm:gap-3 text-center min-h-[120px] sm:min-h-[145px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
                   :class="[
                     !isServiceAllowed(getServiceUnitId(service), service)
                       ? 'opacity-50 cursor-not-allowed bg-slate-100/70 border-dashed border-slate-200 text-slate-400 hover:border-slate-300'

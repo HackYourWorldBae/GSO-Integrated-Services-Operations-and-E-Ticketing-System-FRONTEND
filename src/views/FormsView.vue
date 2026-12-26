@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue3-toastify';
 import { fireSwal } from '@/utils/swal';
@@ -163,16 +163,28 @@ const handleFinalSubmit = async () => {
   }
 
   formsStore.v$.$touch();
-  let isValid = true;
-  
-  if (hasFGMU.value && formsStore.v$.fgmuState.$error) isValid = false;
-  if (hasRegularLEAU.value && formsStore.v$.leauState.$error) isValid = false;
-  if (hasFgmuBorrowing.value && formsStore.v$.fgmuBorrowingState.$error) isValid = false;
-  if (hasLeauBorrowing.value && formsStore.v$.leauBorrowingState.$error) isValid = false;
-  if (hasIncidentReport.value && formsStore.v$.ssuIncidentState.$error) isValid = false;
+  const invalidSections = [];
+  if (hasFGMU.value && formsStore.v$.fgmuState.$error) invalidSections.push('FGMU Form');
+  if (hasRegularLEAU.value && formsStore.v$.leauState.$error) invalidSections.push('LEAU Form');
+  if (hasFgmuBorrowing.value && formsStore.v$.fgmuBorrowingState.$error) invalidSections.push('Tools/Equipment Borrowing');
+  if (hasLeauBorrowing.value && formsStore.v$.leauBorrowingState.$error) invalidSections.push('Plant Borrowing');
+  if (hasIncidentReport.value && formsStore.v$.ssuIncidentState.$error) invalidSections.push('Incident Report');
 
-  if (!isValid) {
-    toast.error('Please fill in all required fields correctly.');
+  if (invalidSections.length > 0) {
+    toast.error(`Please complete the required fields in: ${invalidSections.join(', ')}.`);
+    await nextTick();
+    if (typeof document !== 'undefined') {
+      const firstInvalid = document.querySelector('.border-red-500, [aria-invalid="true"]');
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof firstInvalid.focus === 'function') {
+          firstInvalid.focus({ preventScroll: true });
+        } else {
+          const focusable = firstInvalid.querySelector?.('input, textarea, select, button');
+          focusable?.focus?.({ preventScroll: true });
+        }
+      }
+    }
     return;
   }
 
@@ -325,17 +337,22 @@ const handleFinalSubmit = async () => {
       if (!result.ok) uploadFailures.push(result);
     }
 
+    const ticketSummary = createdTickets.length > 0 ? ` (${createdTickets.map(id => `#${id}`).join(', ')})` : '';
     if (uploadFailures.length === 0) {
-      toast.success("Requests submitted successfully!");
+      toast.success(`Request${createdTickets.length > 1 ? 's' : ''} submitted successfully${ticketSummary}!`);
     } else {
       // Tickets exist — navigate anyway so a retry doesn't create duplicates.
       const detail = uploadFailures
         .map(f => `${f.ticketId}: ${f.message}${f.details ? ` (${f.details.join('; ')})` : ''}`)
         .join(' | ');
-      toast.warning(`Request(s) submitted, but some attachments failed to upload. ${detail}`);
+      toast.warning(`Request(s) submitted${ticketSummary}, but some attachments failed to upload. ${detail}`);
     }
     formsStore.clearForms();
     localStorage.removeItem('selectedServices');
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('gso:requester-tickets-changed'));
+    }
 
     const role = (authStore.user?.role || authStore.role || '').toLowerCase();
     if (role === 'admin') {
@@ -345,7 +362,10 @@ const handleFinalSubmit = async () => {
     } else if (role === 'director') {
       router.push('/director/my-requests');
     } else {
-      router.push('/user/dashboard');
+      router.push({
+        path: '/user/tickets',
+        query: createdTickets[0] ? { highlight: createdTickets[0], submitted: '1' } : {},
+      });
     }
   } catch (error) {
     console.error('Submission error:', error);
