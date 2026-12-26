@@ -96,7 +96,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fetchTicket } from '@/api/tickets';
 import { fetchAttachmentBlob, uploadTicketAttachments } from '@/api/attachments';
 import { startJob } from '@/api/dispatch';

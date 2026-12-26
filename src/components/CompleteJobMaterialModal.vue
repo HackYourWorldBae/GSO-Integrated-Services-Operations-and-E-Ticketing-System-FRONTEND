@@ -262,7 +262,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { completeTicket } from '@/api/tickets';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { ALL_MATERIAL_NAMES, getDefaultUnit } from '@/constants/materials';
 import { useOperationsHubStore } from '@/stores/operationsHub';
 

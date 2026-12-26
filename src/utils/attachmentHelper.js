@@ -10,7 +10,7 @@
  */
 
 import { fetchAttachmentBlob } from '@/api/attachments';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 /**
  * Checks if a filename or MIME type represents a Word (.docx / .doc) document.

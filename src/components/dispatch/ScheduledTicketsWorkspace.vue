@@ -221,7 +221,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { fetchActiveTickets, fetchTicket } from '@/api/tickets';
 import { fetchAttachmentBlob, uploadTicketAttachments } from '@/api/attachments';
 import { startJob } from '@/api/dispatch';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import ScheduledTicketsToolbar from './scheduled/ScheduledTicketsToolbar.vue';
 import ScheduledTicketsList from './scheduled/ScheduledTicketsList.vue';

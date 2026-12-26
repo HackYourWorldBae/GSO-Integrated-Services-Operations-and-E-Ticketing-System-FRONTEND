@@ -8,6 +8,7 @@ import { useIdleTimeout } from '@/composables/useIdleTimeout';
 import IdleTimeoutModal from '@/components/IdleTimeoutModal.vue';
 import MaintenanceEvictionModal from '@/components/MaintenanceEvictionModal.vue';
 import GlobalNetworkBanner from '@/components/common/GlobalNetworkBanner.vue';
+import UniversalToastContainer from '@/components/common/UniversalToastContainer.vue';
 
 const authStore = useAuthStore();
 const operationsStore = useOperationsHubStore();
@@ -48,6 +49,7 @@ onUnmounted(() => {
 
 <template>
   <GlobalNetworkBanner />
+  <UniversalToastContainer />
   <RouterView />
   <IdleTimeoutModal
     :is-open="isWarningVisible"

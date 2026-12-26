@@ -219,7 +219,7 @@ import MainLayout from '@/layouts/DashboardPageShell.vue';
 import CrossUnitPerformanceCard from '@/components/analytics/CrossUnitPerformanceCard.vue';
 import ServicesBreakdownCard from '@/components/analytics/ServicesBreakdownCard.vue';
 import UnitRatingsSummaryCard from '@/components/analytics/UnitRatingsSummaryCard.vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fetchAnalytics } from '@/api/director';
 
 // View Mode (numbers vs graph)

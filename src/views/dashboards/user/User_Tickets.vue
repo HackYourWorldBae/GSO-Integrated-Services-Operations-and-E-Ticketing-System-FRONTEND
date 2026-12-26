@@ -323,20 +323,6 @@
 
       </div>
 
-      <!-- Toast Notification -->
-      <Teleport to="body">
-        <Transition name="modal">
-          <div v-if="showToast" class="fixed bottom-6 right-6 z-[200] max-w-sm animate-fade-in">
-            <div class="bg-emerald-600 text-white px-5 py-3.5 rounded-xl shadow-xl shadow-emerald-600/20 flex items-start gap-3">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 mt-0.5 text-emerald-100" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-              </svg>
-              <p class="text-sm font-medium leading-relaxed">{{ toastMessage }}</p>
-            </div>
-          </div>
-        </Transition>
-      </Teleport>
-
       <!-- Cancel Request Confirmation Modal -->
       <UserCancelTicketModal
         :show-cancel-modal="showCancelModal"
@@ -373,7 +359,7 @@ import { useNetworkStatus } from '@/utils/networkMonitor';
 import { fetchTicket, fetchMyRequests, cancelTicket } from '@/api/tickets';
 import { submitFeedback } from '@/api/feedback';
 import { handleAttachmentClick } from '@/utils/attachmentHelper';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 import {
   isBorrowingService,
@@ -444,8 +430,6 @@ const formatDateTime = (dateStr) => {
 const authStore = useAuthStore();
 
 const ratingTicketId = ref(null);
-const showToast = ref(false);
-const toastMessage = ref('');
 
 const viewerModal = reactive({
   isOpen: false,
@@ -737,14 +721,14 @@ const syncOpenTicket = async (targetId = null, { manual = false, silent: _silent
         modalRetryTimer = null;
       }
       if (manual) {
-        toast.success('Ticket status synced');
+        toast.trigger('TICKET_SYNCED');
       }
     }
   } catch (err) {
     console.warn(`[User_Tickets] Failed to sync ticket #${tId}:`, err?.message || err);
     syncDegraded.value = true;
     if (manual) {
-      toast.warning('Network slow: unable to reach server. Retrying...');
+      toast.trigger('TICKET_SYNC_SLOW');
     }
     // Auto-retry single ticket sync while modal is open
     if (selectedTicket.value && !modalRetryTimer) {
@@ -776,9 +760,9 @@ const handleManualRefreshTickets = async () => {
   const start = Date.now();
   try {
     await fetchTickets(true);
-    toast.success('Page refreshed');
+    toast.trigger('PAGE_REFRESHED');
   } catch {
-    toast.warning('Refresh took longer than expected due to network issues.');
+    toast.trigger('PAGE_REFRESH_SLOW');
   } finally {
     const elapsed = Date.now() - start;
     if (elapsed < 500) {
@@ -1238,7 +1222,7 @@ const executeCancelTicket = async () => {
     await cancelTicket(ticketId, {
       reason: cancellationReason.value || 'Cancelled by requestor'
     });
-    toast.success('Your service request has been cancelled.');
+    toast.trigger('TICKET_CANCELLED', { ticketId });
     showCancelModal.value = false;
     if (selectedTicket.value && (selectedTicket.value.ticketId === ticketId || selectedTicket.value.id === ticketId)) {
       closeTimeline();
@@ -1247,7 +1231,9 @@ const executeCancelTicket = async () => {
     await fetchTickets();
   } catch (error) {
     console.error('Cancellation failed:', error);
-    toast.error(error.response?.data?.message || 'Failed to cancel request. Please try again.');
+    toast.trigger('TICKET_CANCEL_FAILED', {
+      detail: error.response?.data?.message,
+    });
   } finally {
     isCancelling.value = false;
   }
@@ -1514,7 +1500,6 @@ const closeTicket = async (ticket) => {
   try {
     const ticketId = ticket.ticketId || ticket.id;
     const payload = {
-      ticket_id: ticketId,
       completion_status:  satisfactionForm.value.completionStatus,
       quality_rating:     satisfactionForm.value.ratings.quality,
       efficiency_rating:  satisfactionForm.value.ratings.efficiency,
@@ -1535,7 +1520,7 @@ const closeTicket = async (ticket) => {
       if (nr.lackSkills)      payload.delay_reasons.push('lackSkills');
     }
 
-    await submitFeedback(payload);
+    await submitFeedback(ticketId, payload);
     ticket.isClosed    = true;
     ticket.status      = 'closed';
     ticket.statusLabel = 'Closed';
@@ -1556,10 +1541,7 @@ const closeTicket = async (ticket) => {
       }
     }
     
-    // Show toast message
-    toastMessage.value = `Thanks for the honest evaluation, #${ticketId} is now complete and closed!`;
-    showToast.value = true;
-    setTimeout(() => { showToast.value = false; }, 5000);
+    toast.trigger('FEEDBACK_SUBMITTED', { ticketId });
     
     ratingTicketId.value = null;
 
@@ -1569,7 +1551,9 @@ const closeTicket = async (ticket) => {
     }
   } catch (error) {
     console.error('Failed to submit feedback:', error);
-    toast.error(error.response?.data?.message || 'Failed to submit evaluation. Please check your internet connection and try again.');
+    toast.trigger('FEEDBACK_SUBMIT_FAILED', {
+      detail: error.response?.data?.message,
+    });
   } finally {
     isSubmittingFeedback.value = false;
   }

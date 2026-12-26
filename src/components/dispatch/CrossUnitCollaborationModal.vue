@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import {
   getTicketCollaborations,
   requestCollaboration,

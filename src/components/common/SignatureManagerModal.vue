@@ -272,7 +272,7 @@
 
 <script setup>
 import { ref, watch, nextTick, computed } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { saveSignature } from '@/api/auth';
 import { useAuthStore } from '@/stores/auth';
 import { removeSignatureBackground, clearSignatureCache } from '@/utils/signatureUtils';

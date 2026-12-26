@@ -326,7 +326,7 @@ import {
   runAutomatedBackup
 } from '@/api/backup';
 import { fetchMaintenanceStatus, updateMaintenanceStatus } from '@/api/superadmin';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 
 const route = useRoute();

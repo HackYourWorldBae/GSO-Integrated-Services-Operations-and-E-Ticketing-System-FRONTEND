@@ -781,7 +781,7 @@ import { parseDateLocal } from '@/utils/workCalendar';
 import { useNetworkStatus } from '@/utils/networkMonitor';
 import { fetchMyRequests, cancelTicket } from '@/api/tickets';
 import { submitFeedback } from '@/api/feedback';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import {
   isBorrowingService,
   BORROWING_STEPS,
@@ -1230,7 +1230,6 @@ const closeTicketWithFeedback = async (ticket) => {
   try {
     const ticketId = ticket.ticketId || ticket.id;
     const payload = {
-      ticket_id: ticketId,
       completion_status: satisfactionForm.value.completionStatus,
       quality_rating: satisfactionForm.value.ratings.quality,
       efficiency_rating: satisfactionForm.value.ratings.efficiency,
@@ -1251,7 +1250,7 @@ const closeTicketWithFeedback = async (ticket) => {
       if (nr.lackSkills) payload.delay_reasons.push('lackSkills');
     }
 
-    await submitFeedback(payload);
+    await submitFeedback(ticketId, payload);
 
     ticket.isClosed = true;
     ticket.status = 'closed';

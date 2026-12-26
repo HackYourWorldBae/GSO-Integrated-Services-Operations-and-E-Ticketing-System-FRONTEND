@@ -428,7 +428,7 @@ import { isDocxFile, isPdfFile, handleAttachmentClick, downloadAttachmentDirectl
 import { isBorrowingService, getBorrowingStatusLabel } from '@/utils/borrowing';
 import { fetchArchives as fetchArchivesApi, fetchTicket } from '@/api/tickets';
 import { fetchAttachmentBlob } from '@/api/attachments';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const props = defineProps({
   unitCode: { type: String, required: true },

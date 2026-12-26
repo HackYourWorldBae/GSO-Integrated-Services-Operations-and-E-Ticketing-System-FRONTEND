@@ -77,4 +77,20 @@ describe('feedback api module', () => {
     })
     expect(res.data.status).toBe(true)
   })
+
+  it('flattens single-object payloads without nesting ticket_id', async () => {
+    const singlePayload = {
+      ticket_id: 'FGMU-TIC-6-2026',
+      completion_status: 'on-time',
+      quality_rating: 5,
+      efficiency_rating: 5,
+      timeliness_rating: 5,
+      remarks: 'Prompt and reliable work.',
+      delay_reasons: [],
+    }
+    apiClient.post.mockResolvedValueOnce({ data: { status: true } })
+    await submitFeedback(singlePayload)
+    expect(apiClient.post).toHaveBeenCalledWith('/feedback', singlePayload)
+    expect(typeof apiClient.post.mock.calls[0][1].ticket_id).toBe('string')
+  })
 })

@@ -5,7 +5,7 @@ import { useAuthStore } from '@/stores/auth';
 import { fetchMyRequests } from '@/api/tickets';
 import { isFeedbackEligible } from '@/utils/userRatingPolicy';
 import { fireSwal } from '@/utils/swal';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import { debounce } from '@/utils/debounce';
 import ServiceSvgIcon from '@/components/common/ServiceSvgIcon.vue';
@@ -588,7 +588,7 @@ const handleLogout = () => {
 };
 
 const handleRestrictedClick = (service) => {
-  toast.warning(`"${service}" is reserved for University Faculty and Staff. Student accounts are authorized for Borrowing of Tools/Equipment, Borrowing of Plants, Hauling, Stage & Hall Decoration, and Incident Reports.`);
+  toast.trigger('STUDENT_SERVICE_RESTRICTED', { service });
 };
 
 // --- TOGGLE ---
@@ -605,7 +605,7 @@ const toggleService = (unitId, catTitle, service) => {
 const handleSubmit = () => {
   const hasSelection = Object.values(selectedServices).some(v => v === true);
   if (!hasSelection) {
-    toast.warning('Please select at least one service.');
+    toast.trigger('SERVICE_SELECTION_REQUIRED');
     return;
   }
 
@@ -615,7 +615,7 @@ const handleSubmit = () => {
       if (!isSelected) continue;
       const srvName = key.split('-').slice(1).join('-');
       if (!ALLOWED_STUDENT_SERVICES.includes(srvName)) {
-        toast.error(`The service "${srvName}" is restricted to faculty and staff. Please deselect it.`);
+        toast.trigger('STUDENT_SERVICE_RESTRICTED', { service: srvName }, { type: 'error' });
         return;
       }
     }

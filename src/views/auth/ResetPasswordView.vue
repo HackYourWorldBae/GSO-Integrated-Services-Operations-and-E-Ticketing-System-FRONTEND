@@ -174,7 +174,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { verifyResetToken, resetPassword } from '@/api/auth';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 
 const route = useRoute();

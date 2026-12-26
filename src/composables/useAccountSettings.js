@@ -1,6 +1,6 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { fireSwal } from '@/utils/swal';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import {
   uploadAvatar,
   deleteSignature,

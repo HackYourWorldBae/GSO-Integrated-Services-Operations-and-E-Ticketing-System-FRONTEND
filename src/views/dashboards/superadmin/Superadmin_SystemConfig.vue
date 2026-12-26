@@ -151,7 +151,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { useAuthStore } from '@/stores/auth';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { fireSwal } from '@/utils/swal';

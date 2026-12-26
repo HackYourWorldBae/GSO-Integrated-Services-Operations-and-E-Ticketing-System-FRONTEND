@@ -1184,7 +1184,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { useOperationsHubStore } from '@/stores/operationsHub';
 import { formatDateToYmd } from '@/utils/workCalendar';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 
 const operationsStore = useOperationsHubStore();

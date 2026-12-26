@@ -247,7 +247,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { confirmRequestorMaterials } from '@/api/tickets';
 import {
   buildRequiredMaterialsSignature,
@@ -380,7 +380,7 @@ const handleConfirmMaterials = async () => {
       note: requestorNote.value.trim(),
     });
     const data = response.data?.data || {};
-    toast.success(`Materials confirmed! Ticket #${targetId} returned to the approval queue.`);
+    toast.trigger('MATERIALS_CONFIRMED', { ticketId: targetId });
     emit('confirmed', {
       ticketId: targetId,
       is_approval_delayed: 0,
@@ -396,7 +396,7 @@ const handleConfirmMaterials = async () => {
       err.response?.data?.message ||
       'Failed to confirm materials readiness. Please try again.';
     errorMessage.value = msg;
-    toast.error(msg);
+    toast.trigger('MATERIALS_CONFIRM_FAILED', { detail: msg });
   } finally {
     isSubmitting.value = false;
   }

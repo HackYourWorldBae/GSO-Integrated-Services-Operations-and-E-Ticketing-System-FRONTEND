@@ -375,7 +375,7 @@
 
 <script setup>
 import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import BackupLogDetailModal from './BackupLogDetailModal.vue';
 import { fetchAccountActivityLogs, logAuditAccess } from '@/api/superadmin';
 import { downloadCsvFile } from '@/utils/csvExport';

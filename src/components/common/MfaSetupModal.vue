@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onUnmounted, nextTick } from 'vue';
 import { verify2faSetupOtp, resend2faSetupOtp } from '@/api/auth';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const props = defineProps({
   isOpen: {

@@ -155,7 +155,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { saveTicketNotation } from '@/api/tickets';
 import { setTicketForInspection } from '@/api/tickets';
 import { useAuthStore } from '@/stores/auth';

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import SearchableDropdown from '@/components/SearchableDropdown.vue';
 import { useFormsStore } from '@/stores/forms';
 import { validateAttachment } from '@/utils/security';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { getRoomsForBuilding } from '@/constants/locations';
 
 const formsStore = useFormsStore();

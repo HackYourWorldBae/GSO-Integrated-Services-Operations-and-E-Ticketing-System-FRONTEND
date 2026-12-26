@@ -123,7 +123,7 @@
 <script setup>
 import { ref, onBeforeUnmount } from 'vue';
 import { forgotPassword } from '@/api/auth';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const email = ref('');
 const isLoading = ref(false);

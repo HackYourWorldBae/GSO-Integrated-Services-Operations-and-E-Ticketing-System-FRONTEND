@@ -331,7 +331,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import UsersTableAndCards from './components/users/UsersTableAndCards.vue';

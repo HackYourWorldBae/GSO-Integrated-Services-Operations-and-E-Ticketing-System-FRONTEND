@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useFormsStore } from '@/stores/forms';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const formsStore = useFormsStore();
 

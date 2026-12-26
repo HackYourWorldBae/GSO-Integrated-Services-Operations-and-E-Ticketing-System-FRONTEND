@@ -263,7 +263,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { downloadMaterialSlipPdf, openMaterialSlipPdfInNewTab } from '@/utils/materialSlipPdfGenerator';
 
 const props = defineProps({

@@ -206,7 +206,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { fetchActiveTickets as fetchActiveTicketsApi, fetchTicket } from '@/api/tickets';
 import { fetchAttachmentBlob, uploadTicketAttachments } from '@/api/attachments';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import CompleteJobMaterialModal from '@/components/CompleteJobMaterialModal.vue';
 import ActiveTicketsToolbar from './active/ActiveTicketsToolbar.vue';
 import ActiveTicketsList from './active/ActiveTicketsList.vue';

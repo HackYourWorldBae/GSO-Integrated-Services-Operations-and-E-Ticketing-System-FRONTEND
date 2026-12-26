@@ -232,7 +232,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { getDelegationUnitsApi } from '@/api/auth';
 import { escapeHtml } from '@/utils/security';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 
 const router = useRouter();

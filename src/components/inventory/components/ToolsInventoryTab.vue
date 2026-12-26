@@ -675,7 +675,7 @@
 
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 import {
   listInventory,

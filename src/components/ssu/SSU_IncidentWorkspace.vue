@@ -942,7 +942,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import {
   fetchPendingQueue,
   fetchInvestigatingQueue,

@@ -10,20 +10,26 @@ import apiClient from './client';
 /**
  * Submit a performance evaluation for a completed ticket.
  *
- * @param {string} ticketId
+ * @param {string | Object} ticketIdOrPayload
  * @param {{
  *   completion_status: 'early' | 'on-time' | 'beyond-time' | 'not-completed',
- *   courtesy_rating: number,
+ *   courtesy_rating?: number,
  *   quality_rating: number,
  *   efficiency_rating: number,
  *   timeliness_rating: number,
- *   cleanliness_rating: number,
+ *   cleanliness_rating?: number,
  *   delay_reasons?: string[],
  *   remarks?: string
- * }} ratingData
+ * }} [ratingData]
  */
-export const submitFeedback = (ticketId, ratingData) =>
-  apiClient.post('/feedback', { ticket_id: ticketId, ...ratingData });
+export const submitFeedback = (ticketIdOrPayload, ratingData = {}) => {
+  const payload =
+    ticketIdOrPayload && typeof ticketIdOrPayload === 'object'
+      ? { ...ticketIdOrPayload }
+      : { ...(ratingData || {}), ticket_id: ticketIdOrPayload };
+
+  return apiClient.post('/feedback', payload);
+};
 
 /**
  * Get the feedback record for a specific ticket.

@@ -187,7 +187,7 @@
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
 import DOMPurify from 'dompurify';
 import { escapeHtml } from '@/utils/security';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const props = defineProps({
   isOpen: {

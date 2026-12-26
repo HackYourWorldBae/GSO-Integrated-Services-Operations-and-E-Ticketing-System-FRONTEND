@@ -490,7 +490,7 @@
 import { onMounted, ref, shallowRef, computed, watch } from 'vue';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { debounce } from '@/utils/debounce';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fetchAnalytics } from '@/api/director';
 
 // State

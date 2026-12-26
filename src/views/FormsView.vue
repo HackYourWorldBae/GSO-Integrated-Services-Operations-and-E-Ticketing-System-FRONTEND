@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 import { useFormsStore } from '@/stores/forms';
 import { submitIntake } from '@/api/tickets';
@@ -90,7 +90,7 @@ onMounted(async () => {
 
     const hasUnauthorized = selectedList.value.some(s => !ALLOWED_STUDENT_SERVICES.includes(s.service));
     if (hasUnauthorized) {
-      toast.error('Student accounts are only authorized for Borrowing of Tools/Equipment, Borrowing of Plants, Hauling, Stage & Hall Decoration, and Incident Reports.');
+      toast.trigger('STUDENT_SERVICE_RESTRICTED', {}, { type: 'error' });
       router.push('/services');
       return;
     }
@@ -171,7 +171,7 @@ const handleFinalSubmit = async () => {
   if (hasIncidentReport.value && formsStore.v$.ssuIncidentState.$error) invalidSections.push('Incident Report');
 
   if (invalidSections.length > 0) {
-    toast.error(`Please complete the required fields in: ${invalidSections.join(', ')}.`);
+    toast.trigger('FORM_VALIDATION_FAILED', { sections: invalidSections });
     await nextTick();
     if (typeof document !== 'undefined') {
       const firstInvalid = document.querySelector('.border-red-500, [aria-invalid="true"]');
@@ -191,7 +191,7 @@ const handleFinalSubmit = async () => {
   // Validate schedule logic for FGMU borrowing requests
   if (hasFgmuBorrowing.value && formsStore.fgmuBorrowingState.date_needed && formsStore.fgmuBorrowingState.expected_return_date) {
     if (formsStore.fgmuBorrowingState.expected_return_date < formsStore.fgmuBorrowingState.date_needed) {
-      toast.error('FGMU Borrowing: Expected return date must be on or after the pickup date.');
+      toast.trigger('BORROWING_DATE_INVALID', { unit: 'FGMU Borrowing' });
       return;
     }
   }
@@ -199,7 +199,7 @@ const handleFinalSubmit = async () => {
   // Validate schedule logic for LEAU borrowing requests
   if (hasLeauBorrowing.value && formsStore.leauBorrowingState.date_needed && formsStore.leauBorrowingState.expected_return_date) {
     if (formsStore.leauBorrowingState.expected_return_date < formsStore.leauBorrowingState.date_needed) {
-      toast.error('LEAU Borrowing: Expected return date must be on or after the pickup date.');
+      toast.trigger('BORROWING_DATE_INVALID', { unit: 'LEAU Borrowing' });
       return;
     }
   }
@@ -339,13 +339,19 @@ const handleFinalSubmit = async () => {
 
     const ticketSummary = createdTickets.length > 0 ? ` (${createdTickets.map(id => `#${id}`).join(', ')})` : '';
     if (uploadFailures.length === 0) {
-      toast.success(`Request${createdTickets.length > 1 ? 's' : ''} submitted successfully${ticketSummary}!`);
+      toast.trigger('TICKET_SUBMITTED', {
+        count: createdTickets.length,
+        summary: ticketSummary,
+      });
     } else {
       // Tickets exist — navigate anyway so a retry doesn't create duplicates.
       const detail = uploadFailures
         .map(f => `${f.ticketId}: ${f.message}${f.details ? ` (${f.details.join('; ')})` : ''}`)
         .join(' | ');
-      toast.warning(`Request(s) submitted${ticketSummary}, but some attachments failed to upload. ${detail}`);
+      toast.trigger('TICKET_SUBMITTED_ATTACHMENT_PARTIAL', {
+        summary: ticketSummary,
+        detail,
+      });
     }
     formsStore.clearForms();
     localStorage.removeItem('selectedServices');
@@ -390,10 +396,12 @@ const handleFinalSubmit = async () => {
         .map(([_k, v]) => Array.isArray(v) ? v.join(', ') : (typeof v === 'object' ? JSON.stringify(v) : `${v}`))
         .filter(Boolean)
         .join('; ');
-      toast.error(messages || data?.message || "An error occurred while submitting.");
+      toast.trigger('TICKET_SUBMIT_FAILED', {
+        detail: messages || data?.message || 'An error occurred while submitting.',
+      });
     } else {
-      const errMsg = data?.message || data?.messages?.error || error.message || "An error occurred while submitting. Please try again.";
-      toast.error(errMsg);
+      const errMsg = data?.message || data?.messages?.error || error.message || 'An error occurred while submitting. Please try again.';
+      toast.trigger('TICKET_SUBMIT_FAILED', { detail: errMsg });
     }
   } finally {
     isSubmitting.value = false;

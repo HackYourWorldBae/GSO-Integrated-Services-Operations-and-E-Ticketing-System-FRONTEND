@@ -454,7 +454,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { useOperationsHubStore } from '@/stores/operationsHub';
 import { saveRequiredMaterials } from '@/api/tickets';
 import {

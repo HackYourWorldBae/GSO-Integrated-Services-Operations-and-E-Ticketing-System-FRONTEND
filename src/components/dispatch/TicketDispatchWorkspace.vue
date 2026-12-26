@@ -292,7 +292,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { fetchTicket, fetchDispatchQueue as fetchDispatchQueueApi, saveTicketMaterials } from '@/api/tickets';
 import { assignWorker } from '@/api/dispatch';
 import { fetchAttachmentBlob } from '@/api/attachments';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import 'flatpickr/dist/themes/dark.css';

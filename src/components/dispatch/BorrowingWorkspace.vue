@@ -546,7 +546,7 @@ import {
   markBorrowingReadyForPickup,
 } from '@/api/borrowing';
 import { borrowingStatusLabel, isOverdueBorrowing } from '@/utils/borrowing';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const props = defineProps({
   initialTab: { type: String, default: 'awaiting' },

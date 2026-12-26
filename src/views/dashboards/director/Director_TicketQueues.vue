@@ -285,7 +285,7 @@ import {
 import { fetchAttachmentBlob } from '@/api/attachments';
 import { escalateTicketToDirector, deescalateTicketFromDirector, unsetTicketForInspection } from '@/api/tickets';
 import { getBorrowingQueue, directorApproveBorrowing, directorRejectBorrowing } from '@/api/borrowing';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import TicketExtensionModal from '@/components/TicketExtensionModal.vue';
 import RecategorizeTicketModal from '@/components/director/RecategorizeTicketModal.vue';

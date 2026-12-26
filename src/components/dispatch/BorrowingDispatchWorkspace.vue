@@ -414,7 +414,7 @@ import {
   canAssignInventory,
   borrowingStatusLabel,
 } from '@/utils/borrowing';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const props = defineProps({
   unitCode: { type: String, default: 'LEAU' }

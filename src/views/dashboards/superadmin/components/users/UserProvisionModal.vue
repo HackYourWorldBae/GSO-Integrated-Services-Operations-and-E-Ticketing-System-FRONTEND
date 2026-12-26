@@ -211,7 +211,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 defineProps({
   isCreateModalOpen: Boolean,

@@ -695,7 +695,7 @@
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue';
 import { useOperationsHubStore } from '@/stores/operationsHub';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { fireSwal } from '@/utils/swal';
 
 const props = defineProps({

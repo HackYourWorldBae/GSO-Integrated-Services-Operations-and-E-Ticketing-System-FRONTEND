@@ -670,7 +670,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import AuthImage from '@/components/common/AuthImage.vue';

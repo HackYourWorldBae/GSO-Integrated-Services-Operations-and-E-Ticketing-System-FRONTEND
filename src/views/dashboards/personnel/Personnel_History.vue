@@ -581,7 +581,7 @@ import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { usePersonnelDashboardStore } from '@/stores/personnelDashboard';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const route = useRoute();
 const store = usePersonnelDashboardStore();

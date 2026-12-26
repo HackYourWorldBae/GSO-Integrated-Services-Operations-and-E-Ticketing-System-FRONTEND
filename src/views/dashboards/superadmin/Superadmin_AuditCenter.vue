@@ -752,7 +752,7 @@
 <script setup>
 import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import { fetchAuditLogs, fetchAccountActivityLogs, logAuditAccess } from '@/api/superadmin';
 import { downloadCsvFile } from '@/utils/csvExport';

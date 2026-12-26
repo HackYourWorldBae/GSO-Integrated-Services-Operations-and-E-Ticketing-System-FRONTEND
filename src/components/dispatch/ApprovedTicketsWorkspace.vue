@@ -773,7 +773,7 @@ import { isBorrowingService, borrowingDispatchLink } from '@/utils/borrowing';
 import { fetchCollabTickets } from '@/api/collaborations';
 import CollabTicketsWorkspace from '@/components/dispatch/CollabTicketsWorkspace.vue';
 import BorrowingDetailsSection from '@/components/dispatch/BorrowingDetailsSection.vue';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 
 const route = useRoute();
 

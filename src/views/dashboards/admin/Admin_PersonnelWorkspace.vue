@@ -926,7 +926,7 @@ import { useFgmuPersonnelStore } from '@/stores/fgmuPersonnel';
 import { useLeauPersonnelStore } from '@/stores/leauPersonnel';
 import { useSsuPersonnelStore } from '@/stores/ssuPersonnel';
 import { useAuthStore } from '@/stores/auth';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { debounce } from '@/utils/debounce';
 import { FGMU_SERVICES, LEAU_SERVICES, SSU_SERVICES } from '@/constants/services';
 

@@ -729,7 +729,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { toast } from 'vue3-toastify';
+import { toast } from '@/utils/toast';
 import { useAuthStore } from '@/stores/auth';
 import MainLayout from '@/layouts/DashboardPageShell.vue';
 import SignatureManagerModal from '@/components/common/SignatureManagerModal.vue';
