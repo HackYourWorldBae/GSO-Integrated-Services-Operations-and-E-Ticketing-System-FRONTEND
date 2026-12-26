@@ -142,31 +142,18 @@
                       <span class="text-sm font-bold text-slate-700">{{ ticket.date }}</span>
                     </td>
                     <td class="py-4 px-5 bg-slate-50/70 border-y border-r border-slate-300 rounded-r-2xl group-hover:bg-white group-hover:border-emerald-500 transition-all text-right">
-                      <div class="inline-flex items-center justify-end gap-2">
-                        <button
-                          data-tour="completed-btn-track"
-                          type="button"
-                          @click="openTicketModal(ticket, 'timeline')"
-                          class="px-3.5 py-2 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-bold rounded-xl border border-slate-300 hover:border-emerald-300 transition-all text-xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-2xs min-h-[38px]"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                          </svg>
-                          Track Progress
-                        </button>
-                        <button
-                          data-tour="completed-btn-details"
-                          type="button"
-                          @click="openTicketModal(ticket, 'details')"
-                          class="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 hover:text-emerald-800 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer min-h-[38px]"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
-                          View Details
-                        </button>
-                      </div>
+                      <button
+                        data-tour="completed-btn-details"
+                        type="button"
+                        @click="openTicketModal(ticket)"
+                        class="px-4 py-2 bg-white border border-slate-300 text-slate-700 hover:text-emerald-800 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-95 inline-flex items-center gap-1.5 cursor-pointer min-h-[38px]"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        View Details
+                      </button>
                     </td>
                   </tr>
                   <tr v-if="tickets.length === 0">
@@ -214,9 +201,6 @@
                   <h4 class="text-base font-black text-slate-900 leading-snug">
                     {{ ticket.service_type || ticket.service || ticket.title }}
                   </h4>
-                  <p v-if="ticket.description && ticket.description !== (ticket.service_type || ticket.service)" class="text-sm text-slate-600 line-clamp-2 mt-1.5 leading-relaxed font-medium">
-                    {{ ticket.description }}
-                  </p>
                 </div>
 
                 <div class="flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 font-semibold pt-2 border-t border-slate-200/80">
@@ -226,20 +210,17 @@
                   <span>{{ getDateFieldLabel(ticket) }}: {{ ticket.date }}</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="pt-1">
                   <button
                     type="button"
-                    @click="openTicketModal(ticket, 'timeline')"
-                    class="w-full py-2.5 px-3 bg-white hover:bg-emerald-50 text-emerald-800 font-black rounded-xl border border-emerald-200 hover:border-emerald-300 transition-all text-xs sm:text-sm active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs min-h-[44px] touch-manipulation"
+                    @click="openTicketModal(ticket)"
+                    class="w-full py-2.5 px-3 bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-black rounded-xl border border-slate-300 hover:border-emerald-300 transition-all text-xs sm:text-sm active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs min-h-[44px] touch-manipulation"
                   >
-                    <span>Track</span>
-                  </button>
-                  <button
-                    type="button"
-                    @click="openTicketModal(ticket, 'details')"
-                    class="w-full py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-700 font-black rounded-xl border border-slate-300 hover:border-slate-400 transition-all text-xs sm:text-sm active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs min-h-[44px] touch-manipulation"
-                  >
-                    <span>Details</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span>View Details</span>
                   </button>
                 </div>
               </div>
@@ -335,7 +316,7 @@
     </template>
 
     <template #modal-overlay>
-      <!-- Unified Tabbed Archive Ticket Modal (Details | Progress Timeline) -->
+      <!-- Read-Only Archived Ticket Details Modal -->
       <Teleport to="body">
         <div
           v-if="activeModalTicket"
@@ -348,7 +329,7 @@
           <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[calc(100dvh-2rem)] sm:max-h-[88vh] overflow-hidden pointer-events-auto my-auto" @click.stop>
 
             <!-- Modal Header -->
-            <div class="px-5 sm:px-7 pt-5 sm:pt-6 pb-4 border-b border-slate-200 shrink-0 space-y-4">
+            <div class="px-5 sm:px-7 pt-5 sm:pt-6 pb-4 border-b border-slate-200 shrink-0">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap mb-1">
@@ -377,46 +358,11 @@
                   </svg>
                 </button>
               </div>
-
-              <!-- Tabs -->
-              <div class="flex items-center gap-2" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  :aria-selected="activeModalTab === 'details'"
-                  @click="activeModalTab = 'details'"
-                  :class="[
-                    'min-h-[40px] px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer',
-                    activeModalTab === 'details'
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  ]"
-                >
-                  Details
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  :aria-selected="activeModalTab === 'timeline'"
-                  @click="activeModalTab = 'timeline'"
-                  :class="[
-                    'min-h-[40px] px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-colors cursor-pointer',
-                    activeModalTab === 'timeline'
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  ]"
-                >
-                  Progress Timeline
-                </button>
-              </div>
             </div>
 
             <!-- Modal Body -->
             <div class="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-7 space-y-6">
-
-              <!-- ===== DETAILS TAB ===== -->
-              <template v-if="activeModalTab === 'details'">
-                <div :class="['flex items-center justify-between p-4 rounded-xl border gap-4 flex-wrap', getOutcomePanelClass(activeModalTicket)]">
+              <div :class="['flex items-center justify-between p-4 rounded-xl border gap-4 flex-wrap', getOutcomePanelClass(activeModalTicket)]">
                   <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider opacity-80">Outcome Status</p>
                     <p class="text-lg font-black">{{ activeModalTicket.statusLabel }}</p>
@@ -633,79 +579,6 @@
                   </svg>
                   <p class="text-xs font-semibold">This ticket is archived and viewable in read-only mode for your records.</p>
                 </div>
-              </template>
-
-              <!-- ===== TIMELINE TAB ===== -->
-              <template v-else>
-                <div v-if="!isIncidentTicket(activeModalTicket) && activeModalTicket.is_extended && activeModalTicket.extension_days > 0" class="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
-                  <div class="p-2 bg-amber-100 rounded-xl text-amber-800 shrink-0 mt-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <div class="flex-1 min-w-0 text-xs">
-                    <p class="font-black text-amber-900 uppercase tracking-wider mb-1">Timeline Extension Notice (+{{ activeModalTicket.extension_days }} Working Day(s))</p>
-                    <p class="text-amber-950 font-semibold leading-relaxed">
-                      Target completion adjusted to <strong>{{ formatDate(activeModalTicket.effective_target_date || activeModalTicket.target_completion_date) }}</strong> (total duration: {{ activeModalTicket.workingDays }} working days).
-                    </p>
-                    <p v-if="activeModalTicket.extension_reason" class="text-amber-900 font-medium mt-1 italic">Reason: "{{ activeModalTicket.extension_reason }}"</p>
-                  </div>
-                </div>
-
-                <div>
-                  <p class="text-xs font-black text-slate-600 uppercase tracking-widest mb-4">
-                    {{ isIncidentTicket(activeModalTicket) ? 'Report Progress' : 'Request Progress' }}
-                  </p>
-                  <div class="relative space-y-5">
-                    <div class="absolute top-4 bottom-4 left-4 -translate-x-1/2 w-0.5 bg-slate-200 pointer-events-none"></div>
-
-                    <div v-for="(step, index) in getSteps(activeModalTicket)" :key="index" class="relative flex items-start gap-4">
-                      <div
-                        class="relative z-10 shrink-0 w-8 h-8 rounded-full flex items-center justify-center ring-4 ring-white text-xs font-black shadow-sm"
-                        :class="getTimelineDotClass(activeModalTicket, index, getSteps(activeModalTicket).length)"
-                      >
-                        <svg v-if="isCancelledTicket(activeModalTicket) && index === getSteps(activeModalTicket).length - 1" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                        <svg v-else-if="isDeclinedTicket(activeModalTicket) && index === getSteps(activeModalTicket).length - 1" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                        <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-
-                      <div class="flex-1 min-w-0 pt-0.5 pb-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <h4 class="font-bold text-sm leading-tight text-slate-900">{{ step.label }}</h4>
-                          <span
-                            v-if="index === getSteps(activeModalTicket).length - 1"
-                            :class="['px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider', getOutcomeBadgeClass(activeModalTicket)]"
-                          >
-                            {{ isCancelledTicket(activeModalTicket) ? 'Cancelled' : (isDeclinedTicket(activeModalTicket) ? 'Declined' : 'Completed') }}
-                          </span>
-                        </div>
-                        <p
-                          v-if="step.description"
-                          class="text-xs font-medium leading-relaxed mt-1"
-                          :class="(isDeclinedTicket(activeModalTicket) && index === getSteps(activeModalTicket).length - 1) ? 'text-rose-700 font-semibold' : 'text-slate-600'"
-                        >
-                          {{ step.description }}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center">
-                  <h4 class="font-black text-slate-900 text-sm mb-1">
-                    {{ isCancelledTicket(activeModalTicket) ? 'Ticket Cancelled & Archived' : (isDeclinedTicket(activeModalTicket) ? 'Ticket Declined & Archived' : 'Ticket Finalized & Archived') }}
-                  </h4>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    {{ isCancelledTicket(activeModalTicket) ? 'This service request was cancelled and archived for record-keeping.' : (isDeclinedTicket(activeModalTicket) ? 'This service request was declined and moved to archives.' : 'Thank you for using GSO E-Ticketing. This service request has been completed and archived.') }}
-                  </p>
-                </div>
-              </template>
 
             </div>
           </div>
@@ -734,8 +607,6 @@ import { useAuthStore } from '@/stores/auth';
 import { fetchCompletedTickets } from '@/api/tickets';
 import {
   isBorrowingService,
-  BORROWING_STEPS,
-  getBorrowingStepDescription,
   getBorrowingStatusLabel,
 } from '@/utils/borrowing';
 
@@ -784,13 +655,6 @@ const getDateFieldLabel = (t) => {
   if (isCancelledTicket(t)) return 'Cancelled Date';
   if (isDeclinedTicket(t)) return 'Declined Date';
   return 'Completed Date';
-};
-
-const getTimelineDotClass = (ticket, index, total) => {
-  const isLast = index === total - 1;
-  if (isLast && isCancelledTicket(ticket)) return 'bg-slate-500 text-white';
-  if (isLast && isDeclinedTicket(ticket)) return 'bg-rose-500 text-white';
-  return 'bg-emerald-500 text-white';
 };
 
 const isInternalStaffDocument = (fileName) => {
@@ -1019,7 +883,7 @@ const checkRouteTicket = () => {
   });
   if (match) {
     handledRouteQueryKey = triggerKey;
-    openTicketModal(match, 'details');
+    openTicketModal(match);
   } else {
     searchQuery.value = cleanTarget;
   }
@@ -1071,18 +935,16 @@ const displayedPages = computed(() => {
   return pages;
 });
 
-// Unified modal state
+// Read-only details modal state
 const activeModalTicket = ref(null);
-const activeModalTab = ref('details');
 
 const userAttachments = computed(() => {
   if (!activeModalTicket.value?.attachments) return [];
   return activeModalTicket.value.attachments.filter(att => !isInternalStaffDocument(att.file_name));
 });
 
-const openTicketModal = (ticket, tab = 'details') => {
+const openTicketModal = (ticket) => {
   activeModalTicket.value = ticket;
-  activeModalTab.value = tab;
   document.body.style.overflow = 'hidden';
 };
 
@@ -1096,99 +958,6 @@ const handleKeydown = (e) => {
   if (e.key === 'Escape' && activeModalTicket.value) {
     closeTicketModal();
   }
-};
-
-// Step definitions for completed ticket tracking
-const unitSteps = {
-  FGMU: [
-    { label: 'Digital Submission',  description: 'The client completed the required fields in the digital form.' },
-    { label: 'Ticket Creation',     description: 'System generated a Digital Ticket.' },
-    { label: 'Ocular Inspection',   description: 'On-site ocular assessment of scope and materials needed.' },
-    { label: 'Admin Approval',      description: 'Approved by the administration unit.' },
-    { label: 'Dispatch & Schedule', description: 'Dispatcher assigned personnel and scheduled implementation.' },
-    { label: 'Job Started',         description: 'Personnel started the job.' },
-    { label: 'Job Finished',        description: 'Personnel marked the job as complete.' },
-  ],
-  LEAU: [
-    { label: 'Digital Submission',  description: 'The client completed the required fields in the digital form.' },
-    { label: 'Ticket Creation',     description: 'System generated a Digital Ticket.' },
-    { label: 'Ocular Inspection',   description: 'On-site ocular assessment of scope and materials needed.' },
-    { label: 'Admin Approval',      description: 'Approved by the administration unit.' },
-    { label: 'Dispatch & Schedule', description: 'Dispatcher assigned personnel and scheduled implementation.' },
-    { label: 'Job Started',         description: 'Personnel started the job.' },
-    { label: 'Job Finished',        description: 'Personnel marked the job as complete.' },
-  ],
-  SSU: {
-    'Incident Report': [
-      { label: 'Report Submission',      description: 'Digital Incident Report submitted to SSU.' },
-      { label: 'Staff Review',           description: 'SSU staff reviewed the incident details.' },
-      { label: 'Action / Investigation', description: 'SSU staff logged a recommendation and/or opened an investigation.' },
-      { label: 'Resolution',             description: 'SSU staff marked the incident as resolved.' },
-      { label: 'Archiving',              description: 'Ticket moved to digital archives for record-keeping.' },
-    ],
-  },
-  Borrowing: BORROWING_STEPS,
-};
-
-const getSteps = (ticket) => {
-  if (!ticket) return [];
-
-  if (isBorrowingService(ticket)) {
-    let steps = BORROWING_STEPS.map(s => ({ ...s }));
-    if (isCancelledTicket(ticket)) {
-      const reason = ticket.declineReason || 'Borrowing request cancelled by user.';
-      if (steps.length > 1) {
-        steps[1] = { label: 'Request Cancelled', description: `Reason: ${reason}` };
-        steps = steps.slice(0, 2);
-      }
-      return steps;
-    }
-    if (isDeclinedTicket(ticket)) {
-      const reason = ticket.declineReason || 'Borrowing request declined.';
-      if (steps.length > 1) {
-        steps[1] = { label: 'Ticket Declined', description: `Reason: ${reason}` };
-        steps = steps.slice(0, 2);
-      }
-      return steps;
-    }
-    return steps.map((s, idx) => ({
-      ...s,
-      description: getBorrowingStepDescription(ticket, s, idx, formatDate),
-    }));
-  }
-
-  let steps = ticket.unit === 'SSU'
-    ? [...(unitSteps.SSU[ticket.service] || [])]
-    : [...(unitSteps[ticket.unit] || [])];
-
-  steps = steps.map(s => ({ ...s }));
-
-  const dispatchIndex = steps.length >= 7 ? 4 : 3;
-  if (ticket.implementationDate && (ticket.unit === 'FGMU' || ticket.unit === 'LEAU') && steps.length > dispatchIndex) {
-    const durationText = ticket.workingDays ? ` (${ticket.workingDays} working days expected)` : '';
-    const extText = ticket.extension_days > 0 ? ` [Extended by +${ticket.extension_days} working day(s) to ${formatDate(ticket.effective_target_date || ticket.target_completion_date)}]` : '';
-    const workerText = ticket.assignedWorker && ticket.assignedWorker !== 'Unassigned' ? ` Assigned Personnel: ${ticket.assignedWorker}${ticket.assignedProfession ? ` (${ticket.assignedProfession})` : ''}.` : '';
-    steps[dispatchIndex].description = `Dispatcher assigned personnel and scheduled implementation for ${ticket.implementationDate}${durationText}.${extText}${workerText}`;
-  }
-
-  if (isCancelledTicket(ticket)) {
-    const reason = ticket.declineReason || 'Request cancelled by user.';
-    if (steps.length > 1) {
-      steps[1] = { label: 'Request Cancelled', description: `Reason: ${reason}` };
-      steps = steps.slice(0, 2);
-    }
-    return steps;
-  }
-
-  if (isDeclinedTicket(ticket)) {
-    const reason = ticket.declineReason || 'Request declined.';
-    if (steps.length > 1) {
-      steps[1] = { label: 'Ticket Declined', description: `Reason: ${reason}` };
-      steps = steps.slice(0, 2);
-    }
-  }
-
-  return steps;
 };
 
 onMounted(() => {

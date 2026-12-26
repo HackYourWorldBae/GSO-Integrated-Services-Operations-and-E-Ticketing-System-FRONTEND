@@ -25,9 +25,6 @@
                     <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-black uppercase tracking-wider border border-slate-300">
                       {{ ticket.unit }}
                     </span>
-                    <span v-if="ticket.service && ticket.title && ticket.title !== ticket.service" class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 text-xs font-bold border border-slate-200">
-                      {{ ticket.service }}
-                    </span>
 
                     <div class="ml-auto flex items-center gap-1.5 flex-wrap">
                       <!-- Approval Delayed Badge -->
@@ -51,9 +48,9 @@
                     </div>
                   </div>
 
-                  <!-- Title -->
-                  <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug mb-3" :title="ticket.title || ticket.service">
-                    {{ ticket.title || ticket.service }}
+                  <!-- Title (Service name only; view full description in Digital Ticket) -->
+                  <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug mb-3" :title="ticket.service || ticket.service_type || 'Service Request'">
+                    {{ ticket.service || ticket.service_type || 'Service Request' }}
                   </h3>
 
                   <!-- Key Dates & Operational Timeline Row -->

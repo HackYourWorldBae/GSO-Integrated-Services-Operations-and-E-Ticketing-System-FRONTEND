@@ -21,12 +21,7 @@
                       </svg>
                     </div>
                     <div>
-                      <h3 id="ticket-timeline-modal-title" class="text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.title || selectedTicket.service }}</h3>
-                      
-                      <!-- Categories / Service Type in Modal -->
-                      <div class="flex flex-wrap gap-1.5 mt-2" v-if="selectedTicket.title && selectedTicket.title !== selectedTicket.service">
-                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-wider border border-slate-200">{{ selectedTicket.service }}</span>
-                      </div>
+                      <h3 id="ticket-timeline-modal-title" class="text-lg font-black text-slate-900 leading-tight">{{ selectedTicket.service || selectedTicket.service_type || 'Service Request' }}</h3>
                       <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                         <span class="text-xs font-mono font-bold text-slate-600">#{{ selectedTicket.ticketId }}</span>
                         <span class="text-slate-400">·</span>

@@ -205,7 +205,7 @@
                   <span v-if="item.ticket.unit" class="text-xs font-bold text-slate-600 uppercase">{{ item.ticket.unit }}</span>
                 </div>
                 <p class="text-sm font-black text-slate-900 truncate">
-                  {{ item.ticket.title || item.ticket.service }}
+                  {{ item.ticket.service || 'Service Request' }}
                 </p>
                 <p class="text-xs font-medium text-slate-600 mt-0.5">
                   {{ getActionSummary(item) }}
@@ -343,11 +343,8 @@
                     </div>
 
                     <h4 class="text-sm sm:text-base font-black text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2 sm:truncate break-words">
-                      {{ update.title || update.service }}
+                      {{ update.service || 'Service Request' }}
                     </h4>
-                    <p v-if="update.service && update.title && update.title !== update.service" class="text-xs font-semibold text-slate-600 truncate mt-0.5">
-                      {{ update.service }}
-                    </p>
 
                     <!-- Mobile Status Badge -->
                     <div class="mt-2.5 flex sm:hidden items-center gap-2 flex-wrap">
