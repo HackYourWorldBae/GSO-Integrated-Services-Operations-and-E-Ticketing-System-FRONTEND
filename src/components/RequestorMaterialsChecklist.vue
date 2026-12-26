@@ -45,37 +45,37 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h4
               :class="[
-                'text-xs sm:text-sm font-black uppercase tracking-wider',
+                'text-sm font-bold',
                 isConfirmedReady ? 'text-emerald-900' : 'text-amber-950'
               ]"
             >
-              {{ isConfirmedReady ? 'Materials Confirmed On-Hand' : 'Materials Needed for Your Request' }}
+              {{ isConfirmedReady ? 'Materials Ready' : 'Materials Needed' }}
             </h4>
             <span
               :class="[
-                'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border',
+                'px-2 py-0.5 rounded-full text-xs font-semibold border',
                 isConfirmedReady
                   ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                  : 'bg-amber-200/80 text-amber-900 border-amber-300'
+                  : 'bg-amber-100 text-amber-900 border-amber-200'
               ]"
             >
               {{
                 isConfirmedReady
-                  ? 'Ready for Approval'
-                  : `${checkedCount}/${materials.length} Checked`
+                  ? 'Ready for approval'
+                  : `${checkedCount}/${materials.length} checked`
               }}
             </span>
           </div>
           <p
             :class="[
-              'text-xs font-medium mt-0.5 leading-relaxed',
+              'text-[13px] mt-0.5 leading-relaxed',
               isConfirmedReady ? 'text-emerald-800' : 'text-amber-900'
             ]"
           >
             {{
               isConfirmedReady
-                ? 'You confirmed all needed materials are available. Your request has been returned to the approval queue.'
-                : 'Following ocular inspection, GSO inventory is short or empty for these items. Check off each item once you already have it to continue approval.'
+                ? 'You confirmed all items are ready. Your request is back in line for approval.'
+                : "After checking the site, GSO doesn't have these items in stock. Check each item once you have it ready so we can proceed."
             }}
           </p>
         </div>
@@ -95,10 +95,10 @@
     <!-- Inspector Notes Banner -->
     <div
       v-if="ticket.required_materials_notes"
-      class="mt-3 p-2.5 rounded-xl bg-white/90 border border-slate-200/80 text-xs text-slate-700 leading-relaxed"
+      class="mt-3 p-2.5 rounded-xl bg-white/90 border border-slate-200/80 text-[13px] text-slate-700 leading-relaxed"
     >
-      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
-        GSO Assessment Note
+      <span class="text-xs font-semibold text-slate-500 block mb-0.5">
+        Note from GSO
       </span>
       {{ ticket.required_materials_notes }}
     </div>
@@ -217,7 +217,7 @@
           type="button"
           @click="handleConfirmMaterials"
           :disabled="!allChecked || isSubmitting"
-          class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider transition-all duration-150 active:scale-[0.98] shadow-sm cursor-pointer flex items-center justify-center gap-2 shrink-0"
+          class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] shadow-xs cursor-pointer flex items-center justify-center gap-2 shrink-0"
         >
           <svg
             v-if="isSubmitting"
@@ -238,7 +238,7 @@
           >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
           </svg>
-          <span>{{ isSubmitting ? 'Updating Approval Status...' : 'I Already Have All Materials — Continue Approval' }}</span>
+          <span>{{ isSubmitting ? 'Updating...' : 'I Have All Items — Continue' }}</span>
         </button>
       </div>
     </div>

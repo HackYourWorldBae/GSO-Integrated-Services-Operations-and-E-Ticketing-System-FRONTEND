@@ -11,12 +11,12 @@
       <div class="space-y-5 animate-fade-in relative">
 
         <!-- ===================== FILTERS BAR ===================== -->
-        <div data-tour="user-filters-bar" class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col md:flex-row md:items-center gap-3.5">
+        <div data-tour="user-filters-bar" class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center gap-3">
             <!-- Search -->
             <div class="relative flex-1">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </span>
@@ -24,41 +24,41 @@
                 data-tour="user-search-input"
                 type="text"
                 v-model="searchQuery"
-                placeholder="Search by ID, service, description, location, or unit..."
+                placeholder="Search by ticket ID, service, or location..."
                 aria-label="Search tickets"
-                class="block w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors outline-none min-h-[44px] shadow-2xs"
+                class="block w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition-colors outline-none min-h-[44px]"
               />
               <button
                 v-if="searchQuery"
                 type="button"
                 @click="searchQuery = ''; debouncedSearchQuery = ''"
                 aria-label="Clear search"
-                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
             <!-- Status Filter -->
-            <div data-tour="user-status-tabs" class="flex items-center gap-2 flex-wrap">
+            <div data-tour="user-status-tabs" class="flex items-center gap-1.5 flex-wrap">
               <button
                 v-for="tab in statusTabs"
                 :key="tab.value"
                 @click="statusFilter = tab.value"
                 :class="[
-                  'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-colors border min-h-[44px] flex items-center cursor-pointer shadow-2xs',
+                  'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors border min-h-[44px] flex items-center cursor-pointer',
                   statusFilter === tab.value
                     ? tab.activeClass
-                    : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400 hover:bg-slate-50'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 ]"
               >
                 {{ tab.label }}
                 <span
                   v-if="tab.count !== undefined"
-                  class="ml-2 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-black min-w-[24px] text-center transition-colors shadow-xs"
-                  :class="statusFilter === tab.value ? (tab.activeBadgeClass || 'bg-white text-slate-950') : 'bg-slate-100 text-slate-800 border border-slate-300'"
+                  class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-semibold min-w-[22px] text-center transition-colors tabular-nums"
+                  :class="statusFilter === tab.value ? (tab.activeBadgeClass || 'bg-white text-slate-900') : 'bg-slate-100 text-slate-700'"
                 >
                   {{ tab.count }}
                 </span>
@@ -69,10 +69,11 @@
             <button
               @click="handleManualRefreshTickets"
               :disabled="isRefreshingList"
-              class="p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
-              title="Refresh tickets list"
+              class="p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-800 transition-colors flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer active:scale-95 touch-manipulation"
+              title="Refresh tickets"
+              aria-label="Refresh tickets"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" :class="{ 'animate-spin text-emerald-600': isRefreshingList }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" :class="{ 'animate-spin text-emerald-600': isRefreshingList }" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
@@ -81,31 +82,31 @@
             <div
               v-if="!isUserVerified"
               data-tour="user-btn-new-ticket"
-              class="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 text-slate-600 font-bold rounded-xl border border-slate-300 text-xs sm:text-sm whitespace-nowrap min-h-[44px]"
+              class="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 text-slate-600 font-semibold rounded-xl border border-slate-200 text-sm whitespace-nowrap min-h-[44px]"
               title="ID verification pending"
             >
               <svg class="h-4 w-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <span>ID Verification Pending</span>
+              <span>Verification Pending</span>
             </div>
             <button
               v-else
               data-tour="user-btn-new-ticket"
               @click="handleNewRequestClick"
               :class="[
-                'flex items-center justify-center gap-2 px-5 py-3 font-black rounded-xl transition-colors active:scale-95 text-sm sm:text-base whitespace-nowrap min-h-[44px] cursor-pointer shadow-sm',
+                'flex items-center justify-center gap-2 px-4 py-2.5 font-semibold rounded-xl transition-colors active:scale-[0.98] text-sm whitespace-nowrap min-h-[44px] cursor-pointer shadow-xs',
                 awaitingRatingCount > 0
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/25 ring-2 ring-amber-400/50'
+                  ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/20'
                   : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
               ]"
-              :title="awaitingRatingCount > 0 ? 'Policy: Rate previous jobs before requesting new service' : 'Submit new service request'"
+              :title="awaitingRatingCount > 0 ? 'Rate your completed service first before submitting a new request' : 'Submit a new service request'"
             >
-              <svg v-if="awaitingRatingCount === 0" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
+              <svg v-if="awaitingRatingCount === 0" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
               </svg>
-              <span v-else class="text-base leading-none" aria-hidden="true">★</span>
-              <span>{{ awaitingRatingCount > 0 ? 'New Request (Rating Required)' : 'New Request' }}</span>
+              <span v-else class="text-sm leading-none" aria-hidden="true">★</span>
+              <span>{{ awaitingRatingCount > 0 ? 'New Request (Rate First)' : 'New Request' }}</span>
             </button>
           </div>
         </div>
@@ -113,34 +114,29 @@
         <!-- Action Required Callout Banner (Awaiting Rating) -->
         <div
           v-if="awaitingRatingCount > 0"
-          class="p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-amber-50/50 border-2 border-amber-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-fade-in"
+          class="p-4 sm:p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
         >
           <div class="flex items-start sm:items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30 font-black text-lg">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold text-lg" aria-hidden="true">
               ★
             </div>
             <div>
-              <div class="flex items-center gap-2 mb-0.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-200 text-amber-900 border border-amber-300">
-                  Action Required
-                </span>
-                <span class="text-xs font-mono font-bold text-amber-900">
-                  {{ awaitingRatingCount }} Service Ticket{{ awaitingRatingCount > 1 ? 's' : '' }} Ready
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-                Your service job has been finished by staff. Please complete your rating evaluation to close and archive the ticket.
+              <p class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                {{ awaitingRatingCount }} finished request{{ awaitingRatingCount > 1 ? 's' : '' }} ready for your rating
+              </p>
+              <p class="text-[13px] text-slate-600 mt-0.5 leading-snug">
+                Share a quick rating to close {{ awaitingRatingCount > 1 ? 'them' : 'it' }} and unlock new requests.
               </p>
             </div>
           </div>
           <button
             type="button"
             @click="focusAwaitingRatingTicket"
-            class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-colors shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer self-start sm:self-center"
+            class="px-4 py-2.5 min-h-[44px] bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs shrink-0 flex items-center justify-center gap-1.5 cursor-pointer self-start sm:self-center"
           >
             <span>Rate Now</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
           </button>
         </div>
@@ -178,21 +174,21 @@
         </div>
 
         <!-- ===================== EMPTY STATE ===================== -->
-        <div v-else-if="filteredTickets.length === 0" data-tour="user-empty-state" class="bg-white border border-slate-300 rounded-2xl p-12 sm:p-16 flex flex-col items-center text-center shadow-sm">
-          <div class="w-16 h-16 bg-slate-100 border border-slate-300 rounded-2xl flex items-center justify-center mb-5">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <div v-else-if="filteredTickets.length === 0" data-tour="user-empty-state" class="bg-white border border-slate-200 rounded-2xl p-12 sm:p-16 flex flex-col items-center text-center">
+          <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
             </svg>
           </div>
-          <p class="text-lg font-black text-slate-900 mb-1">No tickets found</p>
-          <p class="text-sm text-slate-600 font-medium mb-6">
-            {{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Submit your first service request to get started.' }}
+          <p class="text-base font-bold text-slate-900 mb-1">No tickets found</p>
+          <p class="text-sm text-slate-500 mb-6">
+            {{ searchQuery || statusFilter !== 'all' ? 'Try a different search or filter.' : 'Submit your first service request to get started.' }}
           </p>
           <button
             v-if="searchQuery || statusFilter !== 'all'"
             type="button"
             @click="searchQuery = ''; debouncedSearchQuery = ''; statusFilter = 'all'"
-            class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-sm transition-colors min-h-[44px] cursor-pointer"
+            class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-sm transition-colors min-h-[44px] cursor-pointer"
           >
             Clear Filters
           </button>
@@ -200,9 +196,9 @@
             v-else-if="isUserVerified"
             type="button"
             @click="handleNewRequestClick"
-            class="px-6 py-3 bg-emerald-600 text-white font-black rounded-xl text-sm sm:text-base hover:bg-emerald-700 transition-colors min-h-[44px] cursor-pointer"
+            class="px-5 py-2.5 bg-emerald-600 text-white font-semibold rounded-xl text-sm hover:bg-emerald-700 transition-colors min-h-[44px] cursor-pointer"
           >
-            New Service Request
+            New Request
           </button>
         </div>
 
@@ -1150,8 +1146,8 @@ const handleNewRequestClick = () => {
   if (awaitingRatingCount.value > 0) {
     fireSwal({
       icon: 'warning',
-      title: 'Evaluation Required',
-      text: `Under GSO policy, you cannot request a new service until you have submitted your rating and remarks for your previous completed ${awaitingRatingCount.value > 1 ? 'jobs' : 'job'} (${awaitingRatingCount.value} pending).`,
+      title: 'Rate Your Finished Service',
+      text: 'Please rate your completed service first before submitting a new request.',
       confirmButtonText: 'Rate Now',
       confirmButtonColor: '#059669',
       showCancelButton: true,
@@ -1242,30 +1238,30 @@ const executeCancelTicket = async () => {
 // ---- Step definitions ----
 const unitSteps = {
   FGMU: [
-    { label: 'Digital Submission',  description: 'The client completes the required fields in the digital form.' },
-    { label: 'Ticket Creation',     description: 'System generated a Digital Ticket.' },
-    { label: 'Ocular Inspection',   description: 'On-site ocular assessment of scope and materials needed.' },
-    { label: 'Admin Approval',      description: 'Approved by the administration unit.' },
-    { label: 'Dispatch & Schedule', description: 'Dispatcher assigned personnel and scheduled implementation.' },
-    { label: 'Job Started',         description: 'Personnel have started the job.' },
-    { label: 'Job Finished',        description: 'Personnel marked the job as complete.' },
+    { label: 'Request Sent',  description: 'You submitted your service request.' },
+    { label: 'Received',      description: 'Your request is in line for review.' },
+    { label: 'Site Check',    description: 'Staff will check the area and see what is needed.' },
+    { label: 'Approved',      description: 'Your request has been approved.' },
+    { label: 'Scheduled',     description: 'A team and schedule have been assigned.' },
+    { label: 'Work Started',  description: 'The team has started working on your request.' },
+    { label: 'Work Done',     description: 'Work is finished. Rate the service to close this ticket.' },
   ],
   LEAU: [
-    { label: 'Digital Submission',  description: 'The client completes the required fields in the digital form.' },
-    { label: 'Ticket Creation',     description: 'System generated a Digital Ticket and assigned "Pending Approval" status.' },
-    { label: 'Ocular Inspection',   description: 'On-site ocular assessment of scope and materials needed.' },
-    { label: 'Admin Approval',      description: 'Approved by the administration unit.' },
-    { label: 'Dispatch & Schedule', description: 'Dispatcher assigned personnel and scheduled implementation.' },
-    { label: 'Job Started',         description: 'Personnel have started the job.' },
-    { label: 'Job Finished',        description: 'Personnel marked the job as complete.' },
+    { label: 'Request Sent',  description: 'You submitted your service request.' },
+    { label: 'Received',      description: 'Your request is in line for review.' },
+    { label: 'Site Check',    description: 'Staff will check the area and see what is needed.' },
+    { label: 'Approved',      description: 'Your request has been approved.' },
+    { label: 'Scheduled',     description: 'A team and schedule have been assigned.' },
+    { label: 'Work Started',  description: 'The team has started working on your request.' },
+    { label: 'Work Done',     description: 'Work is finished. Rate the service to close this ticket.' },
   ],
   SSU: {
     'Incident Report': [
-      { label: 'Report Submission',        description: 'The client fills out a digital Incident Report and submits it to SSU.' },
-      { label: 'Staff Review',             description: 'SSU staff reviews the incident details.' },
-      { label: 'Action / Investigation',   description: 'SSU staff takes action: logs a recommendation and/or opens an investigation.' },
-      { label: 'Resolution',              description: 'SSU staff marks the incident as resolved.' },
-      { label: 'Archiving',               description: 'Ticket moved to digital archives for record-keeping.' },
+      { label: 'Report Sent',   description: 'You submitted an incident report to SSU.' },
+      { label: 'Under Review',  description: 'SSU staff is reviewing your report.' },
+      { label: 'Taking Action', description: 'SSU is looking into the report or posting an update.' },
+      { label: 'Resolved',      description: 'SSU marked this incident as resolved.' },
+      { label: 'Closed',        description: 'Saved in your completed records.' },
     ],
   },
   Borrowing: BORROWING_STEPS,
@@ -1300,10 +1296,10 @@ const getSteps = (ticket) => {
 
   const dispatchIndex = steps.length >= 7 ? 4 : 3;
   if (ticket.implementationDate && (ticket.unit === 'FGMU' || ticket.unit === 'LEAU') && steps.length > dispatchIndex) {
-    const durationText = ticket.workingDays ? ` (${ticket.workingDays} working days expected)` : '';
-    const extText = ticket.extension_days > 0 ? ` [Extended by +${ticket.extension_days} working day(s) to ${formatDate(ticket.effective_target_date || ticket.target_completion_date)}]` : '';
-    const workerText = ticket.assignedWorker ? ` Assigned Personnel: ${ticket.assignedWorker}${ticket.assignedProfession ? ` (${ticket.assignedProfession})` : ''}.` : '';
-    steps[dispatchIndex].description = `Dispatcher assigned personnel and scheduled implementation for ${ticket.implementationDate}${durationText}.${extText}${workerText}`;
+    const durationText = ticket.workingDays ? ` (${ticket.workingDays} working day${ticket.workingDays > 1 ? 's' : ''})` : '';
+    const extText = ticket.extension_days > 0 ? ` Extended +${ticket.extension_days}d to ${formatDate(ticket.effective_target_date || ticket.target_completion_date)}.` : '';
+    const workerText = ticket.assignedWorker ? ` Team: ${ticket.assignedWorker}${ticket.assignedProfession ? ` (${ticket.assignedProfession})` : ''}.` : '';
+    steps[dispatchIndex].description = `Scheduled for ${ticket.implementationDate}${durationText}.${extText}${workerText}`;
   }
 
   if (ticket.status === 'cancelled' || String(ticket.statusLabel || '').toLowerCase().includes('cancel')) {
@@ -1338,21 +1334,21 @@ const getStepDescription = (ticket, step, index) => {
     if (index === 2) {
       if (hasOcularInspectionCompleted(ticket)) {
         if (ticket.notation) {
-          return `Ocular inspection conducted: "${ticket.notation}"`;
+          return 'Site check complete. See the update above for findings.';
         }
         if (Array.isArray(ticket.required_materials) && ticket.required_materials.length > 0) {
-          return `Ocular inspection conducted: ${ticket.required_materials.length} required material(s) listed for this job.`;
+          return `Site check complete — ${ticket.required_materials.length} material${ticket.required_materials.length > 1 ? 's' : ''} needed.`;
         }
-        return 'Ocular inspection completed and findings recorded.';
+        return 'Site check complete and notes saved.';
       }
       if (isTicketUnderInspection(ticket)) {
-        return 'Technical personnel have been scheduled for on-site ocular assessment of scope and materials.';
+        return 'Staff is scheduled to check the site.';
       }
-      return 'Request received and queued for technical ocular inspection scheduling.';
+      return 'Waiting to schedule a site check.';
     }
 
     if (index === 3 && ticket.is_approval_delayed) {
-      return `Approval temporarily deferred: ${ticket.approval_delay_reason || 'Pending Materials'}.`;
+      return `On hold: ${ticket.approval_delay_reason || 'Waiting for materials'}.`;
     }
   }
 
@@ -1366,13 +1362,13 @@ const getStepDescription = (ticket, step, index) => {
     const hasNotation      = ticket.hasNotation;
 
     if (hasInvestigation && hasNotation) {
-      return 'SSU staff has opened an investigation and has communicated a recommendation to you.';
+      return 'SSU is reviewing this report and posted an update above.';
     }
     if (hasInvestigation) {
-      return 'SSU staff has flagged this incident for active investigation.';
+      return 'SSU is actively reviewing this report.';
     }
     if (hasNotation) {
-      return 'SSU staff has added a recommendation/notation. See the notation card below for details.';
+      return 'SSU posted an update — see above for details.';
     }
     return step.description;
   }
@@ -1385,34 +1381,34 @@ const isSubmittingFeedback = ref(false);
 const completionOptions = [
   {
     value: 'early',
-    label: 'Finished Ahead of Schedule / Early',
-    activeClass: 'bg-sky-50/90 border-sky-500 text-sky-950 shadow-sm ring-1 ring-sky-500',
+    label: 'Finished early',
+    activeClass: 'bg-sky-50/90 border-sky-500 text-sky-950 shadow-xs ring-1 ring-sky-500',
     indicatorClass: 'border-sky-600 bg-sky-600'
   },
   {
     value: 'on-time',
-    label: 'Completed On-Time',
-    activeClass: 'bg-emerald-50/90 border-emerald-500 text-emerald-950 shadow-sm ring-1 ring-emerald-500',
+    label: 'Finished on time',
+    activeClass: 'bg-emerald-50/90 border-emerald-500 text-emerald-950 shadow-xs ring-1 ring-emerald-500',
     indicatorClass: 'border-emerald-600 bg-emerald-600'
   },
   {
     value: 'beyond-time',
-    label: 'Completed Beyond Time',
-    activeClass: 'bg-amber-50/90 border-amber-500 text-amber-950 shadow-sm ring-1 ring-amber-500',
+    label: 'Finished late',
+    activeClass: 'bg-amber-50/90 border-amber-500 text-amber-950 shadow-xs ring-1 ring-amber-500',
     indicatorClass: 'border-amber-600 bg-amber-600'
   },
   {
     value: 'not-completed',
-    label: 'Not Completed / Performed',
-    activeClass: 'bg-rose-50/90 border-rose-500 text-rose-950 shadow-sm ring-1 ring-rose-500',
+    label: 'Not completed',
+    activeClass: 'bg-rose-50/90 border-rose-500 text-rose-950 shadow-xs ring-1 ring-rose-500',
     indicatorClass: 'border-rose-600 bg-rose-600'
   },
 ];
 
 const ratingCriteria = {
-  quality:     'Quality of Work / Service',
-  efficiency:  'Efficiency / Work Discipline',
-  timeliness:  'Timeliness of Completion',
+  quality:     'Quality of Work',
+  efficiency:  'Staff & Professionalism',
+  timeliness:  'On-Time Delivery',
 };
 
 const ratingScale = [
@@ -1431,9 +1427,9 @@ const getRatingLabel = (score, short = false) => {
 
 const getCriteriaDesc = (key) => {
   const map = {
-    quality: 'Craftsmanship, thoroughness, and standard of completed work',
-    efficiency: 'Staff professionalism, work discipline, and proper resource use',
-    timeliness: 'Promptness and adherence to the target delivery schedule',
+    quality: 'Was the job done well and cleanly?',
+    efficiency: 'Were the staff polite, focused, and careful?',
+    timeliness: 'Was the work finished within the expected time?',
   };
   return map[key] || '';
 };
@@ -1476,7 +1472,7 @@ const isStepCompleted = (ticket, index) => {
 
   // The final step ("Job Finished" for FGMU/LEAU, "Returned & Completed" for borrowing, or final step of workflow) is completed
   // ONLY if the ticket actually reached that step AND is in resolved or completed status
-  if (stepNum === totalSteps || steps[index]?.label === 'Job Finished' || steps[index]?.label === 'Returned & Completed') {
+  if (stepNum === totalSteps || steps[index]?.label === 'Work Done' || steps[index]?.label === 'Job Finished' || steps[index]?.label === 'Returned & Completed') {
     return (
       ticket.currentStep >= totalSteps &&
       ['resolved', 'completed', 'closed'].includes(ticket.status)

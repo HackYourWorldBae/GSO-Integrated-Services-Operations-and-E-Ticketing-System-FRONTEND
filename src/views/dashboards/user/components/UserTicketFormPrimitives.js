@@ -38,10 +38,10 @@ export const FormRow = defineComponent({
   props: { label: String, value: String, full: Boolean },
   setup(props) {
     return () => h('div', { class: props.full ? 'col-span-2' : '' }, [
-      h('p', { class: 'text-xs font-bold text-slate-500 uppercase tracking-wider mb-1' }, props.label),
+      h('p', { class: 'text-xs font-semibold text-slate-500 mb-1' }, props.label),
       props.full
-        ? h('p', { class: 'text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line p-3.5 sm:p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs' }, props.value || 'N/A')
-        : h('p', { class: 'text-sm font-bold text-slate-800 leading-relaxed' }, props.value || 'N/A'),
+        ? h('p', { class: 'text-sm sm:text-[15px] font-medium text-slate-800 leading-relaxed whitespace-pre-line p-3.5 bg-white rounded-xl border border-slate-200/80' }, props.value || 'N/A')
+        : h('p', { class: 'text-sm font-semibold text-slate-800 leading-relaxed' }, props.value || 'N/A'),
     ]);
   },
 });
@@ -122,11 +122,11 @@ export const DigitalFormCard = defineComponent({
           h('div', { class: 'grid grid-cols-2 gap-3' }, [
             h(FormRow, { label: 'Date Requested', value: t.date }),
             h(FormRow, { label: 'Service', value: t.service }),
-            h(FormRow, { label: 'Item/s Requested', value: b.item_name_requested || t.item_name_requested || 'N/A' }),
-            h(FormRow, { label: 'Quantity Needed', value: String(b.quantity_needed || t.quantity_needed || 1) }),
+            h(FormRow, { label: 'Items Requested', value: b.item_name_requested || t.item_name_requested || 'N/A' }),
+            h(FormRow, { label: 'Quantity', value: String(b.quantity_needed || t.quantity_needed || 1) }),
             h(FormRow, { label: 'Pickup Date', value: (b.date_needed || t.date_needed) ? formatShortDate(b.date_needed || t.date_needed) : 'N/A' }),
-            h(FormRow, { label: 'Expected Return Date', value: (b.expected_return_date || t.expected_return_date) ? formatShortDate(b.expected_return_date || t.expected_return_date) : 'N/A' }),
-            h(FormRow, { label: 'Purpose of Use Details', value: b.purpose_project || t.purpose_project || t.description || 'N/A', full: true }),
+            h(FormRow, { label: 'Return By', value: (b.expected_return_date || t.expected_return_date) ? formatShortDate(b.expected_return_date || t.expected_return_date) : 'N/A' }),
+            h(FormRow, { label: 'Purpose', value: b.purpose_project || t.purpose_project || t.description || 'N/A', full: true }),
             ...(b.assigned_quantity ? [h(FormRow, { label: 'Assigned Quantity', value: `${b.assigned_quantity} unit(s)` })] : []),
             ...(b.return_condition ? [h(FormRow, { label: 'Return Condition', value: String(b.return_condition).toUpperCase() })] : []),
           ]),
@@ -140,10 +140,10 @@ export const DigitalFormCard = defineComponent({
           h(FormRow, { label: 'Service', value: t.service }),
           h(FormRow, { label: 'Location', value: t.location || 'Main Campus' }),
           h(FormRow, { label: 'Office / Room', value: t.office_room || 'N/A' }),
-          ...((!isUnscheduledTicketLocal(t) && t.implementationDate) ? [h(FormRow, { label: 'Implementation Date', value: t.implementationDate })] : []),
-          ...((!isUnscheduledTicketLocal(t) && t.workingDays) ? [h(FormRow, { label: 'Target Working Days', value: `${t.workingDays} Day(s)` + (t.extension_days > 0 ? ` (+${t.extension_days}d ext)` : '') })] : []),
-          ...((!isUnscheduledTicketLocal(t) && (t.effective_target_date || t.target_completion_date)) ? [h(FormRow, { label: 'Target Completion Date', value: formatShortDate(t.effective_target_date || t.target_completion_date) })] : []),
-          ...(t.description ? [h(FormRow, { label: 'Job Particular / Description', value: t.description, full: true })] : []),
+          ...((!isUnscheduledTicketLocal(t) && t.implementationDate) ? [h(FormRow, { label: 'Scheduled Date', value: t.implementationDate })] : []),
+          ...((!isUnscheduledTicketLocal(t) && t.workingDays) ? [h(FormRow, { label: 'Estimated Duration', value: `${t.workingDays} day${t.workingDays > 1 ? 's' : ''}` + (t.extension_days > 0 ? ` (+${t.extension_days}d)` : '') })] : []),
+          ...((!isUnscheduledTicketLocal(t) && (t.effective_target_date || t.target_completion_date)) ? [h(FormRow, { label: 'Target Date', value: formatShortDate(t.effective_target_date || t.target_completion_date) })] : []),
+          ...(t.description ? [h(FormRow, { label: 'Request Details', value: t.description, full: true })] : []),
         ]),
         ...(t.attachments?.length ? [h(AttachmentList, { attachments: t.attachments, onDownload: (att) => emit('download', att) })] : []),
       ]);
